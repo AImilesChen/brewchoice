@@ -54,10 +54,17 @@ export default function App({path,config}){
  const [message,setMessage]=useState('');
  const modal=useRef(null);
  useEffect(()=>{
-  setSelected(normalizeSelection(readIds(selectionKey),findMachine));
+  const comparison=normalizeSelection(readIds(savedCompareKey),findMachine);
+  const openSaved=path==='/compare/'&&window.location.hash==='#saved'&&comparison.length>=2;
+  if(openSaved){
+   setSelected(comparison);
+   storeIds(selectionKey,comparison);
+   window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search);
+  }
+  else setSelected(normalizeSelection(readIds(selectionKey),findMachine));
   setSaved(readIds(savedKey));
-  setSavedCompare(normalizeSelection(readIds(savedCompareKey),findMachine));
- },[]);
+  setSavedCompare(comparison);
+ },[path]);
  useEffect(()=>{if(dialog&&!modal.current?.open)modal.current?.showModal();else if(!dialog&&modal.current?.open)modal.current.close();},[dialog]);
  function setSelection(items){
   const ids=normalizeSelection(items,findMachine);

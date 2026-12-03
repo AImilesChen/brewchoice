@@ -76,12 +76,12 @@ export function Product({item,selection,saved,onCompare,onSave}){
     <h1>{item.name}</h1><p className="lead">{item.detail}</p><p className="tradeoff"><strong>What to consider</strong><br/>{item.tradeoff}</p>
     <div className="actions"><Button kind="secondary" aria-pressed={selection.includes(item.id)} onClick={()=>onCompare(item.id)}>{selection.includes(item.id)?<Check size={18}/>:<Plus size={18}/>} Compare</Button>
     <Button kind="secondary" aria-pressed={saved.includes(item.id)} onClick={()=>onSave(item.id)}><Heart size={18} weight={saved.includes(item.id)?'fill':'regular'}/>{saved.includes(item.id)?'Saved':'Save'}</Button></div>
-    <MerchantLinks item={item} offers={activeOffers()}/>
+    <MerchantLinks item={item}/>
    </div>
   </div>
   <div className="detail-lower"><section>{item.image&&<><h2>Specifications</h2><dl className="spec-list">{detailRows.map(([name,key])=><div key={key}><dt>{name}</dt><dd>{specValue(item,key)}</dd></div>)}</dl></>}
    <h2>Sources and verification</h2><p><a href={item.source} className="text-link">{item.brand} product information <ArrowRight size={16}/></a></p><p>Checked on <time dateTime={item.checkedAt}>{item.checkedAt}</time>. Check the current manufacturer information for regional variants or updated specifications.</p></section>
-   <section><h2>Before you buy</h2><p>Compare the accessories, clearance, care routine and consumables needed for the model you’re considering.</p><div className="detail-actions"><A className="text-link" to={toolPath('kitchen-fit')+'?model='+item.id}>Check the fit in your kitchen <ArrowRight size={16}/></A><A className="text-link" to="/methodology/">How we choose and compare <ArrowRight size={16}/></A></div></section>
+   <section><h2>Before you buy</h2><p>Compare the accessories, clearance, care routine and consumables needed for the model you’re considering.</p><div className="detail-actions"><A className="text-link" to={toolPath('kitchen-fit')+'?model='+item.id}>Check the fit in your kitchen <ArrowRight size={16}/></A><A className="text-link" to={toolPath('coffee-cleaning-schedule')+'?model='+item.id}>Plan cleaning for this model <ArrowRight size={16}/></A><A className="text-link" to="/methodology/">How we choose and compare <ArrowRight size={16}/></A></div></section>
   </div>
   {related.length>0&&<section className="section related-products"><SectionHead title="Compare alternatives"/><div className="three-grid">{related.map(other=><ProductCard key={other.id} item={other} selected={selection.includes(other.id)} onCompare={onCompare}/>)}</div></section>}
  </div>;

@@ -89,9 +89,11 @@ export const compares = [
 ];
 export const budgetTiers=[50,100,200,300,500];
 
-// Only approved, time-bounded offers belong here. Reference links remain separate.
+// An approved shopping link can be published independently of an authorized quote.
+export const merchantLinks = [];
 export const offers = [];
 function validStoreLink(value){
+ if(typeof value!=='string'||!/^https:\/\//i.test(value))return false;
  try {
   const url = new URL(value);
   return url.protocol==='https:' && !url.username && !url.password;
@@ -103,8 +105,28 @@ export const activeOffers = (now=Date.now(),records=offers) => records.filter(of
  Boolean(findMachine(offer.productId)) && offer.approved===true &&
  validStoreLink(offer.url) && offer.currency==='USD' &&
  Number.isFinite(offer.price) && offer.price>0 &&
+ typeof offer.checkedAt==='string' && typeof offer.expiresAt==='string' &&
  Date.parse(offer.checkedAt)<=now && Date.parse(offer.expiresAt)>now
 );
 export function offerUnder(max,id,live=activeOffers()){
  return live.some(x=>x.productId===id&&x.price<max);
+}
+
+export function merchantOptions(productId,{now=Date.now(),quotes=offers,links=merchantLinks}={}){
+ if(!findMachine(productId))return [];
+ const hasStore=entry=>typeof entry.store==='string'&&entry.store.trim()!=='';
+ const key=entry=>entry.merchantId||entry.store.trim().toLowerCase();
+ const priced=activeOffers(now,quotes).filter(entry=>entry.productId===productId&&hasStore(entry));
+ const visited=new Set(priced.map(key));
+ const withoutPrice=[];
+ for(const entry of links){
+  if(entry.productId!==productId||entry.approved!==true||!hasStore(entry)||!validStoreLink(entry.url))continue;
+  if(typeof entry.checkedAt!=='string'||!(Date.parse(entry.checkedAt)<=now))continue;
+  if(entry.expiresAt!=null&&!(Date.parse(entry.expiresAt)>now))continue;
+  const seller=key(entry);
+  if(visited.has(seller))continue;
+  visited.add(seller);
+  withoutPrice.push({store:entry.store,url:entry.url,affiliate:entry.affiliate===true,price:null});
+ }
+ return [...priced,...withoutPrice];
 }

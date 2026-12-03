@@ -1,9 +1,16 @@
 import React,{useEffect,useState} from 'react';
 import {ArrowRight,WarningCircle,Timer} from '@phosphor-icons/react';
 import {A,Button,Label,StandardHead} from './ui.jsx';
-import {toolConfigs} from './tools.mjs';
+import {toolConfigs,toolName} from './tools.mjs';
 import {readRecipes,recipeToolIds,saveRecipe} from './recipes.mjs';
 const fmt=n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(n);
+export function ToolLayout({id,eyebrow,body,children}){
+ return <div className="shell page">
+  <A className="breadcrumb" to="/tools/">Free tools</A>
+  <StandardHead eyebrow={eyebrow} title={toolName(id)} body={body}/>
+  <div className="calculator-grid">{children}</div>
+ </div>;
+}
 export function CalculatorPage({id,name,config=toolConfigs[id]}){
  const [mode,setMode]=useState(0);
  const fields=mode&&config.alternate?config.alternate:config.fields;
@@ -45,7 +52,7 @@ export function CalculatorPage({id,name,config=toolConfigs[id]}){
  }
  return <div className="shell page"><A className="breadcrumb" to="/tools/">Free tools</A><StandardHead eyebrow="Coffee tools" title={name} body={config.desc}/>
  <div className="calculator-grid"><form className="calc-form panel" onSubmit={calculate} noValidate>{config.modes&&<div className="tab-row" aria-label="Calculation mode">{config.modes.map((label,i)=><button key={label} type="button" aria-pressed={mode===i} className="chip" onClick={()=>reset(i)}>{label}</button>)}</div>}
- {fields.map(([label,unit,example],i)=><label key={label}>{label}<span className="input-unit"><input type="number" inputMode="decimal" step="any" placeholder={'e.g. '+example} value={values[i]??''} onChange={e=>{const updated=[...values];updated[i]=e.target.value;setValues(updated);setResult(null);setError('');clearSavedStatus()}}/>{unit&&<span>{unit}</span>}</span></label>)}
+ {fields.map(([label,unit,example],i)=><label key={label}>{label}<span className="input-unit"><input type="number" inputMode="decimal" step="any" placeholder={example==null?undefined:'e.g. '+example} value={values[i]??''} onChange={e=>{const updated=[...values];updated[i]=e.target.value;setValues(updated);setResult(null);setError('');clearSavedStatus()}}/>{unit&&<span>{unit}</span>}</span></label>)}
  {error&&<p className="error-text" role="alert"><WarningCircle size={18}/>{error}</p>}<div className="actions"><button className="button primary" type="submit">Calculate <ArrowRight size={17}/></button><Button kind="secondary" onClick={()=>reset()}>Clear inputs</Button></div></form>
  <section className="result-panel panel" aria-live="polite"><Label>Result</Label><h2>{config.labels[mode]||config.labels[0]}</h2>{result===null?<p>Enter your values to see a result.</p>:<p className="result-number">{fmt(result)} <span>{config.units?.[mode]||config.unit}</span></p>}<p className="result-note">{config.note}</p>
  {canSave&&result!==null&&<div className="actions">{savedRecipe?<Button kind="secondary" to="/saved/#recipes">View saved recipes <ArrowRight size={17}/></Button>:<Button kind="secondary" onClick={saveResult}>Save recipe</Button>}</div>}

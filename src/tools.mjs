@@ -18,9 +18,19 @@ export const toolConfigs = {
  'annual-coffee-cost':{desc:'Turn your usual coffee routine into an annual estimate.',fields:[['Servings per week','servings',7],['Cost per serving','USD',1.5,0],['Other annual costs','USD',0,0]],labels:['Estimated annual cost'],unit:'USD',calculate:([s,c,a])=>52*s*c+a,note:'Uses a 52-week year. Include each cost once.'},
  'coffee-maker-tco':{desc:'Estimate five-year ownership cost with adjustable inputs.',fields:[['Purchase price','USD',200,0],['Annual coffee and consumables','USD',250,0],['Annual maintenance','USD',25,0],['Annual energy','USD',10,0]],labels:['Estimated five-year cost'],unit:'USD',calculate:([p,c,m,e])=>p+5*(c+m+e),note:'Estimate assumes the same annual usage over five years.'},
  'pods-vs-beans':{desc:'Compare a serving from pods with a serving from beans.',fields:[['Pod cost per serving','USD',0.9,0],['Bag price','USD',15,0],['Bag size','g',340],['Bean dose per serving','g',18]],labels:['Pod cost minus bean cost per serving'],unit:'USD',calculate:([p,c,w,d])=>p-c/w*d,note:'Compare equivalent servings. Accessories, maintenance and energy are excluded.'},
+ 'caffeine-estimate':{
+  desc:'Use a caffeine amount from the label or manufacturer and enter the number of matching servings.',
+  fields:[['Labeled caffeine per serving','mg',null,0],['Number of label servings','servings',null]],
+  labels:['Estimated caffeine from these servings'],unit:'mg',
+  calculate:([milligrams,servings])=>milligrams*servings,
+  note:'If you drink a different portion, enter its equivalent in label servings. Actual caffeine can vary. This calculation uses the amount you enter and does not measure caffeine or recommend an intake.',
+ },
 };
 
-export const activeToolIds = new Set([...Object.keys(toolConfigs), 'brew-timer', 'kitchen-fit']);
+export const activeToolIds = new Set([
+ ...Object.keys(toolConfigs), 'brew-timer', 'kitchen-fit', 'grind-size-guide',
+ 'brew-doctor', 'coffee-cleaning-schedule', 'descaling-planner', 'coffee-maker-troubleshooting',
+]);
 export const activeToolGroups = toolGroups.map(([group, rows]) =>
   [group, rows.filter(([id]) => activeToolIds.has(id))]
 ).filter(([, rows]) => rows.length);

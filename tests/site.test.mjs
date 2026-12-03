@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { activeOffers, findMachine, machines } from '../src/catalog.mjs';
+import { activeOffers, findMachine, machines, merchantOptions } from '../src/catalog.mjs';
 import { findMatches, normalizeSelection } from '../src/finder.mjs';
 import { routes } from '../src/routes.mjs';
 import { toolConfigs } from '../src/tools.mjs';
+import { nextCareDate } from '../src/coffee-care.mjs';
 import { fitClearance, INCH_TO_CM } from '../src/kitchen-fit.mjs';
 import { normalizeRecipe, readRecipes, removeRecipe, saveRecipe } from '../src/recipes.mjs';
 
@@ -86,4 +87,35 @@ test('brew recipes persist, deduplicate, preserve the calculation mode and can b
  assert.deepEqual(removeRecipe(storage,recipe.id),[alternative]);
  assert.deepEqual(removeRecipe(storage,alternative.id),[]);
  assert.equal(map.size,0);
+});
+
+test('care schedules add calendar days across leap years and reject invalid input', () => {
+ assert.equal(nextCareDate('2024-02-28',1),'2024-02-29');
+ assert.equal(nextCareDate('2024-02-28','2'),'2024-03-01');
+ assert.equal(nextCareDate('2026-03-07',2),'2026-03-09');
+ assert.equal(nextCareDate('2026-12-31',1),'2027-01-01');
+ assert.equal(nextCareDate('2026-02-30',1),null);
+ for(const interval of ['',0,-1,'1.5',1e100])assert.equal(nextCareDate('2026-12-03',interval),null);
+});
+
+test('label-based caffeine follows the labeled serving and supports fractional servings', () => {
+ const estimate=toolConfigs['caffeine-estimate'];
+ assert.equal(estimate.calculate([80,1.5]),120);
+ assert.equal(estimate.calculate([0,1]),0);
+ assert.ok(routes.includes('tools/caffeine-estimate'));
+ assert.ok(routes.includes('tools/coffee-maker-troubleshooting'));
+ assert.ok(!routes.includes('tools/grinder-finder'));
+});
+
+test('approved merchant links survive a quote expiry without exposing the old price or stock', () => {
+ const productId='keurig-k-slim';
+ const link={productId,merchantId:'retailer',store:'Retailer',url:'https://shop.example/product',affiliate:true,approved:true,checkedAt:'2026-12-01'};
+ const quote={...link,price:89.99,currency:'USD',stock:'In stock',expiresAt:'2026-12-04'};
+ const links=[{...link,stock:'Stale',price:99},{...link,merchantId:'other',url:'https://example.net/other',approved:false}];
+ const active=merchantOptions(productId,{links,quotes:[quote],now:Date.parse('2026-12-03')});
+ assert.deepEqual(active,[quote]);
+ const expired=merchantOptions(productId,{links,quotes:[quote],now:Date.parse('2026-12-05')});
+ assert.deepEqual(expired,[{store:link.store,url:link.url,affiliate:true,price:null}]);
+ const rejected=merchantOptions(productId,{quotes:[],links:[{...link,url:'https:shop.example/product'},{...link,expiresAt:'2026-12-02'}],now:Date.parse('2026-12-03')});
+ assert.deepEqual(rejected,[]);
 });

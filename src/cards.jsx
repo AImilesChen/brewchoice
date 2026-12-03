@@ -1,7 +1,7 @@
 import React from 'react';
 import {ArrowRight, ArrowUpRight, BookOpen, Check, Coffee, Plus} from '@phosphor-icons/react';
 import {A,Button,Label} from './ui.jsx';
-import {slug} from './catalog.mjs';
+import {merchantOptions,slug} from './catalog.mjs';
 
 export const machinePath=id=>'/machines/'+id+'/';
 export const toolPath=id=>'/tools/'+id+'/';
@@ -31,11 +31,14 @@ export function GuideRows({items}){
   <BookOpen size={22}/><div><Label>{group}</Label><h3>{title}</h3><p>{desc}</p></div><ArrowRight size={19}/>
  </A>)}</div>;
 }
-export function MerchantLinks({item,offers=[]}){
- const active=offers.filter(x=>x.productId===item.id);
+export function MerchantLinks({item}){
+ const active=merchantOptions(item.id);
  return <div className="merchant-block"><h2>View merchant options</h2>
   {active.some(x=>x.affiliate)&&<p className="disclosure">We may earn a commission if you buy through marked links. <A to="/affiliate-disclosure/">Affiliate disclosure</A></p>}
-  {active.length?<ul className="merchant-list">{active.map(x=><li key={x.url}><div><strong>{x.store}</strong> · {new Intl.NumberFormat('en-US',{style:'currency',currency:x.currency}).format(x.price)}<span className="small"> Checked {x.checkedAt.slice(0,10)}{x.stock?' · '+x.stock:''}</span></div><Button to={x.url} rel={x.affiliate?'sponsored nofollow':undefined}>View at {x.store} <ArrowUpRight size={18}/></Button></li>)}</ul>:
+  {active.length?<ul className="merchant-list">{active.map(x=><li key={x.url}>
+   <div><strong>{x.store}</strong>{x.price!==null&&<> · {new Intl.NumberFormat('en-US',{style:'currency',currency:x.currency}).format(x.price)}<span className="small"> · Price checked {x.checkedAt.slice(0,10)}{x.stock?' · '+x.stock:''}</span></>}{x.affiliate&&<span className="small"> · Affiliate link</span>}</div>
+   <Button to={x.url} rel={x.affiliate?'sponsored nofollow':undefined}>{x.price===null?'Check price at':'View at'} {x.store} <ArrowUpRight size={18}/></Button>
+  </li>)}</ul>:
    <Button to={item.source}>{item.sourceKind==='catalog'?'Browse at':'View at'} {item.brand} <ArrowUpRight size={18}/></Button>}
   <p className="small">Confirm the exact model, current price and shipping with the merchant.</p>
  </div>;
