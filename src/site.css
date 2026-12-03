@@ -1,0 +1,23 @@
+.collection-groups { display:grid; gap:20px; margin:0 0 30px; }
+.collection-groups h2 { font-size:23px; }
+.collection-groups .chip-row { margin-top:10px; }
+.product-spec-panel { background:var(--surface); }
+.product-spec-panel h2 { margin:7px 0; font-size:32px; }
+.product-spec-panel .spec-list { margin-top:17px; }
+.related-products,.ownership { padding-bottom:0; }
+.ownership-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:13px; }
+.ownership-grid p { margin-top:8px; }
+.cost-inputs { display:grid; align-content:start; gap:10px; }
+.years-field { max-width:160px; margin-bottom:12px; }
+.merchant-list { list-style:none; margin:0; padding:0; }
+.merchant-list li { display:grid; gap:8px; margin:10px 0; justify-items:start; }
+.merchant-block > .button { margin-top:10px; }
+.catalog-grid .product-card { display:flex; flex-direction:column; }
+.catalog-grid .product-card .card-content { display:flex; flex-direction:column; flex:1; }
+.catalog-grid .product-card .card-actions { margin-top:auto; padding-top:18px; }
+.product-card p { overflow-wrap:anywhere; }
+.reading p { overflow-wrap:anywhere; }
+@media (max-width:640px) {
+  .product-summary { grid-row:1; }
+  .product-spec-panel,.detail-photo { grid-row:2; }
+}

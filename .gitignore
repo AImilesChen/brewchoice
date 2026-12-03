@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.env*
+.dev.vars*
+*.log
+/docs/
+/BestCoffeeMaker_PRD_V2.md
+/BrewChoice_Hero.png

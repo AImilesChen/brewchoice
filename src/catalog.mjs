@@ -1,0 +1,110 @@
+const checkedAt = '2026-12-03';
+const breville = model => 'https://www.breville.com/en-us/product/'+model.toLowerCase();
+const moccamaster = model => 'https://us.moccamaster.com/products/'+model;
+const fellow = model => 'https://fellowproducts.com/products/'+model;
+const oxo = model => 'https://www.oxo.com/'+model+'.html';
+const cuisinart = (page, model) => `https://www.cuisinart.com/${page}/${model}.html`;
+const ninja = (page, model) => `https://www.sharkninja.com/${page}/${model}.html`;
+const ninjaDrip = 'https://www.sharkninja.com/kitchen/beverage-machines/coffee-makers/drip-coffee-makers';
+const ninjaPods = 'https://www.sharkninja.com/kitchen/beverage-machines/coffee-makers/pods-grounds';
+const delonghiMagnifica = 'https://www.delonghi.com/en-us/c/coffee-e-espresso/coffee-machines/automatic-espresso-machines/magnifica';
+const harioMizudashi = 'https://www.hario-usa.com/products/mizudashi-cold-brew-coffee-pot';
+
+export const categories = [
+ ['Drip coffee makers','Make a pot for your daily routine.','drip','Drip'],
+ ['Espresso machines','Choose how much control you want.','espresso','Espresso'],
+ ['Single-serve coffee makers','Make one serving at a time.','single','Single serve'],
+ ['Super-automatic coffee machines','Compare automated brewing and milk features.','','Super-automatic'],
+ ['Cold brew makers','Find a brewer for your batch size.','','Cold brew'],
+ ['Pour-over brewers','Explore a more hands-on routine.','','Pour-over'],
+ ['French presses','Compare capacity, materials and cleanup.','','French press'],
+];
+export const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const brewed=['Brewed coffee'];
+const espresso=['Espresso','Milk-based espresso drinks'];
+const cold=['Cold brew'];
+const auto='Mostly automatic', hands='Hands-on control', steps='Some hands-on steps';
+const built='Built-in grinder', separate='Separate grinder', manual='Steam wand', milkAuto='Automatic milk preparation';
+function record(brand, name, id, type, source, detail, tradeoff, specs){
+ return Object.freeze({id,brand,name:brand+' '+name,type,source,checkedAt,detail,tradeoff,region:'US market listing',drinks:brewed, workflow:auto, grind:'Ground coffee', milk:'No milk system', batch:false, simpleCare:null, ...specs});
+}
+export const machines = [
+ record('OXO','Brew 8-Cup','oxo-brew-8-cup','Drip',oxo('8-cup-coffee-maker'),'Brew a mug or a thermal carafe from the same drip machine.','Use the basket that matches the amount you want to brew.',{model:'8718800',capacity:'Up to 8 manufacturer cups',batch:true,single:true,simpleCare:true,care:'Cleaning mode; check the instruction manual for descaling.'}),
+ record('Breville','Bambino Plus','breville-bambino-plus','Espresso',breville('BES500'),'A compact portafilter machine with hands-free milk texturing.','Budget for a separate grinder if you use whole beans.',{model:'BES500',drinks:espresso, workflow:steps,grind:separate,milk:milkAuto,capacity:'Single or double shot; 64 fl oz tank',single:true,double:true,voltage:'110–120 V',care:'Clean the portafilter and steam wand as directed.'}),
+ record('Keurig','K-Slim','keurig-k-slim','Single serve','https://www.keurig.com/Coffee-Makers/K-Slim%E2%84%A2-Single-Serve-Coffee-Maker/p/K-Slim-Single-Serve-Coffee-Maker','A slim capsule brewer with three serving sizes and a removable tank.','Each brew is one serving; check capsule costs for your routine.',{model:'K-Slim',grind:'K-Cup pods',capacity:'8, 10 or 12 fl oz per serving',width:5,single:true,simpleCare:true}),
+ record('Fellow','Aiden Precision Coffee Maker','fellow-aiden','Drip',fellow('aiden-precision-coffee-maker'),'An automatic drip machine with brew profiles and a thermal carafe.','Requires ground coffee and the appropriate basket and filters.',{model:'Aiden',capacity:'1.5 L; up to 10 manufacturer cups',width:8.94,depth:8.94,height:12,voltage:'110–120 V',batch:true,single:true,care:'Removable water tank and filter basket.'}),
+ record('Moccamaster','KBGV Select','moccamaster-kbgv-select','Drip',moccamaster('kbgv'),'A glass-carafe drip brewer with a half- or full-pot selector.','Choose a separate grinder and allow space for the carafe.',{model:'KBGV Select',capacity:'1.25 L glass carafe',width:12.75,depth:6.5,height:14,voltage:'120 V',batch:true,simpleCare:true}),
+ record('Moccamaster','KBT','moccamaster-kbt','Drip',moccamaster('kbt'),'A drip brewer with a thermal carafe and a manually controlled brew basket.','The basket flow control adds a manual step.',{model:'KBT',capacity:'1.25 L thermal carafe',width:11.5,depth:6.75,height:15.25,voltage:'120 V',batch:true,workflow:steps}),
+ record('Moccamaster','Cup-One','moccamaster-cup-one','Single serve',moccamaster('cup-one'),'A filter brewer that makes one cup from ground coffee.','Brew another cycle if you need more than a single cup.',{model:'Cup-One',capacity:'One 10 fl oz cup',width:10.25,depth:6.5,height:11.75,voltage:'120 V',single:true,simpleCare:true}),
+ record('OXO','Brew 9-Cup','oxo-brew-9-cup','Drip',oxo('shop/coffee-beverage/coffee-tea/coffee-makers-grinders/barista-brain-9-cup-coffee-maker'),'Set the cup count for a carafe batch of drip coffee.','The two-cup minimum may not suit very small servings.',{model:'Brew 9-Cup',capacity:'2–9 manufacturer cups',batch:true,voltage:'120 V, 60 Hz'}),
+ record('Breville','Bambino','breville-bambino','Espresso',breville('BES450'),'A portafilter machine for espresso and manual milk steaming.','Grinding and milk steaming are separate steps.',{model:'BES450',drinks:espresso,workflow:hands,grind:separate,milk:manual,capacity:'Single or double shot',single:true,double:true,care:'Follow the manual for steam wand and portafilter care.'}),
+ record('Breville','Barista Express','breville-barista-express','Espresso',breville('BES870'),'A portafilter machine with an integrated grinder and manual milk texturing.','Dialing in, tamping and milk steaming remain hands-on.',{model:'BES870',drinks:espresso,workflow:hands,grind:built,milk:manual,capacity:'Single or double shot; 67 fl oz tank',single:true,double:true,voltage:'110–120 V'}),
+ record('Breville','Barista Pro','breville-barista-pro','Espresso',breville('BES878'),'An integrated grinder and display guide a manual espresso workflow.','You still handle puck preparation and milk steaming.',{model:'BES878',drinks:espresso,workflow:hands,grind:built,milk:manual,capacity:'Single or double shot',single:true,double:true}),
+ record('Breville','Barista Touch','breville-barista-touch','Espresso',breville('BES880'),'A touchscreen portafilter machine with integrated grinding and automatic milk texturing.','You still move the portafilter and prepare the coffee puck.',{model:'BES880',drinks:espresso,workflow:steps,grind:built,milk:milkAuto,capacity:'Single or double shot',single:true,double:true}),
+ record('Keurig','K-Elite','keurig-k-elite','Single serve','https://www.keurig.com/Single-Serve-Coffee-Makers/K-Elite%C2%AE-Single-Serve-Coffee-Maker/p/K-Elite-Single-Serve-Coffee-Maker','A capsule brewer with five serving sizes and a 75 fl oz reservoir.','The iced setting brews over ice and does not make steeped cold brew.',{model:'K-Elite',grind:'K-Cup pods',capacity:'4–12 fl oz per serving',width:9.9,depth:12.7,height:13.1,single:true,simpleCare:true}),
+ record('De’Longhi','Magnifica Start','delonghi-magnifica-start','Super-automatic','https://www.delonghi.com/en-us/p/magnifica-start-magnifica-start-espresso-machine--black/ECAM22022B.html','Grinds beans and brews espresso, coffee or an Americano at the touch of a control.','This version uses a manual milk frother.',{model:'ECAM22022B',drinks:[...espresso,'Brewed coffee'],grind:built,milk:manual,capacity:'60.87 fl oz water tank',single:true,voltage:'120 V'}),
+ record('De’Longhi','Eletta Explore','delonghi-eletta-explore','Super-automatic','https://www.delonghi.com/en-us/e/eletta-explore-espresso-machine','An automatic bean-to-cup machine with hot and cold milk systems and a cold brew program.','Check which drink programs and carafes come with the exact regional model.',{model:'Eletta Explore Cold Brew model',drinks:[...espresso,...cold],grind:built,milk:milkAuto,single:true}),
+ record('OXO','Brew Compact Cold Brew','oxo-compact-cold-brew','Cold brew',oxo('shop/coffee-beverage/coffee-tea/coffee-makers-grinders/compact-cold-brew'),'A nested brewer for making cold brew concentrate.','It produces concentrate and needs separate steeping and draining time.',{model:'11237500',drinks:cold,capacity:'24 fl oz brew container',workflow:hands,batch:true,voltage:'No power required',care:'Reusable mesh filter; follow the brewer manual.'}),
+ record('Fellow','Clara French Press','fellow-clara-french-press','French press',fellow('clara-french-press'),'A manual press with an insulated body and fill lines.','Needs a kettle and manual brewing and cleanup.',{model:'Clara',capacity:'24 fl oz',width:4.53,depth:6.69,height:7.87,batch:true,workflow:hands,voltage:'No power required'}),
+ record('Bodum','Chambord 34 oz','bodum-chambord-34','French press','https://www.bodum.com/us/en/1928-16us4-chambord','A glass French press with a metal frame and reusable filter.','The glass beaker can break and the brew is manual.',{model:'1928-16US4',capacity:'34 fl oz',width:6.69,depth:4.21,height:9.65,batch:true,workflow:hands,voltage:'No power required'}),
+ record('OXO','8-Cup French Press','oxo-8-cup-french-press','French press',oxo('8-cup-french-press-with-grounds-lifter'),'A manual press with an insert that lifts spent grounds out of the carafe.','Plan separate water heating and follow the care instructions.',{model:'11294500',capacity:'32 fl oz',batch:true,workflow:hands,voltage:'No power required'}),
+ record('Bodum','Pour Over 34 oz','bodum-pour-over-34','Pour-over','https://www.bodum.com/us/en/11571-109us-pour-over','A glass pour-over brewer with a reusable metal filter.','Requires a kettle and hands-on pouring.',{model:'11571-109US',capacity:'34 fl oz',width:6.42,depth:5.51,height:7.95,batch:true,workflow:hands,voltage:'No power required'}),
+ record('Hario','V60 Ceramic 02','hario-v60-ceramic-02','Pour-over','https://www.hario-usa.com/products/v60-coffee-dripper-02-ceramic','A ceramic cone for controlling the pouring rate by hand.','Allow for a compatible filter, kettle and serving vessel.',{model:'VDC-02 series',capacity:'1–4 manufacturer cups',width:5.51,depth:4.72,height:4.02,single:true,workflow:hands,voltage:'No power required'}),
+ record('Hario','V60 Plastic 02','hario-v60-plastic-02','Pour-over','https://www.hario-usa.com/products/v60-plastic-coffee-dripper-02','A plastic V60 cone for manual filter coffee.','You need a compatible filter and a separate vessel.',{model:'V60 Plastic 02',capacity:'1–4 manufacturer cups',width:5.39,depth:4.57,height:4.02,single:true,workflow:hands,voltage:'No power required'}),
+ record('Hario','V60 Metal 02','hario-v60-metal-02','Pour-over','https://www.hario-usa.com/products/v60-metal-coffee-dripper-02','A metal V60 for manual pour-over brewing.','You control the water amount, pouring and timing.',{model:'V60 Metal 02',capacity:'02 size',width:5.71,depth:4.72,height:3.54,single:true,workflow:hands,voltage:'No power required'}),
+ record('Cuisinart','14-Cup Programmable','cuisinart-dcc-3200nas','Drip',cuisinart('14-cup-programmable-coffee-maker','DCC-3200NAS'),'Brew a large pot on a schedule with a glass carafe.','The glass carafe uses a warming plate.',{model:'DCC-3200NAS',capacity:'14 manufacturer cups',width:9,depth:7.75,height:14,batch:true,carafe:'Glass'}),
+ record('Cuisinart','12-Cup Programmable Thermal','cuisinart-dcc-3400nas','Drip',cuisinart('programmable-thermal-coffee-maker-12-cup','DCC-3400NAS'),'Set a brew time and strength, then serve from an insulated carafe.','Plan for a separate grinder if you use whole beans.',{model:'DCC-3400NAS',capacity:'12 manufacturer cups',width:7.75,depth:9,height:14.25,batch:true,carafe:'Thermal'}),
+ record('Cuisinart','Automatic Grind & Brew 12-Cup','cuisinart-dgb-400nas','Drip',cuisinart('automatic-grind-brew-12-cup-coffee-maker','DGB-400NAS'),'The integrated blade grinder handles whole beans, with an option to use preground coffee.','The grinder adds parts to clean between uses.',{model:'DGB-400NAS',capacity:'12 manufacturer cups',width:9.98,depth:8.13,height:15.5,batch:true,grind:built,carafe:'Glass'}),
+ record('Breville','Luxe Brewer Glass','breville-luxe-brewer-glass','Drip',breville('BDC415'),'Brew with a choice of filter baskets and serve from a glass carafe.','Check clearance for the carafe and filter basket.',{model:'BDC415',drinks:[...brewed,...cold],batch:true,carafe:'Glass'}),
+ record('Breville','Luxe Brewer Thermal','breville-luxe-brewer-thermal','Drip',breville('BDC465'),'An insulated-carafe brewer with adjustable settings and a cold brew program.','Match the filter basket to the quantity you brew.',{model:'BDC465',drinks:[...brewed,...cold],capacity:'60 fl oz water tank',batch:true,voltage:'120 V',carafe:'Thermal'}),
+ record('Breville','Grind Control','breville-grind-control','Drip',breville('BDC650'),'An automatic drip brewer with an integrated grinder and options for a cup or carafe.','The grinder and brew basket add routine cleanup.',{model:'BDC650',batch:true,single:true,grind:built,carafe:'Thermal'}),
+ record('Breville','Barista Express Impress','breville-barista-express-impress','Espresso',breville('BES876'),'A portafilter machine with assisted tamping and manual steaming.','You still move the portafilter and steam milk by hand.',{model:'BES876',drinks:espresso,workflow:steps,grind:built,milk:manual,single:true}),
+ record('Breville','Barista Touch Impress','breville-barista-touch-impress','Espresso',breville('BES881'),'On-screen guidance helps with espresso preparation and automatic milk texturing.','The portafilter still needs to be moved and cleaned.',{model:'BES881',drinks:espresso,workflow:steps,grind:built,milk:milkAuto,single:true}),
+ record('Breville','Oracle Jet','breville-oracle-jet','Espresso',breville('BES985'),'Automated puck preparation and milk texturing in a portafilter machine.','Move the portafilter between stations.',{model:'BES985',drinks:espresso,workflow:steps,grind:built,milk:milkAuto,single:true}),
+ record('Breville','Oracle Touch','breville-oracle-touch','Espresso',breville('BES990'),'A dual-boiler portafilter machine with guided recipes and automated preparation steps.','It takes more counter space than a compact portafilter machine.',{model:'BES990',drinks:espresso,workflow:steps,grind:built,milk:milkAuto,single:true}),
+ record('Ninja','Specialty Coffee Maker','ninja-cm401','Drip',ninja('ninja-specialty-coffee-maker-with-glass-carafe','CM401'),'Brew several sizes with ground coffee and use a fold-away frother for milk drinks.','The concentrated coffee setting is designed for brewed coffee drinks.',{model:'CM401',capacity:'50 fl oz glass carafe',width:11.14,depth:13.9,height:17.4,voltage:'120 V',batch:true,single:true,carafe:'Glass',milk:'Separate frother attachment'}),
+ record('Ninja','DualBrew Pro','ninja-cfp307','Drip',ninja('ninja-dualbrew-pro-specialty-coffee-system','CFP307'),'Brew a carafe with ground coffee or switch to a pod for a single serving.','Keep the grounds basket and pod adapter on hand for the two formats.',{model:'CFP307',capacity:'12 manufacturer cups with grounds',width:11.42,depth:13.19,height:16.93,voltage:'120 V',batch:true,single:true,pod:true,grind:'Ground coffee and pods',carafe:'Glass',milk:'Separate frother attachment'}),
+ record('Ninja','Prestige DualBrew','ninja-cfn801','Drip',ninjaPods,'A brewer that combines a ground-coffee system with an espresso capsule system.','Confirm the capsule format before buying supplies.',{model:'CFN801',drinks:[...brewed,...espresso],batch:true,single:true,pod:true,grind:'Ground coffee and espresso capsules',milk:'Separate frother attachment',sourceKind:'catalog'}),
+ record('Ninja','Pods & Grounds Single-Serve','ninja-pb051gn2','Single serve',ninjaPods,'A single-serving brewer for pods or ground coffee, with a frother for milk.','Brew each serving separately.',{model:'PB051GN2',single:true,pod:true,grind:'Ground coffee and pods',milk:'Separate frother attachment',sourceKind:'catalog'}),
+ record('Ninja','DualBrew','ninja-cfp101','Drip',ninjaPods,'Switch between pod servings and ground-coffee batches.','Check which adapters are included in the retailer’s package.',{model:'CFP101',batch:true,single:true,pod:true,grind:'Ground coffee and pods',sourceKind:'catalog'}),
+ record('Ninja','DualBrew Grounds & Pods','ninja-gp161','Drip',ninjaPods,'Choose between ground coffee and pods, with a cold brew option.','Select the grounds or pod setup before brewing.',{model:'GP161',drinks:[...brewed,...cold],batch:true,single:true,pod:true,grind:'Ground coffee and pods',sourceKind:'catalog'}),
+ record('Ninja','FreshBrew 14-Cup','ninja-ce451','Drip',ninjaDrip,'A large glass-carafe brewer with scheduled brewing.','A full carafe suits shared pots and takes more space to serve.',{model:'CE451',capacity:'14 manufacturer cups',batch:true,carafe:'Glass',sourceKind:'catalog'}),
+ record('Ninja','Hot & Iced XL','ninja-cm371','Drip',ninjaDrip,'A ground-coffee brewer with multiple serving sizes and cold brew on the product listing.','Check that the included carafe and basket suit the quantities you brew.',{model:'CM371',drinks:[...brewed,...cold],batch:true,single:true,sourceKind:'catalog'}),
+ record('De’Longhi','Magnifica Evo with LatteCrema','delonghi-ecam29084sb','Super-automatic',delonghiMagnifica,'An automatic bean-to-cup espresso maker with a dedicated milk carafe.','The milk system brings additional cleaning steps.',{model:'ECAM29084SB',drinks:espresso,grind:built,milk:milkAuto,single:true,sourceKind:'catalog'}),
+ record('De’Longhi','Magnifica Evo with Manual Frother','delonghi-ecam29043sb','Super-automatic',delonghiMagnifica,'Grind and brew automatically, then texture milk by hand.','Plan to steam and clean the frother separately.',{model:'ECAM29043SB',drinks:espresso,grind:built,milk:manual,single:true,sourceKind:'catalog'}),
+ record('De’Longhi','Magnifica Duo','delonghi-ecam33080sxb','Super-automatic',delonghiMagnifica,'A bean-to-cup machine with automated milk preparation for hot and cold preparations.','Allow for the care and storage of its milk equipment.',{model:'ECAM33080SXB',drinks:espresso,grind:built,milk:milkAuto,single:true,sourceKind:'catalog'}),
+ record('De’Longhi','Magnifica Start with LatteCrema','delonghi-ecam22080sb','Super-automatic',delonghiMagnifica,'This version of the Magnifica Start handles milk automatically.','Confirm the full model number since the range includes a manual-frother version.',{model:'ECAM22080SB EX:1',drinks:espresso,grind:built,milk:milkAuto,single:true,sourceKind:'catalog'}),
+ record('Hario','Mizudashi 600 mL','hario-mizudashi-600','Cold brew',harioMizudashi,'A smaller refrigerator brewer with a removable mesh filter.','Allow steeping time and leave room to remove the filter.',{model:'MCPN-7-B',drinks:cold,capacity:'600 mL',width:5.43,depth:3.7,height:8.19,batch:true,workflow:hands,voltage:'No power required',carafe:'Glass'}),
+ record('Hario','Mizudashi 1000 mL','hario-mizudashi-1000','Cold brew',harioMizudashi,'A glass refrigerator brewer for a larger batch of cold brew.','Measure shelf height, including clearance to lift the filter.',{model:'MCPN-14B',drinks:cold,capacity:'1000 mL',width:5.43,depth:3.7,height:11.57,batch:true,workflow:hands,voltage:'No power required',carafe:'Glass'}),
+ record('Hario','W60 Dripper','hario-w60','Pour-over','https://www.hario-usa.com/products/w60-dripper','A ceramic dripper with options for mesh and paper filtration.','Pour the water by hand and use a separate serving vessel.',{model:'PDC-02-W',workflow:hands,single:true,voltage:'No power required'}),
+ record('Moccamaster','KBGT','moccamaster-kbgt','Drip',moccamaster('kbgt'),'A thermal-carafe drip machine with an automatic brew-basket stop.','Grind beans separately and confirm cabinet clearance.',{model:'KBGT',capacity:'1.25 L thermal carafe',batch:true,carafe:'Thermal'}),
+ record('Moccamaster','CDT Grand','moccamaster-cdt-grand','Drip','https://us.moccamaster.com/collections/cafe-office-brewers/products/cdt','A larger thermal-carafe drip brewer for shared coffee.','Choose a smaller brewer if you usually need one cup at a time.',{model:'39340',capacity:'1.8 L / 60 fl oz',batch:true,carafe:'Thermal'}),
+];
+export const findMachine = id => machines.find(item=>item.id===id);
+export const featured = machines.slice(0,3);
+export const compares = [
+ ['breville-bambino','breville-bambino-plus'],
+ ['oxo-brew-8-cup','fellow-aiden'],
+ ['keurig-k-slim','keurig-k-elite'],
+];
+export const budgetTiers=[50,100,200,300,500];
+
+// Only approved, time-bounded offers belong here. Reference links remain separate.
+export const offers = [];
+function validStoreLink(value){
+ try {
+  const url = new URL(value);
+  return url.protocol==='https:' && !url.username && !url.password;
+ } catch {
+  return false;
+ }
+}
+export const activeOffers = (now=Date.now(),records=offers) => records.filter(offer=>
+ Boolean(findMachine(offer.productId)) && offer.approved===true &&
+ validStoreLink(offer.url) && offer.currency==='USD' &&
+ Number.isFinite(offer.price) && offer.price>0 &&
+ Date.parse(offer.checkedAt)<=now && Date.parse(offer.expiresAt)>now
+);
+export function offerUnder(max,id,live=activeOffers()){
+ return live.some(x=>x.productId===id&&x.price<max);
+}

@@ -1,0 +1,112 @@
+import React,{useEffect,useRef,useState} from 'react';
+import {ArrowRight,Heart,List,MagnifyingGlass,X} from '@phosphor-icons/react';
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/dm-sans';
+import './brewchoice.css';
+import './site.css';
+import {Home} from './Home.jsx';
+import {A,Brand,Button,IconButton,Label} from './ui.jsx';
+import {Catalog,Compare,Product} from './Browse.jsx';
+import {Finder} from './Finder.jsx';
+import {Guides,NotFound,Offers,Policy,Saved,Search,Tools} from './OtherPages.jsx';
+import {activeOffers,findMachine} from './catalog.mjs';
+import {parsePair} from './cards.jsx';
+import {policyRoutes} from './content.mjs';
+import {normalizeSelection} from './finder.mjs';
+
+const nav=[['Best Picks','/best/'],['Finder','/finder/'],['Compare','/compare/'],['Deals','/deals/'],['Tools','/tools/'],['Guides','/guides/']];
+function Header({path,saved}){
+ const [open,setOpen]=useState(false);
+ const links=nav.filter(([,url])=>url!=='/deals/'||activeOffers().length>0).map(([label,to])=><A key={to} to={to} aria-current={path.startsWith(to)?'page':undefined}>{label}</A>);
+ return <header className="header"><div className="shell masthead">
+  <Brand/><nav className="desktop-nav" aria-label="Main navigation">{links}</nav>
+  <div className="header-actions"><IconButton label="Search BrewChoice" to="/search/"><MagnifyingGlass size={25}/></IconButton><IconButton label={saved?saved+' saved coffee maker'+(saved===1?'':'s'):'Saved coffee makers'} to="/saved/"><Heart size={25} weight={saved?'fill':'regular'}/>{saved>0&&<span className="count">{saved}</span>}</IconButton>
+   <div className="mobile-control"><IconButton label={open?'Close menu':'Open menu'} aria-expanded={open} aria-controls="mobile-nav" onClick={()=>setOpen(!open)}>{open?<X size={24}/>:<List size={24}/>}</IconButton></div></div>
+ </div>{open&&<nav id="mobile-nav" className="shell mobile-nav" aria-label="Mobile navigation">{links}</nav>}</header>;
+}
+function Footer(){
+ return <footer className="footer"><div className="shell footer-grid">
+  <div><Brand/><p>Coffee maker information, comparisons and free tools for your next decision.</p></div>
+  <div><strong>Explore</strong><A to="/best/">Best Picks</A><A to="/finder/">Finder</A><A to="/compare/">Compare</A><A to="/tools/">Free tools</A></div>
+  <div><strong>About</strong><A to="/about/">About BrewChoice</A><A to="/methodology/">How we choose</A><A to="/contact/">Contact</A><A to="/guides/">Guides</A></div>
+  <div><strong>Policies</strong><A to="/affiliate-disclosure/">Affiliate Disclosure</A><A to="/privacy/">Privacy Policy</A><A to="/terms/">Terms of Use</A><A to="/cookies/">Cookie Notice</A><A to="/purchasing-and-returns/">Buying and Returns</A></div>
+ </div><div className="shell footer-end"><span>BrewChoice</span><span>Written in English with an initial focus on US-market products.</span></div></footer>;
+}
+const selectionKey='brewchoice-compare';
+const savedKey='brewchoice-saved';
+const savedCompareKey='brewchoice-saved-comparison';
+function readIds(key){
+ try{
+  const stored=JSON.parse(window.localStorage.getItem(key)||'[]');
+  return Array.isArray(stored)?[...new Set(stored.filter(id=>typeof id==='string'&&findMachine(id)))]:[];
+ }catch{return []}
+}
+function storeIds(key,ids){
+ try{if(ids.length)window.localStorage.setItem(key,JSON.stringify(ids));else window.localStorage.removeItem(key);return true;}
+ catch{return false;}
+}
+
+export default function App({path,config}){
+ const [selection,setSelected]=useState([]);
+ const [saved,setSaved]=useState([]);
+ const [savedCompare,setSavedCompare]=useState([]);
+ const [dialog,setDialog]=useState(false);
+ const [message,setMessage]=useState('');
+ const modal=useRef(null);
+ useEffect(()=>{
+  setSelected(normalizeSelection(readIds(selectionKey),findMachine));
+  setSaved(readIds(savedKey));
+  setSavedCompare(normalizeSelection(readIds(savedCompareKey),findMachine));
+ },[]);
+ useEffect(()=>{if(dialog&&!modal.current?.open)modal.current?.showModal();else if(!dialog&&modal.current?.open)modal.current.close();},[dialog]);
+ function setSelection(items){
+  const ids=normalizeSelection(items,findMachine);
+  const savedOk=storeIds(selectionKey,ids);
+  setMessage(savedOk?'':'Browser storage is unavailable.');
+  setSelected(ids);
+ }
+ function onCompare(id){
+  if(selection.includes(id))setSelection(selection.filter(x=>x!==id));
+  else if(selection.length<4)setSelection([...selection,id]);
+  else setMessage('Remove or replace a model before adding another.');
+ }
+ function onSave(id){
+  const ids=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];
+  if(!storeIds(savedKey,ids)){setMessage('Browser storage is unavailable.');return;}
+  setSaved(ids);setMessage('');
+ }
+ function saveCompare(ids){
+  const choices=normalizeSelection(ids,findMachine);
+  if(choices.length<2)return;
+  if(!storeIds(savedCompareKey,choices)){setMessage('Browser storage is unavailable.');return;}
+  setSavedCompare(choices);setMessage('Comparison saved in this browser.');
+ }
+ function clearList(key,update){
+  if(storeIds(key,[])){update([]);setMessage('');}
+  else setMessage('Browser storage is unavailable.');
+ }
+ const segment=path.split('/')[2]||'';
+ const item=path.startsWith('/machines/')?findMachine(segment):null;
+ const pair=path.startsWith('/compare/')?parsePair(segment,findMachine):[];
+ let content;
+ if(path==='/')content=<Home selection={selection} onCompare={onCompare}/>;
+ else if(path==='/best/'||path.startsWith('/best/')||path==='/machines/'||path.startsWith('/brands/'))content=<Catalog path={path} selection={selection} onCompare={onCompare}/>;
+ else if(item)content=<Product item={item} selection={selection} saved={saved} onCompare={onCompare} onSave={onSave}/>;
+ else if(path==='/finder/')content=<Finder selection={selection} onCompare={onCompare}/>;
+ else if(path==='/compare/'||pair.length===2)content=<Compare initialPair={pair} selection={selection} setSelection={setSelection} savedCompare={savedCompare} saveCompare={saveCompare}/>;
+ else if(path.startsWith('/tools/'))content=<Tools id={segment}/>;
+ else if(path.startsWith('/deals/'))content=<Offers path={path}/>;
+ else if(path.startsWith('/guides/'))content=<Guides id={segment}/>;
+ else if(path==='/search/')content=<Search selection={selection} onCompare={onCompare}/>;
+ else if(path==='/saved/')content=<Saved saved={saved.map(findMachine).filter(Boolean)} selection={selection} onCompare={onCompare} onSave={onSave} onClear={()=>setDialog(true)} savedCompare={savedCompare} onClearCompare={()=>clearList(savedCompareKey,setSavedCompare)}/>;
+ else if(policyRoutes.some(id=>'/'+id+'/'===path))content=<Policy path={path} config={config}/>;
+ else content=<NotFound/>;
+ return <>
+  <a className="skip-link" href="#main">Skip to main content</a><Header path={path} saved={saved.length}/>
+  <main id="main" tabIndex="-1">{message&&<p className="shell notice" role="status">{message}</p>}{content}</main><Footer/>
+  {selection.length>0&&!path.startsWith('/compare/')&&<div className="compare-tray"><div><strong>{selection.length} selected</strong>{selection.length<2&&<span> Add one more to compare.</span>}</div><Button to={selection.length>=2?'/compare/':undefined} disabled={selection.length<2}>Compare <ArrowRight size={17}/></Button><IconButton label="Clear comparison" onClick={()=>setSelection([])}><X size={20}/></IconButton></div>}
+  <dialog ref={modal} aria-labelledby="dialog-title" onClose={()=>setDialog(false)}><div className="dialog-top"><Label>Saved items</Label><IconButton label="Close dialog" onClick={()=>setDialog(false)}><X size={21}/></IconButton></div>
+   <h2 id="dialog-title">Clear saved coffee makers?</h2><p>This removes the shortlist saved in this browser.</p><div className="actions"><Button onClick={()=>{clearList(savedKey,setSaved);setDialog(false)}}>Clear saved items</Button><Button kind="secondary" onClick={()=>setDialog(false)}>Keep saved items</Button></div>
+  </dialog>
+ </>;
+}

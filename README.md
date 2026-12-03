@@ -1,0 +1,30 @@
+# BrewChoice
+
+BrewChoice is an English-language coffee maker guide with a catalog, a recommendation quiz, side-by-side comparisons, and brewing calculators. Model specifications reference manufacturer pages for the US market. Purchases take place on the linked merchant's site.
+
+## Run locally
+
+Use Node.js 24 and npm.
+
+```sh
+npm ci
+npm run dev
+npm test
+npm run build
+npm run preview
+```
+
+## Deploy from GitHub to Cloudflare
+
+Connect the repository to a Cloudflare Workers project named `brewchoice`. Select `main` as the production branch and use the repository root as the build directory.
+
+| Setting | Value |
+| --- | --- |
+| Build command | `npm run build:production` |
+| Deploy command | `npm run deploy` |
+| Static output directory | `dist` |
+| Public address | The `workers.dev` subdomain assigned to the project |
+
+In Cloudflare's build environment, set `PUBLIC_OPERATOR_NAME`, `PUBLIC_CONTACT_EMAIL`, and `PUBLIC_POLICY_EFFECTIVE_DATE` (`YYYY-MM-DD`). These are published on policy or contact pages. Production builds validate these values before generating the site. Cloudflare supplies deployment credentials to its Git integration. To check the upload locally without publishing, run `npm run build` followed by `npm run deploy:check`.
+
+Catalog records and their sources are in `src/catalog.mjs`. The offer list accepts approved, time-limited links. Analytics and search indexing are not enabled in this release.
