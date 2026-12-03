@@ -6,9 +6,11 @@ import {activeOffers,machines,slug} from './catalog.mjs';
 import {guides,guideGroups,policyContent} from './content.mjs';
 import {activeToolGroups,toolConfigs,toolName} from './tools.mjs';
 import {CalculatorPage,TimerPage} from './ToolForms.jsx';
+import {KitchenFit} from './KitchenFit.jsx';
+import {SavedRecipes} from './SavedRecipes.jsx';
 export function Tools({id}){
  if(id==='brew-timer')return <TimerPage/>;
- if(id==='kitchen-fit')return <CalculatorPage id={id} name={toolName(id)} config={{desc:'Compare the available space with a manufacturer-listed body dimension.',fields:[['Available space','in',12],['Machine body dimension','in',9]],labels:['Remaining clearance'],unit:'in',calculate:([a,b])=>a-b,note:'Measure width, height and depth separately. A negative result means that dimension does not fit. Check space to open lids, refill and remove parts.'}}/>;
+ if(id==='kitchen-fit')return <KitchenFit/>;
  if(id&&Object.hasOwn(toolConfigs,id))return <CalculatorPage id={id} name={toolName(id)}/>;
  if(id)return <NotFound/>;
  return <div className="shell page"><StandardHead eyebrow="Free coffee tools" title="Free tools for choosing, brewing and caring for your setup" body="Start with the task in front of you. Each tool explains what its result includes."/>
@@ -50,10 +52,11 @@ export function Search({selection,onCompare}){
  </div>;
 }
 export function Saved({saved,onSave,selection,onCompare,onClear,savedCompare,onClearCompare}){
- return <div className="shell page"><StandardHead eyebrow="Saved" title="Your saved coffee makers" body="Keep a shortlist in this browser while you compare your options."><Button kind="secondary" onClick={onClear} disabled={!saved.length}>Clear saved items</Button></StandardHead>
+ return <div className="shell page"><StandardHead eyebrow="Saved" title="Your saved coffee makers and recipes" body="Find the models, comparison and brewing recipes you saved in this browser."><Button kind="secondary" onClick={onClear} disabled={!saved.length}>Clear saved coffee makers</Button></StandardHead>
   {!saved.length?<Empty icon={Heart} title="Your shortlist starts here" body="Save a coffee maker from its product page to find it here later." action="Explore coffee makers" to="/machines/"/>:
   <div className="three-grid">{saved.map(item=><div key={item.id}><ProductCard item={item} selected={selection.includes(item.id)} onCompare={onCompare}/><Button kind="compact" onClick={()=>onSave(item.id)}><X size={16}/> Remove from saved</Button></div>)}</div>}
   {savedCompare.length>=2&&<section className="tool-help"><h2>Saved comparison</h2><p>{savedCompare.map(id=>machines.find(m=>m.id===id)?.name).filter(Boolean).join(' · ')}</p><div className="actions bottom-actions"><Button to="/compare/" kind="secondary">Open Compare</Button><Button kind="compact" onClick={onClearCompare}>Clear saved comparison</Button></div></section>}
+  <SavedRecipes/>
  </div>;
 }
 export function Policy({path,config}){

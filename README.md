@@ -1,6 +1,6 @@
 # BrewChoice
 
-BrewChoice is an English-language coffee maker guide with a catalog, a recommendation quiz, side-by-side comparisons, and brewing calculators. Model specifications reference manufacturer pages for the US market. Purchases take place on the linked merchant's site.
+BrewChoice is an English-language coffee maker guide with a catalog, a recommendation quiz, side-by-side comparisons, a kitchen fit checker, and brewing calculators with browser-local saved recipes. Model specifications reference manufacturer pages for the US market. Purchases take place on the linked merchant's site.
 
 ## Run locally
 

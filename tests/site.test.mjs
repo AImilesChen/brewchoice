@@ -4,6 +4,8 @@ import { activeOffers, findMachine, machines } from '../src/catalog.mjs';
 import { findMatches, normalizeSelection } from '../src/finder.mjs';
 import { routes } from '../src/routes.mjs';
 import { toolConfigs } from '../src/tools.mjs';
+import { fitClearance, INCH_TO_CM } from '../src/kitchen-fit.mjs';
+import { normalizeRecipe, readRecipes, removeRecipe, saveRecipe } from '../src/recipes.mjs';
 
 test('catalog models have unique routable IDs and manufacturer references', () => {
  assert.ok(machines.length>=50);
@@ -53,4 +55,35 @@ test('brew ratios, measurement conversion and total ownership use consistent uni
  assert.equal(toolConfigs['coffee-measurement-converter'].calculate([29.5735295625],2),1);
  assert.equal(toolConfigs['coffee-maker-tco'].calculate([200,250,25,10]),1625);
  assert.equal(toolConfigs['coffee-bean-calculator'].calculate([340,18],0),18);
+});
+
+test('kitchen fit reports each dimension independently and applies opening allowance to height only', () => {
+ const available={width:12,depth:18,height:16};
+ const machine={width:10,depth:'',height:15};
+ const result=fitClearance(available,machine,2);
+ assert.deepEqual(result.map(row=>row.difference),[2,null,-1]);
+ assert.deepEqual(fitClearance(available,machine,0).map(row=>row.difference),[2,null,1]);
+ assert.equal(fitClearance(available,machine,-1),null);
+ assert.equal(fitClearance(available,machine,'not a measurement'),null);
+ const metric=fitClearance({height:16*INCH_TO_CM},{height:15*INCH_TO_CM},INCH_TO_CM);
+ assert.equal(metric.find(row=>row.axis==='height').difference,0);
+});
+
+test('brew recipes persist, deduplicate, preserve the calculation mode and can be cleared', () => {
+ const map=new Map();
+ const storage={getItem:key=>map.get(key),setItem:(key,value)=>map.set(key,value),removeItem:key=>map.delete(key)};
+ const recipe={id:'00000000-0000-4000-8000-000000000001',toolId:'cold-brew-calculator',mode:1,values:[120,1.5]};
+ const duplicate={...recipe,id:'00000000-0000-4000-8000-000000000002'};
+ const alternative={...duplicate,mode:0};
+ assert.deepEqual(saveRecipe(storage,recipe),recipe);
+ assert.deepEqual(saveRecipe(storage,duplicate),recipe);
+ assert.deepEqual(saveRecipe(storage,alternative),alternative);
+ assert.deepEqual(readRecipes(storage),[alternative,recipe]);
+ assert.equal(toolConfigs[recipe.toolId].calculate(recipe.values,recipe.mode),180);
+ for(const invalid of [{...recipe,mode:2},{...recipe,values:[0,2]},{...recipe,values:[1e308,2]},{...recipe,toolId:'annual-coffee-cost'}]){
+  assert.equal(normalizeRecipe(invalid),null);
+ }
+ assert.deepEqual(removeRecipe(storage,recipe.id),[alternative]);
+ assert.deepEqual(removeRecipe(storage,alternative.id),[]);
+ assert.equal(map.size,0);
 });

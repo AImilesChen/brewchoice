@@ -16,7 +16,7 @@ export function Finder({selection,onCompare}){
  if(isResult){
  const results=findMatches(answers);
  return <div className="shell page"><StandardHead eyebrow="Coffee Maker Finder" title="Coffee makers to consider" body="Review why each option matches, then compare the trade-offs. Check merchant prices and product versions before buying."><Button kind="secondary" onClick={()=>changeStep(0)}>Change my answers</Button></StandardHead>
- {results.length?<div className="three-grid">{results.map(item=><ProductCard key={item.id} item={item} selected={selection.includes(item.id)} onCompare={onCompare} reason={[...item.reasons,...item.checks].join(' ')}/>)}</div>:<Empty title="No matches for these requirements" body="No products we cover meet all your required choices. Check your drink, equipment or space requirements." action="Review my answers" onClick={()=>changeStep(0)}/>}
+ {results.length?<div className="three-grid">{results.map(item=><ProductCard key={item.id} item={item} selected={selection.includes(item.id)} onCompare={onCompare} reason={item.reasons.join(' ')}/>)}</div>:<Empty title="No matches for these requirements" body="No products we cover meet all your required choices. Check your drink, equipment or space requirements." action="Review my answers" onClick={()=>changeStep(0)}/>}
  <div className="actions bottom-actions"><Button to={selection.length>=2?'/compare/':'/machines/'} kind="secondary">{selection.length>=2?'Compare selected models':'Browse coffee makers'}<ArrowRight size={16}/></Button></div></div>;
  }
  const [title,desc,options]=questions[step];

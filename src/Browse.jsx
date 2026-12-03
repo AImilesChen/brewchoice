@@ -1,7 +1,7 @@
 import React,{useState} from 'react';
 import {ArrowRight,ArrowsLeftRight,Check,Funnel,Heart,Info,Plus,X} from '@phosphor-icons/react';
 import {A,Button,Empty,Label,SectionHead,StandardHead} from './ui.jsx';
-import {ProductCard,MerchantLinks,machinePath} from './cards.jsx';
+import {ProductCard,MerchantLinks,machinePath,toolPath} from './cards.jsx';
 import {activeOffers,budgetTiers,categories,findMachine,machines,offerUnder,slug} from './catalog.mjs';
 
 export const brands=[...new Set(machines.map(item=>item.brand))].sort();
@@ -81,7 +81,7 @@ export function Product({item,selection,saved,onCompare,onSave}){
   </div>
   <div className="detail-lower"><section>{item.image&&<><h2>Specifications</h2><dl className="spec-list">{detailRows.map(([name,key])=><div key={key}><dt>{name}</dt><dd>{specValue(item,key)}</dd></div>)}</dl></>}
    <h2>Sources and verification</h2><p><a href={item.source} className="text-link">{item.brand} product information <ArrowRight size={16}/></a></p><p>Checked on <time dateTime={item.checkedAt}>{item.checkedAt}</time>. Check the current manufacturer information for regional variants or updated specifications.</p></section>
-   <section><h2>Before you buy</h2><p>Compare the accessories, clearance, care routine and consumables needed for the model you’re considering.</p><A className="text-link" to="/methodology/">How we choose and compare <ArrowRight size={16}/></A></section>
+   <section><h2>Before you buy</h2><p>Compare the accessories, clearance, care routine and consumables needed for the model you’re considering.</p><div className="detail-actions"><A className="text-link" to={toolPath('kitchen-fit')+'?model='+item.id}>Check the fit in your kitchen <ArrowRight size={16}/></A><A className="text-link" to="/methodology/">How we choose and compare <ArrowRight size={16}/></A></div></section>
   </div>
   {related.length>0&&<section className="section related-products"><SectionHead title="Compare alternatives"/><div className="three-grid">{related.map(other=><ProductCard key={other.id} item={other} selected={selection.includes(other.id)} onCompare={onCompare}/>)}</div></section>}
  </div>;
