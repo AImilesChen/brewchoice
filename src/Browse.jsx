@@ -2,7 +2,7 @@ import React,{useState} from 'react';
 import {ArrowRight,ArrowsLeftRight,Check,Funnel,Heart,Info,Plus,X} from '@phosphor-icons/react';
 import {A,Button,Empty,Label,SectionHead,StandardHead} from './ui.jsx';
 import {ProductCard,MerchantLinks,machinePath,toolPath} from './cards.jsx';
-import {activeOffers,budgetTiers,categories,findMachine,machines,offerUnder,slug} from './catalog.mjs';
+import {activeOffers,brandSummaries,budgetTiers,categories,findMachine,machines,offerUnder,slug} from './catalog.mjs';
 
 export const brands=[...new Set(machines.map(item=>item.brand))].sort();
 export const collections={
@@ -38,10 +38,11 @@ export function Catalog({path,selection,onCompare}){
  );
  if(order==='Brand A–Z')products.sort((a,b)=>a.name.localeCompare(b.name,'en'));
  const title=category?category[0]:max?'Coffee makers under $'+max:collection?collection.name:brand?brand+' coffee makers':picks?'Find coffee maker picks for your priorities':'Explore coffee makers';
+ const intro=category?.[1] ?? brandSummaries.find(([name])=>name===brand)?.[1] ?? 'Narrow your options by brewing style, then compare the details that matter.';
  const clear=()=>{setFilter('');setMaker('');setQuery('');};
  return <div className="shell page">
   <A className="breadcrumb" to={picks&&segment?'/best/':'/'}>{picks&&segment?'Best Picks':'Home'}</A>
-  <StandardHead eyebrow={picks?'Best Picks':'Machine catalog'} title={title} body={category?category[1]:'Narrow your options by brewing style, then compare the details that matter.'}><Button to="/finder/" kind="secondary">Try the Finder <ArrowRight size={17}/></Button></StandardHead>
+  <StandardHead eyebrow={picks?'Best Picks':'Machine catalog'} title={title} body={intro}><Button to="/finder/" kind="secondary">Try the Finder <ArrowRight size={17}/></Button></StandardHead>
   {picks&&!segment&&<div className="collection-groups">
    <div><h2>Browse by brewing style</h2><div className="chip-row">{categories.map(([name])=><A className="chip" key={name} to={'/best/'+slug(name)+'/'}>{name}</A>)}</div></div>
    <div><h2>Browse by features and needs</h2><div className="chip-row">{Object.entries(collections).map(([id,item])=><A className="chip" key={id} to={'/best/'+id+'/'}>{item.name}</A>)}</div></div>

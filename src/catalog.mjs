@@ -11,15 +11,21 @@ const delonghiMagnifica = 'https://www.delonghi.com/en-us/c/coffee-e-espresso/co
 const harioMizudashi = 'https://www.hario-usa.com/products/mizudashi-cold-brew-coffee-pot';
 
 export const categories = [
- ['Drip coffee makers','Make a pot for your daily routine.','drip','Drip'],
- ['Espresso machines','Choose how much control you want.','espresso','Espresso'],
- ['Single-serve coffee makers','Make one serving at a time.','single','Single serve'],
+ ['Drip coffee makers','Compare carafe capacity, filter type and the smallest batch each brewer can make.','drip','Drip'],
+ ['Espresso machines','Compare built-in grinders, automatic milk features and the work each machine leaves to you.','espresso','Espresso'],
+ ['Single-serve coffee makers','Compare serving sizes and check which machines take pods, ground coffee or both.','single','Single serve'],
  ['Super-automatic coffee machines','Compare automated brewing and milk features.','','Super-automatic'],
  ['Cold brew makers','Find a brewer for your batch size.','','Cold brew'],
  ['Pour-over brewers','Explore a more hands-on routine.','','Pour-over'],
  ['French presses','Compare capacity, materials and cleanup.','','French press'],
 ];
 export const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+export const brandSummaries = [
+ ['Breville','Compare compact Bambino espresso machines and Barista models with built-in grinders.'],
+ ['De’Longhi','Compare Magnifica and Eletta bean-to-cup models by drink options and milk system.'],
+ ['Keurig','Compare K-Slim and K-Elite pod brewers by footprint, water tank and serving sizes.'],
+ ['Ninja','Compare drip and DualBrew models that can make a pot, a pod serving or both.'],
+];
 const brewed=['Brewed coffee'];
 const espresso=['Espresso','Milk-based espresso drinks'];
 const cold=['Cold brew'];

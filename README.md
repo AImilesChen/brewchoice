@@ -27,7 +27,9 @@ Connect the repository to a Cloudflare Workers project named `brewchoice`. Selec
 
 In Cloudflare's build environment, set `PUBLIC_OPERATOR_NAME`, `PUBLIC_CONTACT_EMAIL`, and `PUBLIC_POLICY_EFFECTIVE_DATE` (`YYYY-MM-DD`). These are published on policy or contact pages. Production builds validate these values before generating the site. Cloudflare supplies deployment credentials to its Git integration. To check the upload locally without publishing, run `npm run build` followed by `npm run deploy:check`.
 
-Catalog records and their sources are in `src/catalog.mjs`. Add approved store links to `merchantLinks` and authorized price quotes to `offers`. A store link can be displayed on its own, while the price requires a current, time-limited quote. Analytics and search indexing are not enabled in this release.
+Catalog records and their sources are in `src/catalog.mjs`. Add approved store links to `merchantLinks` and authorized price quotes to `offers`. A store link can be displayed on its own, while the price requires a current, time-limited quote.
+
+The reviewed pages in `src/seo.mjs` have search metadata and are included in `/sitemap.xml`. The public template applies `noindex` to other routes, including saved views and deal pages without verified offers.
 
 
 The production hostname is `brewchoice.cc`. After the first successful production deployment, add it under the Worker’s **Domains** tab as a **Custom Domain**. Verify that the HTTPS homepage, Coffee Maker Finder, Privacy Policy, Terms of Use, and Contact page load on the custom domain.

@@ -304,7 +304,7 @@ dialog .actions,dialog > .button { margin-top:12px; }
 @media(max-width:880px) {
   .shell { width:calc(100% - 48px); }
   .desktop-nav { display:none; }
-  .masthead { grid-template-columns:1fr auto; min-height:66px; gap:12px; }
+  .masthead { grid-template-columns:minmax(0,1fr) auto; min-height:66px; gap:12px; }
   .mobile-control { display:block; }
   .mobile-nav { display:flex; flex-wrap:wrap; gap:8px 18px; padding:8px 0 15px; }
   .mobile-nav a { min-height:44px; display:inline-flex; align-items:center; font-weight:750; }

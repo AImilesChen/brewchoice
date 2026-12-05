@@ -2,12 +2,14 @@
 import App from '../App.jsx';
 import { findMachine } from '../catalog.mjs';
 import { toolName } from '../tools.mjs';
+import { productionOrigin, searchPages } from '../seo.mjs';
 
 const { path } = Astro.props;
 const model = path.startsWith('/machines/') && findMachine(path.split('/')[2]);
 const tool = path.startsWith('/tools/') && toolName(path.split('/')[2]);
-const isHome = path === '/';
-const title = model ? model.name+' | BrewChoice' : tool ? tool+' | BrewChoice' : isHome ? 'Find the Best Coffee Maker for You | BrewChoice' : 'BrewChoice';
+const metadata = searchPages.get(path);
+const heading = metadata?.[0] ?? (model ? model.name : tool);
+const title = heading ? heading + ' | BrewChoice' : 'BrewChoice';
 const config = {
   ownerName: import.meta.env.PUBLIC_OPERATOR_NAME?.trim() || '',
   contactEmail: import.meta.env.PUBLIC_CONTACT_EMAIL?.trim() || '',
@@ -20,9 +22,9 @@ const config = {
     {path === '/' && <meta name="impact-site-verification" value="245b5c10-3983-4fbe-ac13-837e7db35db3" />}
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <meta name="robots" content="noindex, follow"/>
-    {isHome && <meta name="description" content="Compare drip, espresso and single-serve coffee makers. Use the free Finder, side-by-side comparisons and buying guides to narrow down your choices."/>}
-    {isHome && <link rel="canonical" href="https://brewchoice.cc/"/>}
+    {!metadata && <meta name="robots" content="noindex, follow"/>}
+    {metadata && <meta name="description" content={metadata[1]}/>}
+    {metadata && <link rel="canonical" href={productionOrigin + path}/>}
     <meta name="theme-color" content="#ffffff"/>
     <link rel="icon" href="/favicon.ico" sizes="any"/>
     <link rel="icon" href="/assets/favicon-16.png" type="image/png" sizes="16x16"/>
