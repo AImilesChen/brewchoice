@@ -14,7 +14,7 @@ import {parsePair} from './cards.jsx';
 import {policyRoutes} from './content.mjs';
 import {normalizeSelection} from './finder.mjs';
 
-const nav=[['Best Picks','/best/'],['Finder','/finder/'],['Compare','/compare/'],['Deals','/deals/'],['Tools','/tools/'],['Guides','/guides/']];
+const nav=[['Best Picks','/best/'],['By Budget','/#by-budget'],['Finder','/finder/'],['Compare','/compare/'],['Deals','/deals/'],['Tools','/tools/'],['Guides','/guides/']];
 function Header({path,saved}){
  const [open,setOpen]=useState(false);
  const links=nav.filter(([,url])=>url!=='/deals/'||activeOffers().length>0).map(([label,to])=><A key={to} to={to} aria-current={path.startsWith(to)?'page':undefined}>{label}</A>);

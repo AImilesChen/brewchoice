@@ -86,6 +86,7 @@ export const compares = [
  ['breville-bambino','breville-bambino-plus'],
  ['oxo-brew-8-cup','fellow-aiden'],
  ['keurig-k-slim','keurig-k-elite'],
+ ['oxo-brew-8-cup','keurig-k-slim'],
 ];
 export const budgetTiers=[50,100,200,300,500];
 

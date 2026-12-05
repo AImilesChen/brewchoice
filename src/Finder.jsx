@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {ArrowRight,ArrowLeft,WarningCircle} from '@phosphor-icons/react';
 import {A,Button,Empty,Label,StandardHead} from './ui.jsx';
 import {ProductCard} from './cards.jsx';
+import {budgetTiers} from './catalog.mjs';
 import {questions,findMatches} from './finder.mjs';
 const asset=name=>'/assets/'+name;
 export function Finder({selection,onCompare}){
@@ -10,6 +11,10 @@ export function Finder({selection,onCompare}){
  const [tried,setTried]=useState(false);
  const titleRef=useRef(null);
  const isResult=step===questions.length;
+ useEffect(()=>{
+  const budget=Number(new URLSearchParams(window.location.search).get('budget'));
+  if(budgetTiers.includes(budget))setAnswers([undefined,'Under $'+budget]);
+ },[]);
  useEffect(()=>{ if(step>=0)titleRef.current?.focus(); },[step]);
  function changeStep(next){setTried(false);setStep(next);}
  if(step<0)return <section className="shell page finder-intro"><div><Label>Coffee Maker Finder</Label><h1>Find a coffee maker for your routine</h1><p className="lead">Tell us what you want to make and what matters to you. We’ll narrow down products in our database and explain the matches.</p><Button onClick={()=>changeStep(0)}>Start the Finder <ArrowRight size={18}/></Button><p className="small">Free to use. Recommendations cover the products in our database.</p></div><img src={asset('hero.webp')} alt="Espresso machine on a bright kitchen counter"/></section>;

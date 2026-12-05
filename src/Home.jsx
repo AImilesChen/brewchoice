@@ -1,32 +1,162 @@
 import React from 'react';
-import {ArrowRight,CaretRight,CheckCircle,SlidersHorizontal,ArrowUpRight,CaretDown,Calculator,WarningCircle,Timer,Info} from '@phosphor-icons/react';
-import {machines,featured,categories,slug} from './catalog.mjs';
-import {toolConfigs} from './tools.mjs';
-import {guides} from './content.mjs';
-import {ProductCard,GuideRows} from './cards.jsx';
+import {ArrowRight, ArrowUpRight, Check, Plus} from '@phosphor-icons/react';
+import {budgetTiers, categories, featured, merchantOptions, slug} from './catalog.mjs';
+import {guidePath, machinePath, pairPath, toolPath} from './cards.jsx';
+import {A, Button, SectionHead} from './ui.jsx';
+import './home.css';
 
-const brands=[...new Set(machines.map(item=>item.brand))].sort();
-const asset=name=>'/assets/'+name;
-const toolPath=id=>'/tools/'+id+'/';
-const fmt=n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(n);
-import {A,Brand,Button,Label,SectionHead} from './ui.jsx';
-export function Home({selection,onCompare}){
- return <>
- <section className="shell hero"><div className="hero-content"><div className="hero-kicker"><Label>Make every cup count</Label><span/></div>
- <h1><span>Find the Best</span>{' '}<span>Coffee Maker</span>{' '}<span>for You.</span></h1>
- <p className="hero-lead">Explore coffee makers, compare what matters, and find options for the way you like your coffee.</p>
- <div className="hero-actions"><Button to="/finder/">Find my coffee maker <ArrowRight size={19}/></Button><Button to="/best/" kind="secondary">Explore our picks <CaretRight size={18}/></Button></div>
- <div className="hero-features"><span><CheckCircle size={21}/> Clear comparisons</span><span><SlidersHorizontal size={21}/> Free selection tools</span><span><ArrowUpRight size={21}/> Shop with the merchant</span></div></div>
- <figure className="hero-photo"><img src={asset('hero.webp')} alt="Stainless steel espresso machine in a sunlit kitchen"/></figure></section>
- <section className="section alt"><div className="shell"><SectionHead title="Start with the coffee you want to make" body="Browse by brewing style, then narrow down the features that fit your routine." action="All coffee makers" to="/machines/"/>
- <div className="three-grid">{categories.slice(0,3).map(([title,desc,image])=><A className="category-card" key={title} to={'/best/'+slug(title)+'/'}><img src={asset(image+'.webp')} alt=""/><div><h3>{title}</h3><p>{desc}</p><span className="text-link">Explore <ArrowRight size={16}/></span></div></A>)}</div>
- <div className="chip-row">{categories.slice(3).map(([title])=><A key={title} className="chip" to={'/best/'+slug(title)+'/'}>{title}</A>)}</div></div></section>
- <section className="section shell"><SectionHead title="Coffee makers for different priorities" body="See what each pick does well and who it may suit." action="Explore all picks" to="/best/"/><div className="three-grid">{featured.map(item=><ProductCard key={item.id} item={item} selected={selection.includes(item.id)} onCompare={onCompare}/>)}</div></section>
- <section className="section alt"><div className="shell split-section"><div><h2>Explore by budget</h2><p>Set a budget in the Finder and we’ll flag any prices that still need checking.</p><Button to="/finder/" kind="secondary">Set your preferences <ArrowRight size={16}/></Button></div>
- <div><h2>See the differences</h2><p>Compare features, dimensions and cleaning needs before you choose.</p><Button to="/compare/" kind="secondary">Compare coffee makers <ArrowRight size={18}/></Button><div className="chip-row"><A className="chip" to="/compare/breville-bambino-vs-breville-bambino-plus/">Bambino vs Bambino Plus</A></div></div></div></section>
- <section className="section shell"><SectionHead title="Useful tools, from choosing to brewing" body="Work through a brewing ratio, compare costs or plan your next step." action="Explore free tools" to="/tools/"/><div className="three-grid">{[['Coffee Ratio Calculator','Choose a ratio and work out your coffee or water amount.','coffee-ratio-calculator'],['Coffee Cost Calculator','Estimate the cost of a serving from your own amounts.','coffee-cost-calculator'],['Coffee Brew Timer','Set a timer for the recipe you are following.','brew-timer']].map(([name,desc,id])=><A className="simple-card" key={id} to={toolPath(id)}><Calculator size={25}/><h3>{name}</h3><p>{desc}</p><span className="text-link">Open tool <ArrowRight size={16}/></span></A>)}</div></section>
- <section className="section alt"><div className="shell split-section"><div><h2>Explore by brand</h2><p>Browse the models we cover and compare their features in one place.</p><div className="chip-row">{brands.map(brand=><A className="chip" key={brand} to={'/brands/'+slug(brand)+'/'}>{brand}</A>)}</div></div><div><h2>Know how we choose</h2><p>Read how we use specifications, explain trade-offs and disclose our commercial relationships.</p><A className="text-link" to="/methodology/">Read our selection method <ArrowRight size={18}/></A></div></div></section>
- <section className="section shell"><SectionHead title="Guides for your next coffee decision" action="Explore guides" to="/guides/"/><GuideRows items={guides.slice(0,3)}/></section>
- <section className="section alt"><div className="shell split-section"><div><h2>Before you choose</h2></div><div className="faq">{[['Which coffee maker is best for me?','Start with the drinks you want to make, your budget and the work you want to do each day. The Finder helps organize those choices.'],['Do you sell coffee makers?','You buy from the merchant. BrewChoice helps you research and compare.'],['Are the tools free?','BrewChoice’s selection and brewing tools are free to use.'],['Can I use BrewChoice outside the United States?','Yes. We publish in English and initially prioritize US-market products and merchant links. Check shipping and regional specifications before buying.'],['Have you tested every product?','A listing does not mean we have personally tested it. We distinguish research from documented hands-on testing.']].map(([q,a])=><details key={q}><summary>{q}<CaretDown size={17}/></summary><p>{a}</p></details>)}</div></div></section>
- </>;
+const styles = [
+  'Brew a pot for the morning or for the whole household.',
+  'Pull shots and make milk drinks with more control.',
+  'Brew one cup at a time with a smaller setup.',
+];
+const highlights = ['Brew a cup or a carafe', 'Make milk drinks', 'Save counter space'];
+const comparison = [featured[0], featured[2]];
+const compareRows = [
+  ['Coffee format', ...comparison.map(machine => machine.grind)],
+  ['Serves', ...comparison.map(machine => machine.capacity)],
+  ['Good for', 'Brewing a mug or sharing a pot', 'Making one cup quickly'],
+];
+const toolLinks = [
+  ['Kitchen Fit Checker', toolPath('kitchen-fit')],
+  ['Coffee Cost Calculator', toolPath('coffee-cost-calculator')],
+  ['Coffee Ratio Calculator', toolPath('coffee-ratio-calculator')],
+];
+const guideLinks = [
+  ['How to Choose a Coffee Maker', guidePath('How to choose a coffee maker for your routine')],
+  ['What to Measure Before Buying', guidePath('What to measure before buying a coffee maker')],
+  ['What to Include in Your Coffee Cost', guidePath('What to include in your coffee cost estimate')],
+];
+const questions = [
+  ['What is a good coffee maker for everyday use?', 'Choose drip if you brew a pot for several people. Choose single-serve if you usually make one cup. Check capacity, cleaning and the cost of filters or pods.'],
+  ['How do I find a coffee maker under $100?', 'Set a $100 budget in the Finder and confirm the current price with the retailer. Include filters, capsules and any accessories when comparing costs.'],
+  ['How much counter space should I leave?', 'Measure the available width, depth and height. Leave room to open the lid, refill the tank and remove the carafe.'],
+];
+
+function PhotoBand({title, intro, photo, alt, links, action, to, shaded = false}) {
+  return <section className={'home-section' + (shaded ? ' home-shaded' : '')}>
+    <div className="shell">
+      <SectionHead title={title} body={intro}/>
+      <img className="home-band-photo" src={photo} alt={alt} width="1440" height="960" loading="lazy" decoding="async"/>
+      <ul className="home-band-links">
+        {links.map(([label, href]) => <li key={href}>
+          <A to={href}>{label}<ArrowRight size={20} aria-hidden="true"/></A>
+        </li>)}
+      </ul>
+      <A className="home-band-action text-link" to={to}>{action}<ArrowRight size={18} aria-hidden="true"/></A>
+    </div>
+  </section>;
+}
+
+function FeaturedMachine({item, highlight, categoryImage, selected, onCompare}) {
+  const price = merchantOptions(item.id).find(option => option.price !== null);
+  return <article className="home-featured-card">
+    <figure>
+      <A to={machinePath(item.id)} aria-label={'View details for ' + item.name}>
+        <img src={categoryImage} alt="" width="960" height="640" loading="lazy" decoding="async"/>
+      </A>
+      <figcaption>Brewing style illustration</figcaption>
+    </figure>
+    <div className="home-featured-content">
+      <p className="home-featured-highlight">{highlight}</p>
+      <h3><A to={machinePath(item.id)}>{item.name}</A></h3>
+      <p>{item.detail}</p>
+      <div className="home-featured-actions">
+        <A className="text-link" to={machinePath(item.id)}>
+          {price ? new Intl.NumberFormat('en-US', {style: 'currency', currency: price.currency}).format(price.price) + ' at ' + price.store : 'View details & pricing'}
+          <ArrowUpRight size={17} aria-hidden="true"/>
+        </A>
+        <Button kind="compact" aria-label={'Compare ' + item.name} aria-pressed={selected} onClick={() => onCompare(item.id)}>
+          {selected ? <><Check size={16} aria-hidden="true"/> Added</> : <><Plus size={16} aria-hidden="true"/> Compare</>}
+        </Button>
+      </div>
+    </div>
+  </article>;
+}
+
+export function Home({selection, onCompare}) {
+  return <>
+    <section className="home-hero">
+      <img className="home-hero-photo" src="/assets/home-hero.webp" alt="Drip coffee maker with a glass carafe on a kitchen counter" width="1951" height="806" fetchPriority="high"/>
+      <div className="shell home-hero-inner">
+        <h1>Find the Best<br/>Coffee Maker<br/>for You.</h1>
+        <p>Compare brewing styles and capacity, then check current prices with retailers.</p>
+        <div className="actions">
+          <Button to="/finder/">Find my coffee maker <ArrowRight size={20} aria-hidden="true"/></Button>
+          <Button to="/best/" kind="secondary">Explore best picks</Button>
+        </div>
+      </div>
+    </section>
+
+    <section className="home-section shell">
+      <SectionHead title="Browse Coffee Makers by Type" action="View all coffee makers" to="/machines/"/>
+      <div className="three-grid home-type-grid">
+        {categories.slice(0, 3).map(([title, , image], index) => <A className="home-type-card" key={title} to={'/best/' + slug(title) + '/'}>
+          <img src={'/assets/' + image + '.webp'} alt="" width="960" height="640" loading="lazy" decoding="async"/>
+          <h3>{title}</h3>
+          <p>{styles[index]}</p>
+          <span className="text-link">Explore this category <ArrowRight size={18} aria-hidden="true"/></span>
+        </A>)}
+      </div>
+      <div className="chip-row">
+        {categories.slice(3).map(([title, , , type]) => <A key={title} className="chip" to={'/best/' + slug(title) + '/'}>{type}</A>)}
+      </div>
+    </section>
+
+    <section className="home-section home-shaded">
+      <div className="shell">
+        <SectionHead title="Featured Coffee Makers" action="Explore all picks" to="/best/"/>
+        <div className="three-grid">
+          {featured.map((item, index) => <FeaturedMachine key={item.id} item={item} highlight={highlights[index]}
+            categoryImage={'/assets/' + categories[index][2] + '.webp'} selected={selection.includes(item.id)} onCompare={onCompare}/>)}
+        </div>
+      </div>
+    </section>
+
+    <section className="home-section shell">
+      <SectionHead title="Drip vs. Single-Serve Coffee Makers" body="Compare two coffee makers side by side."/>
+      <table className="home-compare">
+        <thead><tr><th scope="col">What to compare</th>
+          {comparison.map(item => <th key={item.id} scope="col"><A to={machinePath(item.id)}>{item.name}</A></th>)}
+        </tr></thead>
+        <tbody>{compareRows.map(([label, first, second]) => <tr key={label}>
+          <th scope="row">{label}</th><td>{first}</td><td>{second}</td>
+        </tr>)}</tbody>
+      </table>
+      <div className="actions home-compare-actions">
+        <Button to={pairPath(comparison.map(item => item.id))}>See the full comparison <ArrowRight size={18} aria-hidden="true"/></Button>
+        <Button to="/compare/" kind="secondary">Compare other models</Button>
+      </div>
+    </section>
+
+    <section className="home-budget" id="by-budget">
+      <div className="shell">
+        <h2>Find a Coffee Maker by Budget</h2>
+        <p>Set a price limit in the Finder and check the latest price with the retailer.</p>
+        <div className="actions">
+          {budgetTiers.filter(budget => [100, 200, 500].includes(budget)).map(budget =>
+            <Button kind="secondary" key={budget} to={'/finder/?budget=' + budget}>Under ${budget}</Button>)}
+          <Button to="/finder/">Open the Finder <ArrowRight size={18} aria-hidden="true"/></Button>
+        </div>
+      </div>
+    </section>
+
+    <PhotoBand title="Coffee Maker Tools" intro="Check your counter space, work out coffee costs, or calculate a ratio."
+      photo="/assets/home-tools.webp" alt="Pour-over coffee brewer and a digital scale on a kitchen counter"
+      links={toolLinks} action="Explore all coffee tools" to="/tools/" shaded/>
+
+    <PhotoBand title="How to Choose a Coffee Maker" intro="Start with the coffee you drink, then check your budget, capacity, and available space."
+      photo="/assets/home-guides.webp" alt="Coffee being poured from a carafe beside a countertop drip coffee maker"
+      links={guideLinks} action="Explore all buying guides" to="/guides/"/>
+
+    <section className="home-section home-shaded">
+      <div className="shell home-faq">
+        <div>
+          <h2>Before You Buy</h2>
+          <A className="text-link" to="/methodology/">How we choose <ArrowRight size={18} aria-hidden="true"/></A>
+        </div>
+        <dl>{questions.map(([question, answer]) => <div key={question}><dt>{question}</dt><dd>{answer}</dd></div>)}</dl>
+      </div>
+    </section>
+  </>;
 }

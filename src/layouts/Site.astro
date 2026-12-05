@@ -6,7 +6,8 @@ import { toolName } from '../tools.mjs';
 const { path } = Astro.props;
 const model = path.startsWith('/machines/') && findMachine(path.split('/')[2]);
 const tool = path.startsWith('/tools/') && toolName(path.split('/')[2]);
-const title = model ? model.name+' | BrewChoice' : tool ? tool+' | BrewChoice' : path==='/' ? 'BrewChoice | Find the best coffee maker for you' : 'BrewChoice';
+const isHome = path === '/';
+const title = model ? model.name+' | BrewChoice' : tool ? tool+' | BrewChoice' : isHome ? 'Find the Best Coffee Maker for You | BrewChoice' : 'BrewChoice';
 const config = {
   ownerName: import.meta.env.PUBLIC_OPERATOR_NAME?.trim() || '',
   contactEmail: import.meta.env.PUBLIC_CONTACT_EMAIL?.trim() || '',
@@ -20,6 +21,8 @@ const config = {
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <meta name="robots" content="noindex, follow"/>
+    {isHome && <meta name="description" content="Compare drip, espresso and single-serve coffee makers. Use the free Finder, side-by-side comparisons and buying guides to narrow down your choices."/>}
+    {isHome && <link rel="canonical" href="https://brewchoice.cc/"/>}
     <meta name="theme-color" content="#ffffff"/>
     <link rel="icon" href="/favicon.ico" sizes="any"/>
     <link rel="icon" href="/assets/favicon-16.png" type="image/png" sizes="16x16"/>
