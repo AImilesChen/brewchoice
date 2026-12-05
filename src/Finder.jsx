@@ -215,6 +215,13 @@ function FinderResults({results, budget, selection, saved, onCompare, onSave, on
 }
 
 export function Finder({selection, saved, onCompare, onSave}) {
+  return <>
+    <FinderFlow selection={selection} saved={saved} onCompare={onCompare} onSave={onSave}/>
+    <FinderReading selection={selection} onCompare={onCompare}/>
+  </>;
+}
+
+function FinderFlow({selection, saved, onCompare, onSave}) {
   const [step, setStep] = useState(0);
   const [profile, setProfile] = useState({budget: '', drink: '', secondDrink: '', format: noPreference, grinder: noPreference, milk: noPreference});
   const [showSecond, setShowSecond] = useState(false);
@@ -382,6 +389,5 @@ export function Finder({selection, saved, onCompare, onSave}) {
         </form>
       </div>
     </section>
-    {step === 0 && <FinderReading selection={selection} onCompare={onCompare}/>}
   </>;
 }

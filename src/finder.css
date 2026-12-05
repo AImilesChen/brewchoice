@@ -92,8 +92,8 @@
 .finder-result-table th,.finder-result-table td { min-width:145px; background:#fff; }
 .finder-result-table th { background:#f1e8dd; }
 .finder-result-table thead a { font:inherit; }
-body:has(.finder-result-intro) .compare-tray { display:none; }
-body:has(.finder-result-intro) { padding-bottom:0; }
+body:has(.finder-compare-selected) .compare-tray { display:none; }
+body:has(.finder-compare-selected) { padding-bottom:0; }
 @media (max-width:1150px) {
   .finder-panel .drink-grid .finder-choice { flex-basis:calc((100% - 24px)/3); }
 }
