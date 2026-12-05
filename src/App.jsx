@@ -5,7 +5,7 @@ import '@fontsource-variable/dm-sans';
 import './brewchoice.css';
 import './site.css';
 import {Home} from './Home.jsx';
-import {BestPicks} from './BestPicks.jsx';
+import {BestPicks,BudgetGuide} from './BestPicks.jsx';
 import {A,Brand,Button,IconButton,Label} from './ui.jsx';
 import {Catalog,Compare,Product} from './Browse.jsx';
 import {Finder} from './Finder.jsx';
@@ -14,11 +14,13 @@ import {activeOffers,findMachine} from './catalog.mjs';
 import {parsePair} from './cards.jsx';
 import {policyRoutes} from './content.mjs';
 import {normalizeSelection} from './finder.mjs';
+import {budgetGuidePath} from './shopping.mjs';
 
-const nav=[['Best Picks','/best/'],['By Budget','/#by-budget'],['Finder','/finder/'],['Compare','/compare/'],['Deals','/deals/'],['Tools','/tools/'],['Guides','/guides/']];
+const nav=[['Best Picks','/best/'],['By Budget',budgetGuidePath],['Finder','/finder/'],['Compare','/compare/'],['Deals','/deals/'],['Tools','/tools/'],['Guides','/guides/']];
 function Header({path,saved}){
  const [open,setOpen]=useState(false);
- const links=nav.filter(([,url])=>url!=='/deals/'||activeOffers().length>0).map(([label,to])=><A key={to} to={to} aria-current={path.startsWith(to)?'page':undefined}>{label}</A>);
+ const current=path===budgetGuidePath||path.startsWith('/best/coffee-makers-under-')?budgetGuidePath:nav.find(([,to])=>path.startsWith(to))?.[1];
+ const links=nav.filter(([,url])=>url!=='/deals/'||activeOffers().length>0).map(([label,to])=><A key={to} to={to} aria-current={current===to?'page':undefined}>{label}</A>);
  return <header className="header"><div className="shell masthead">
   <Brand/><nav className="desktop-nav" aria-label="Main navigation">{links}</nav>
   <div className="header-actions"><IconButton label="Search BrewChoice" to="/search/"><MagnifyingGlass size={25}/></IconButton><IconButton label={saved?saved+' saved coffee maker'+(saved===1?'':'s'):'Saved coffee makers'} to="/saved/"><Heart size={25} weight={saved?'fill':'regular'}/>{saved>0&&<span className="count">{saved}</span>}</IconButton>
@@ -99,6 +101,7 @@ export default function App({path,config}){
  let content;
  if(path==='/')content=<Home selection={selection} onCompare={onCompare}/>;
  else if(path==='/best/')content=<BestPicks selection={selection} onCompare={onCompare}/>;
+ else if(path===budgetGuidePath)content=<BudgetGuide/>;
  else if(path.startsWith('/best/')||path==='/machines/'||path.startsWith('/brands/'))content=<Catalog path={path} selection={selection} onCompare={onCompare}/>;
  else if(item)content=<Product item={item} selection={selection} saved={saved} onCompare={onCompare} onSave={onSave}/>;
  else if(path==='/finder/')content=<Finder selection={selection} onCompare={onCompare}/>;

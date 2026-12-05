@@ -171,6 +171,7 @@
 .home-budget-grid .home-budget-example { margin-top: auto; padding-top: 7px; color: #e6d0c0; font-size: 15px; }
 .home-budget-example a { display: block; color: #fff; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
 .home-budget-grid .text-link { min-height: 44px; margin-top: auto; color: #fff; }
+.home-budget-guide { margin-top: 20px; }
 
 .home-brand-grid {
   display: grid;

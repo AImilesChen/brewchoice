@@ -1,11 +1,13 @@
 import {budgetTiers,categories,compares,machines,slug} from './catalog.mjs';
 import {guideGroups,guides,policyRoutes} from './content.mjs';
 import {activeToolIds} from './tools.mjs';
+import {budgetGuidePath} from './shopping.mjs';
 
 function pathPair(items){return [...items].sort().join('-vs-')}
 export const routes=[
  '',
  'best','machines','finder','compare','tools','guides','search','saved','deals','deals/black-friday','deals/cyber-monday',
+ budgetGuidePath.slice(1,-1),
  ...categories.map(([name])=>'best/'+slug(name)),
  ...['built-in-grinder','automatic-milk','small-kitchens','sharing-a-pot','glass-brewers'].map(id=>'best/'+id),
  ...budgetTiers.map(b=>'best/coffee-makers-under-'+b),

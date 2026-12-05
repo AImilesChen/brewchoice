@@ -3,6 +3,7 @@ import {ArrowRight,ArrowsLeftRight,Check,Funnel,Heart,Info,Plus,X} from '@phosph
 import {A,Button,Empty,Label,SectionHead,StandardHead} from './ui.jsx';
 import {ProductCard,MerchantLinks,machinePath,toolPath} from './cards.jsx';
 import {activeOffers,brandSummaries,categories,findMachine,machines,offerUnder,slug} from './catalog.mjs';
+import {budgetGuidePath} from './shopping.mjs';
 
 export const brands=[...new Set(machines.map(item=>item.brand))].sort();
 export const collections={
@@ -39,10 +40,12 @@ export function Catalog({path,selection,onCompare}){
  if(order==='Brand A–Z')products.sort((a,b)=>a.name.localeCompare(b.name,'en'));
  const title=category?category[0]:max?'Coffee makers under $'+max:collection?collection.name:brand?brand+' coffee makers':'Explore coffee makers';
  const intro=category?.[1] ?? brandSummaries.find(([name])=>name===brand)?.[1] ?? 'Narrow your options by brewing style, then compare the details that matter.';
+ const finderPath=max?'/finder/?budget='+max:'/finder/';
+ const filtering=Boolean(filter||maker||query);
  const clear=()=>{setFilter('');setMaker('');setQuery('');};
  return <div className="shell page">
-  <A className="breadcrumb" to={picks&&segment?'/best/':'/'}>{picks&&segment?'Best Picks':'Home'}</A>
-  <StandardHead eyebrow={picks?'Best Picks':'Machine catalog'} title={title} body={intro}><Button to="/finder/" kind="secondary">Try the Finder <ArrowRight size={17}/></Button></StandardHead>
+  <A className="breadcrumb" to={max?budgetGuidePath:picks&&segment?'/best/':'/'}>{max?'By Budget':picks&&segment?'Best Picks':'Home'}</A>
+  <StandardHead eyebrow={picks?'Best Picks':'Machine catalog'} title={title} body={intro}><Button to={finderPath} kind="secondary">{max?'Use this budget in the Finder':'Try the Finder'} <ArrowRight size={17}/></Button></StandardHead>
   {max>0&&<p className="notice"><Info size={20}/> Includes only current verified USD offers. Check the final price at the merchant.</p>}
   {segment==='small-kitchens'&&<p className="notice"><Info size={20}/> Listed body width up to 9 in. Confirm opening and refill clearance before buying.</p>}
   <div className="catalog-layout">
@@ -56,7 +59,7 @@ export function Catalog({path,selection,onCompare}){
    <section className="catalog-main">
     <div className="results-bar"><span role="status">{products.length} coffee {products.length===1?'maker':'makers'}</span><Button className="mobile-filter" kind="compact" aria-expanded={show} onClick={()=>setShow(!show)}><Funnel size={16}/> Filters</Button><label className="sort">Sort by<select value={order} onChange={e=>setOrder(e.target.value)}><option>Curated order</option><option>Brand A–Z</option></select></label></div>
     {products.length?<div className="three-grid catalog-grid">{products.map(item=><ProductCard key={item.id} item={item} selected={selection.includes(item.id)} onCompare={onCompare}/>)}</div>:
-     <Empty title={max?'No verified offers within this budget':'No coffee makers match these filters'} body={max?'Use the catalog to compare models and check prices with merchants.':'Try changing your filters or browse the full catalog.'} action={filter||maker||query?'Clear filters':'Browse all coffee makers'} to={filter||maker||query?undefined:'/machines/'} onClick={filter||maker||query?clear:undefined}/>}
+     <Empty title={max?'No verified offers within this budget':'No coffee makers match these filters'} body={max?'Use the Finder to compare models for your preferences, then check the current price with the retailer.':'Try changing your filters or browse the full catalog.'} action={filtering?'Clear filters':max?'Use this budget in the Finder':'Browse all coffee makers'} to={filtering?undefined:max?finderPath:'/machines/'} onClick={filtering?clear:undefined}/>}
    </section>
   </div>
  </div>;

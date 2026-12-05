@@ -1,3 +1,5 @@
+export const budgetGuidePath = '/best/by-budget/';
+
 export const budgets = [
   [100, 'budget-basic-drip.webp', 'Glass-carafe drip brewer', 'hamilton-beach-frontfill-5-cup', 'A compact glass-carafe brewer suits small pots of drip coffee. Check how many of your own mugs it fills before you buy.'],
   [200, 'budget-thermal-drip.webp', 'Thermal-carafe drip brewer', 'cuisinart-dcc-3400nas', 'For larger batches, compare models with a programmable start and an insulated carafe that keeps coffee warm at the table.'],

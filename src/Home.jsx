@@ -3,7 +3,7 @@ import {ArrowRight} from '@phosphor-icons/react';
 import {brandSummaries, categories, featured, findMachine, slug} from './catalog.mjs';
 import {FeaturedMachine, guidePath, machinePath, pairPath, toolPath} from './cards.jsx';
 import {A, Button, SectionHead} from './ui.jsx';
-import {budgets, useCases} from './shopping.mjs';
+import {budgetGuidePath, budgets, useCases} from './shopping.mjs';
 import './home.css';
 
 const highlights = ['Brew a cup or a carafe', 'Make milk drinks', 'Save counter space'];
@@ -162,6 +162,9 @@ export function Home({selection, onCompare}) {
             </article>;
           })}
         </div>
+        <Button className="home-budget-guide" to={budgetGuidePath} kind="secondary">
+          Explore all five budget ranges <ArrowRight size={18} aria-hidden="true"/>
+        </Button>
       </div>
     </section>
 
