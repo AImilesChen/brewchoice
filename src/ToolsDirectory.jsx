@@ -193,7 +193,7 @@ export function ToolsDirectory() {
               <dl className="tools-directory-fit-values">
                 <div><dt>Width left</dt><dd>+3 in</dd></div>
                 <div><dt>Depth left</dt><dd>+2 in</dd></div>
-                <div><dt>Height short</dt><dd>−1 in</dd></div>
+                <div><dt>Height short</dt><dd className="tools-directory-fit-shortfall">−1 in</dd></div>
               </dl>
               <p>12 × 15 × 16 in available. Machine body 9 × 13 × 14 in. Add 3 in for the lid.</p>
             </div>
