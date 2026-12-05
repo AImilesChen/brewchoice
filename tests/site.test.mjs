@@ -57,6 +57,19 @@ test('Finder requires known width and handles capsules and unverified budgets', 
  assert.deepEqual(findMatches(widerAnswers,{catalog,live:[]}).map(item=>item.id).sort(),[kSlim.id,dualBrew.id]);
 });
 
+test('Finder checks each measured dimension and ranks a secondary drink as a preference', () => {
+ const aiden=findMachine('fellow-aiden');
+ const dualBrew=findMachine('ninja-gp161');
+ const oxo=findMachine('oxo-brew-8-cup');
+ const catalog=[aiden,dualBrew,oxo];
+ const answers=['Brewed coffee','Under $199.50'];
+ const config={catalog,live:[],secondDrink:'Cold brew'};
+ assert.equal(findMatches(answers,config)[0].id,dualBrew.id);
+ assert.deepEqual(findMatches(answers,{...config,dimensions:{depth:9,height:12}}).map(item=>item.id),[aiden.id]);
+ assert.deepEqual(findMatches(answers,{...config,dimensions:{height:11}}),[]);
+ assert.deepEqual(findMatches(answers,{catalog:[aiden],live:[{productId:aiden.id,price:199.25}]}).map(item=>item.id),[aiden.id]);
+});
+
 test('comparison selection removes duplicate or unavailable items and allows four', () => {
  const picked=machines.slice(0,5).map(machine=>machine.id);
  assert.deepEqual(normalizeSelection([picked[0],picked[0],'removed',...picked],findMachine),picked.slice(0,4));

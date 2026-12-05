@@ -105,7 +105,7 @@ export default function App({path,config}){
  else if(path===budgetGuidePath)content=<BudgetGuide selection={selection} onCompare={onCompare}/>;
  else if(path.startsWith('/best/')||path==='/machines/'||path.startsWith('/brands/'))content=<Catalog path={path} selection={selection} onCompare={onCompare}/>;
  else if(item)content=<Product item={item} selection={selection} saved={saved} onCompare={onCompare} onSave={onSave}/>;
- else if(path==='/finder/')content=<Finder selection={selection} onCompare={onCompare}/>;
+ else if(path==='/finder/')content=<Finder selection={selection} saved={saved} onCompare={onCompare} onSave={onSave}/>;
  else if(path==='/compare/'||pair.length===2)content=<Compare initialPair={pair} selection={selection} setSelection={setSelection} savedCompare={savedCompare} saveCompare={saveCompare}/>;
  else if(path.startsWith('/tools/'))content=<Tools id={segment}/>;
  else if(path.startsWith('/deals/'))content=<Offers path={path}/>;
