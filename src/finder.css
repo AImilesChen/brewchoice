@@ -124,8 +124,5 @@ body:has(.finder-compare-selected) { padding-bottom:0; }
   .finder-choice-copy span span { font-size:14px; }
   .finder-form-actions { margin-top:16px; }
   .finder-fields { grid-template-columns:minmax(0,1fr); }
-  .finder-dimensions .finder-fields { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
-  .finder-dimensions label { font-size:14px; overflow-wrap:anywhere; }
-  .finder-dimensions input { padding-inline:6px; }
   .finder-result-table th:first-child { min-width:110px; width:110px; }
 }

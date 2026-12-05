@@ -4,6 +4,7 @@ import {A, Button, Empty, SectionHead} from './ui.jsx';
 import {machinePath} from './cards.jsx';
 import {activeOffers, budgetTiers, featured, findMachine} from './catalog.mjs';
 import {findMatches, questions} from './finder.mjs';
+import {INCH_TO_CM} from './kitchen-fit.mjs';
 import {budgetGuidePath} from './shopping.mjs';
 import './finder.css';
 
@@ -17,7 +18,12 @@ const drinkOptions = [
 ];
 const drinks = questions[0][2];
 const noPreference = 'No preference';
-const dimensions = ['width', 'depth', 'height'];
+const counterPresets = {
+  width: [4, 4.5, 5, 5.5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 24, 30, 36],
+  depth: [3, 3.5, 4, 4.5, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 30],
+  height: [5, 6, 7, 8, 8.5, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 24, 28, 32],
+};
+const centimeters = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
 const standardChoices = index => questions[index][2].map(value => [value, value]);
 
 const illustratedMethod = [
@@ -283,8 +289,8 @@ function FinderFlow({selection, saved, onCompare, onSave}) {
       onChange={value => update(name, value)} kind={kind}/>;
   }
 
-  const size = Object.fromEntries(dimensions.filter(axis => Number(profile[axis]) > 0).map(axis => [axis, Number(profile[axis])]));
   if (isResult) {
+    const size = Object.fromEntries(Object.keys(counterPresets).filter(axis => profile[axis]).map(axis => [axis, Number(profile[axis])]));
     const answers = [profile.drink, profile.budget ? 'Under $' + profile.budget : '', profile.servings ?? noPreference,
       profile.people, profile.workflow, espressoSetup ? profile.grinder : profile.format,
       espressoSetup ? profile.milk : noPreference, profile.cleaning, '', profile.cost];
@@ -293,7 +299,7 @@ function FinderFlow({selection, saved, onCompare, onSave}) {
       [profile.drink, profile.secondDrink].filter(Boolean).map(drink => drinkOptions[drinks.indexOf(drink)][1]).join(' + '),
       profile.servings === 'One serving' ? 'One mug' : profile.servings || 'Any serving size',
       profile.budget ? 'Under ' + usd.format(Number(profile.budget)).replace(/\.00$/, '') : 'Budget open',
-      Object.keys(size).length ? 'Counter limits set' : 'Space not measured',
+      Object.entries(size).map(([axis, inches]) => titleCase(axis) + ' ≤ ' + inches + ' in').join(' · ') || 'Space not measured',
     ];
     return <FinderResults results={results} budget={Number(profile.budget)} summary={summary} headingRef={headingRef} onEdit={edit}
       selection={selection} saved={saved} onSave={onSave} onCompare={onCompare}/>;
@@ -301,7 +307,7 @@ function FinderFlow({selection, saved, onCompare, onSave}) {
 
   const titles = ['What do you drink most often?', 'How much coffee do you make at once?', 'What is your machine budget?', 'What fits in your kitchen?'];
   const notes = ['Choose the drink you make most.', 'Think of one brewing session on a typical day.', 'Choose a price ceiling or enter your own amount in U.S. dollars.',
-    'Enter any counter measurements you know. Leave the other fields blank.'];
+    'Choose the space you have and the equipment you prefer.'];
   return <>
     <div className="shell finder-shell finder-heading">
       <p className="finder-crumb"><A to="/">Home</A> / Finder</p>
@@ -361,11 +367,14 @@ function FinderFlow({selection, saved, onCompare, onSave}) {
             <p className="finder-form-note">Set aside money for any grinder, kettle or accessories you’ll need. We flag models without a verified price.</p>
           </>}
           {step === 3 && <>
-            <fieldset className="finder-dimensions"><legend>Counter space</legend>
+            <fieldset className="finder-dimensions" aria-describedby="finder-size-help"><legend>Available space</legend>
+              <p id="finder-size-help" className="finder-form-note">Pick the closest size that fits within your available space. If you haven’t measured a dimension, leave it as Not measured.</p>
               <div className="finder-fields">
-                {dimensions.map(axis => <label key={axis}>{titleCase(axis)} (in)
-                  <input type="number" min="0.01" step="any" inputMode="decimal" value={profile[axis] ?? ''}
-                    onChange={event => update(axis, event.target.value)} placeholder="Optional"/>
+                {Object.entries(counterPresets).map(([axis, presets]) => <label key={axis}>Maximum {axis}
+                  <select name={axis} value={profile[axis] ?? ''} onChange={event => update(axis, event.target.value)}>
+                    <option value="">Not measured</option>
+                    {presets.map(inches => <option key={inches} value={inches}>{inches} in ({centimeters.format(inches * INCH_TO_CM)} cm)</option>)}
+                  </select>
                 </label>)}
               </div>
               <p className="finder-form-note">Leave room to open the lid, remove the carafe, and refill the tank.</p>
