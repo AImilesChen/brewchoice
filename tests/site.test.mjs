@@ -7,6 +7,7 @@ import { toolConfigs } from '../src/tools.mjs';
 import { nextCareDate } from '../src/coffee-care.mjs';
 import { fitClearance, INCH_TO_CM } from '../src/kitchen-fit.mjs';
 import { normalizeRecipe, readRecipes, removeRecipe, saveRecipe } from '../src/recipes.mjs';
+import { groupBudgetResults, readBudgetRange } from '../src/budget-results.mjs';
 
 test('catalog models have unique routable IDs and manufacturer references', () => {
  assert.ok(machines.length>=50);
@@ -27,6 +28,18 @@ test('only approved, current offers from named catalog models can be displayed',
   {...offer,url:'https://person:pass@shop.example/product'}, {...offer,expiresAt:'2026-12-03'},
   {...offer,price:null}, {...offer,checkedAt:'2026-12-04'},
  ]),[]);
+});
+
+test('budget ranges separate verified matches, known prices outside the range, and examples', () => {
+ const [drip, espresso, pods] = machines;
+ const preferred = {productId:drip.id, price:55};
+ const range = readBudgetRange({min:'50', max:'100'});
+ assert.deepEqual(groupBudgetResults([drip, espresso, pods], [
+  {productId:drip.id, price:45}, {productId:drip.id, price:59}, preferred,
+  {productId:espresso.id, price:100},
+ ], range), {verified:[{item:drip, quote:preferred}], examples:[{item:pods, quote:null}]});
+ assert.deepEqual(readBudgetRange({min:'', max:''}), {floor:0, ceiling:Infinity});
+ assert.equal(readBudgetRange({min:'100', max:'100'}), null);
 });
 
 test('Finder requires known width and handles capsules and unverified budgets', () => {

@@ -5,7 +5,8 @@ import '@fontsource-variable/dm-sans';
 import './brewchoice.css';
 import './site.css';
 import {Home} from './Home.jsx';
-import {BestPicks,BudgetGuide} from './BestPicks.jsx';
+import {BestPicks} from './BestPicks.jsx';
+import {BudgetGuide} from './BudgetGuide.jsx';
 import {A,Brand,Button,IconButton,Label} from './ui.jsx';
 import {Catalog,Compare,Product} from './Browse.jsx';
 import {Finder} from './Finder.jsx';
@@ -101,7 +102,7 @@ export default function App({path,config}){
  let content;
  if(path==='/')content=<Home selection={selection} onCompare={onCompare}/>;
  else if(path==='/best/')content=<BestPicks selection={selection} onCompare={onCompare}/>;
- else if(path===budgetGuidePath)content=<BudgetGuide/>;
+ else if(path===budgetGuidePath)content=<BudgetGuide selection={selection} onCompare={onCompare}/>;
  else if(path.startsWith('/best/')||path==='/machines/'||path.startsWith('/brands/'))content=<Catalog path={path} selection={selection} onCompare={onCompare}/>;
  else if(item)content=<Product item={item} selection={selection} saved={saved} onCompare={onCompare} onSave={onSave}/>;
  else if(path==='/finder/')content=<Finder selection={selection} onCompare={onCompare}/>;
@@ -116,7 +117,7 @@ export default function App({path,config}){
  return <>
   <a className="skip-link" href="#main">Skip to main content</a><Header path={path} saved={saved.length}/>
   <main id="main" tabIndex="-1">{message&&<p className="shell notice" role="status">{message}</p>}{content}</main><Footer/>
-  {selection.length>0&&!path.startsWith('/compare/')&&<div className="compare-tray"><div><strong>{selection.length} selected</strong>{selection.length<2&&<span> Add one more to compare.</span>}</div><Button to={selection.length>=2?'/compare/':undefined} disabled={selection.length<2}>Compare <ArrowRight size={17}/></Button><IconButton label="Clear comparison" onClick={()=>setSelection([])}><X size={20}/></IconButton></div>}
+  {selection.length>0&&path!==budgetGuidePath&&!path.startsWith('/compare/')&&<div className="compare-tray"><div><strong>{selection.length} selected</strong>{selection.length<2&&<span> Add one more to compare.</span>}</div><Button to={selection.length>=2?'/compare/':undefined} disabled={selection.length<2}>Compare <ArrowRight size={17}/></Button><IconButton label="Clear comparison" onClick={()=>setSelection([])}><X size={20}/></IconButton></div>}
   <dialog ref={modal} aria-labelledby="dialog-title" onClose={()=>setDialog(false)}><div className="dialog-top"><Label>Saved items</Label><IconButton label="Close dialog" onClick={()=>setDialog(false)}><X size={21}/></IconButton></div>
    <h2 id="dialog-title">Clear saved coffee makers?</h2><p>This removes the shortlist saved in this browser.</p><div className="actions"><Button onClick={()=>{clearList(savedKey,setSaved);setDialog(false)}}>Clear saved items</Button><Button kind="secondary" onClick={()=>setDialog(false)}>Keep saved items</Button></div>
   </dialog>

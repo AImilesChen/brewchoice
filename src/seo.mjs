@@ -12,7 +12,7 @@ const homepageTools = ['kitchen-fit', 'coffee-cost-calculator', 'coffee-ratio-ca
 export const searchPages = new Map([
   ['/', ['Find the Best Coffee Maker for You', 'Compare drip, espresso and single-serve coffee makers by brewing style, budget and counter space. Get matched with the free Coffee Maker Finder.']],
   ['/best/', ['Coffee Maker Picks by Type, Budget & Use', 'Compare coffee maker picks by brewing style, budget and space. See model trade-offs, side-by-side comparisons and practical buying tips.']],
-  [budgetGuidePath, ['Coffee Makers by Budget', 'Explore five US coffee maker budgets from under $50 to under $500. Compare brewer types, equipment costs and examples, then set your limit in the Finder.']],
+  [budgetGuidePath, ['Best Coffee Makers by Budget', 'Find the best coffee maker for your budget. Compare U.S. price ranges, brewing styles, model features, and the cost of coffee, filters, and pods.']],
   ['/machines/', ['Coffee Maker Catalog', 'Browse coffee machine specifications by brand and brewing style, and choose models to compare side by side.']],
   ['/finder/', ['Coffee Maker Finder', 'Get a coffee maker shortlist based on your drinks, budget, serving size, counter space and daily routine.']],
   ['/compare/', ['Compare Coffee Makers Side by Side', 'Compare up to four coffee makers by capacity, coffee format, dimensions, care and ownership cost.']],

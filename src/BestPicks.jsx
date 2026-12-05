@@ -1,6 +1,6 @@
 import React from 'react';
 import {ArrowRight} from '@phosphor-icons/react';
-import {activeOffers, budgetTiers, categories, findMachine, slug} from './catalog.mjs';
+import {activeOffers, categories, findMachine, slug} from './catalog.mjs';
 import {FeaturedMachine, machinePath, pairPath, toolPath} from './cards.jsx';
 import {budgetGuidePath, budgets, useCases} from './shopping.mjs';
 import {A, Button, SectionHead} from './ui.jsx';
@@ -18,12 +18,6 @@ const recommendations = [
 const additionalBudgets = [
   [50, 'Start with a basic drip brewer and check how many mugs its glass carafe fills.'],
   [300, 'Compare upgraded drip and entry espresso setups. Allow room in your budget for accessories.'],
-];
-
-const budgetCosts = [
-  ['Machine price', 'Set a limit for the machine itself. If you brew several mugs together, compare the carafe capacity before paying more for extra settings.'],
-  ['Equipment to get started', 'Check what comes in the box. If you use whole beans with an espresso machine, leave room for a grinder unless one is built in.'],
-  ['Recurring cost', 'Compare the cost of coffee, pods and filters using the same number of cups per week. Keep these costs separate from the machine price.'],
 ];
 
 const features = [
@@ -74,7 +68,7 @@ function BuyingCard({photo, title, description, action, to}) {
   </article>;
 }
 
-function BestBudget({standalone = false}) {
+function BestBudget() {
   const activePrices = activeOffers();
   const hasOffers = amount => activePrices.some(offer => offer.price < amount);
   const budgetLink = amount => hasOffers(amount) ? '/best/coffee-makers-under-' + amount + '/' : '/finder/?budget=' + amount;
@@ -82,10 +76,8 @@ function BestBudget({standalone = false}) {
 
   return <section className="home-budget best-section" id="by-budget">
     <div className="shell">
-      <h2>{standalone ? 'Explore Five Budget Ranges' : 'Choose by Budget'}</h2>
-      <p>{standalone && activePrices.length === 0
-        ? 'Pick a price limit to carry into the Finder. These U.S. model examples explain what to look for. Check the retailer for current prices.'
-        : 'See what each budget can buy. These examples are based on U.S. listings. Check the retailer for current prices.'}</p>
+      <h2>Choose by Budget</h2>
+      <p>See what each budget can buy. These examples are based on U.S. listings. Check the retailer for current prices.</p>
       <div className="home-budget-grid">
         {budgets.map(([amount, photo, setup, modelId, summary]) => {
           const model = findMachine(modelId);
@@ -110,41 +102,11 @@ function BestBudget({standalone = false}) {
           <BuyingLink to={budgetLink(amount)}>{budgetAction(amount)}</BuyingLink>
         </li>)}
       </ul>
-      {!standalone && <Button className="home-budget-guide" to={budgetGuidePath} kind="secondary">
+      <Button className="home-budget-guide" to={budgetGuidePath} kind="secondary">
         Open the budget buying guide <ArrowRight size={17} aria-hidden="true"/>
-      </Button>}
+      </Button>
     </div>
   </section>;
-}
-
-export function BudgetGuide() {
-  return <div className="best-picks">
-    <header className="shell best-intro budget-guide-intro">
-      <nav className="best-breadcrumb" aria-label="Breadcrumb">
-        <A to="/">Home</A><span aria-hidden="true">/</span><A to="/best/">Best Picks</A>
-        <span aria-hidden="true">/</span><span aria-current="page">By Budget</span>
-      </nav>
-      <h1>Find a Coffee Maker by Budget</h1>
-      <p className="lead">Choose a machine budget in U.S. dollars. Get a sense of which features to look for, then use the Finder to narrow your choices by brewing style, serving size and counter space.</p>
-      <nav className="chip-row" aria-label="Jump to a budget range">
-        {budgetTiers.map(amount => <A key={amount} className="chip" to={'#budget-' + amount}>Under ${amount}</A>)}
-      </nav>
-    </header>
-    <BestBudget standalone/>
-    <section className="shell best-section">
-      <SectionHead title="What to Include in Your Coffee Maker Budget"/>
-      <ul className="best-copy-grid">
-        {budgetCosts.map(([title, explanation]) => <li key={title}>
-          <h3>{title}</h3>
-          <p>{explanation}</p>
-        </li>)}
-      </ul>
-      <div className="actions budget-cost-actions">
-        <BuyingLink to={toolPath('coffee-cost-calculator')}>Calculate your cost per cup</BuyingLink>
-        <BuyingLink to="/best/">Compare coffee makers by type</BuyingLink>
-      </div>
-    </section>
-  </div>;
 }
 
 function ComparisonModel({id, photo, type, facts}) {
