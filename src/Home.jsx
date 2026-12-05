@@ -18,14 +18,14 @@ const compareRows = [
   ['Good for', 'Brewing a mug or sharing a pot', 'Making one cup quickly'],
 ];
 const toolLinks = [
-  ['Kitchen Fit Checker', toolPath('kitchen-fit')],
-  ['Coffee Cost Calculator', toolPath('coffee-cost-calculator')],
-  ['Coffee Ratio Calculator', toolPath('coffee-ratio-calculator')],
+  ['Kitchen Fit Checker', toolPath('kitchen-fit'), 'Enter the machine’s dimensions and your available counter space. See which dimensions fit and where you need more room.'],
+  ['Coffee Cost Calculator', toolPath('coffee-cost-calculator'), 'Use the bag price, weight and dose to estimate cost per cup. A $15 bag of 340 g at 18 g per cup works out to about $0.79 before filters.'],
+  ['Coffee Ratio Calculator', toolPath('coffee-ratio-calculator'), 'Start with the coffee or water you have. At a 1:16 ratio, 20 g of coffee needs 320 g of water.'],
 ];
 const guideLinks = [
-  ['How to Choose a Coffee Maker', guidePath('How to choose a coffee maker for your routine')],
-  ['What to Measure Before Buying', guidePath('What to measure before buying a coffee maker')],
-  ['What to Include in Your Coffee Cost', guidePath('What to include in your coffee cost estimate')],
+  ['How to Choose a Coffee Maker', guidePath('How to choose a coffee maker for your routine'), 'Choose drip for a pot to share, single-serve for one cup, or espresso for shots and milk drinks. Then check how much prep and cleanup each takes.'],
+  ['What to Measure Before Buying', guidePath('What to measure before buying a coffee maker'), 'Measure width, depth and height. Check whether the water tank lifts out and leave space behind the machine for the cord.'],
+  ['What to Include in Your Coffee Cost', guidePath('What to include in your coffee cost estimate'), 'Count coffee and filters per serving. Compare using the same number of cups per week and keep the machine price separate.'],
 ];
 const questions = [
   ['What is a good coffee maker for everyday use?', 'Choose drip if you brew a pot for several people. Choose single-serve if you usually make one cup. Check capacity, cleaning and the cost of filters or pods.'],
@@ -33,17 +33,28 @@ const questions = [
   ['How much counter space should I leave?', 'Measure the available width, depth and height. Leave room to open the lid, refill the tank and remove the carafe.'],
 ];
 
-function PhotoBand({title, intro, photo, alt, links, action, to, shaded = false}) {
-  return <section className={'home-section' + (shaded ? ' home-shaded' : '')}>
+function PhotoBand({id, title, photo, alt, headline, caption, links, action, to, shaded = false}) {
+  return <section id={id} className={'home-section' + (shaded ? ' home-shaded' : '')}>
     <div className="shell">
-      <SectionHead title={title} body={intro}/>
-      <img className="home-band-photo" src={photo} alt={alt} width="1440" height="960" loading="lazy" decoding="async"/>
-      <ul className="home-band-links">
-        {links.map(([label, href]) => <li key={href}>
-          <A to={href}>{label}<ArrowRight size={20} aria-hidden="true"/></A>
-        </li>)}
-      </ul>
-      <A className="home-band-action text-link" to={to}>{action}<ArrowRight size={18} aria-hidden="true"/></A>
+      <SectionHead title={title}/>
+      <div className="home-band-layout">
+        <figure className="home-band-figure">
+          <img className="home-band-photo" src={photo} alt={alt} width="1440" height="960" loading="lazy" decoding="async"/>
+          <figcaption className="home-band-caption">
+            <strong>{headline}</strong>
+            <p>{caption}</p>
+          </figcaption>
+        </figure>
+        <div>
+          <ul className="home-band-links">
+            {links.map(([label, href, summary]) => <li key={href}>
+              <h3><A to={href}>{label}<ArrowRight size={20} aria-hidden="true"/></A></h3>
+              <p>{summary}</p>
+            </li>)}
+          </ul>
+          <A className="home-band-action text-link" to={to}>{action}<ArrowRight size={18} aria-hidden="true"/></A>
+        </div>
+      </div>
     </div>
   </section>;
 }
@@ -141,12 +152,14 @@ export function Home({selection, onCompare}) {
       </div>
     </section>
 
-    <PhotoBand title="Coffee Maker Tools" intro="Check your counter space, work out coffee costs, or calculate a ratio."
+    <PhotoBand id="coffee-maker-tools" title="Coffee Maker Tools"
       photo="/assets/home-tools.webp" alt="Pour-over coffee brewer and a digital scale on a kitchen counter"
+      headline="Will it fit your counter?" caption="Leave room to lift the lid and pull out the carafe."
       links={toolLinks} action="Explore all coffee tools" to="/tools/" shaded/>
 
-    <PhotoBand title="How to Choose a Coffee Maker" intro="Start with the coffee you drink, then check your budget, capacity, and available space."
+    <PhotoBand id="coffee-maker-buying-guides" title="Coffee Maker Buying Guides"
       photo="/assets/home-guides.webp" alt="Coffee being poured from a carafe beside a countertop drip coffee maker"
+      headline="Start with what you drink." caption="Think about whether you usually make a quick cup or a pot to share."
       links={guideLinks} action="Explore all buying guides" to="/guides/"/>
 
     <section className="home-section home-shaded">
