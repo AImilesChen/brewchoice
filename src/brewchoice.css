@@ -180,9 +180,9 @@ thead a { font-family:var(--display); font-size:21px; font-weight:800; line-heig
 thead span { display:block; margin:4px 0 9px; }
 thead select { max-width:200px; min-height:44px; }
 th:first-child { position:sticky; left:0; z-index:1; min-width:147px; width:147px; background:var(--surface); border-right:1px solid var(--line); }
-.tools-pinned,.tool-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-.tool-group,.kit-section { margin-top:40px; }
-.tool-group h2,.kit-section h2 { margin-bottom:15px; }
+.tool-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.kit-section { margin-top:40px; }
+.kit-section h2 { margin-bottom:15px; }
 .tool-list-item { display:flex; align-items:center; gap:10px; min-height:59px; border:1px solid var(--line); border-radius:12px; padding:12px 15px; font-weight:750; }
 .tool-list-item:hover { background:var(--surface); border-color:var(--control); }
 .tool-list-item > svg { margin-left:auto; flex:none; color:var(--accent); }
@@ -323,7 +323,7 @@ dialog .actions,dialog > .button { margin-top:12px; }
   .page-head h1 { max-width:unset; }
   .head-actions,.section-head > a { margin-top:13px; }
   .page-head .lead { margin-top:11px; }
-  .three-grid,.tools-pinned,.tool-list { grid-template-columns:minmax(0,1fr); gap:14px; }
+  .three-grid,.tool-list { grid-template-columns:minmax(0,1fr); gap:14px; }
   .section { padding-block:42px; }
   .catalog-layout { display:flex; flex-direction:column-reverse; }
   .catalog-layout:has(.filters-open) { flex-direction:column; }

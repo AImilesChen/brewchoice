@@ -1,5 +1,5 @@
 import React,{useState} from 'react';
-import {ArrowRight,BookOpen,Calculator,Heart,Info,MagnifyingGlass,Tag,WarningCircle,X} from '@phosphor-icons/react';
+import {ArrowRight,BookOpen,Heart,Info,MagnifyingGlass,Tag,WarningCircle,X} from '@phosphor-icons/react';
 import {A,Button,Empty,Label,StandardHead} from './ui.jsx';
 import {GuideRows,ProductCard,guidePath,machinePath,toolPath} from './cards.jsx';
 import {activeOffers,machines,slug} from './catalog.mjs';
@@ -10,6 +10,7 @@ import {KitchenFit} from './KitchenFit.jsx';
 import {SavedRecipes} from './SavedRecipes.jsx';
 import {BrewDoctor,GrindGuide} from './BrewGuidance.jsx';
 import {CleaningSchedule,DescalingPlanner,TroubleshootingGuide} from './CareTools.jsx';
+import {ToolsDirectory} from './ToolsDirectory.jsx';
 
 const interactiveTools={
  'brew-timer':TimerPage,
@@ -28,10 +29,7 @@ export function Tools({id}){
  }
  if(id&&Object.hasOwn(toolConfigs,id))return <CalculatorPage id={id} name={toolName(id)}/>;
  if(id)return <NotFound/>;
- return <div className="shell page"><StandardHead eyebrow="Free coffee tools" title="Free tools for choosing, brewing and caring for your setup" body="Start with the task in front of you. Each tool explains what its result includes."/>
-  <div className="tools-pinned"><A className="simple-card" to="/finder/"><Calculator size={25}/><h3>Coffee Maker Finder</h3><p>Match a coffee maker to the way you like to brew.</p><span className="text-link">Start the Finder <ArrowRight size={17}/></span></A><A className="simple-card" to="/compare/"><h3>Compare coffee makers</h3><p>See differences in features and daily use at a glance.</p><span className="text-link">Compare models <ArrowRight size={17}/></span></A></div>
-  {activeToolGroups.map(([group,tools])=><section className="tool-group" key={group}><h2>{group}</h2><div className="tool-list">{tools.map(([key,title])=><A className="tool-list-item" key={key} to={toolPath(key)}>{title}<ArrowRight size={17}/></A>)}</div></section>)}
- </div>;
+ return <ToolsDirectory/>;
 }
 export function Guides({id}){
  const guide=guides.find(g=>slug(g[0])===id);

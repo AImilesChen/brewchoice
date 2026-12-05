@@ -20,7 +20,7 @@ export const searchPages = new Map([
   ...comparisonGuides.map(guide=>[pairPath(guide.ids),[guide.title,guide.description]]),
   ['/best/small-kitchens/', ['Coffee Makers for Small Kitchens', 'Browse coffee makers with published body widths up to 9 inches, then check lid and water-tank clearance.']],
   ['/best/sharing-a-pot/', ['Coffee Makers for Sharing a Pot', 'Compare brewers that can make a batch of coffee. Check carafe capacity, dimensions and how each machine brews.']],
-  ['/tools/', ['Free Coffee Maker Tools and Calculators', 'Check counter fit, estimate cost per cup, calculate coffee and water amounts, and plan your coffee maker care.']],
+  ['/tools/', ['Free Coffee Maker Tools & Calculators', 'Check if a coffee maker fits your counter, estimate the cost per cup, and calculate how much coffee and water to use.']],
   ['/guides/', ['Coffee Maker Buying and Care Guides', 'Learn how to choose a coffee maker, measure counter space, estimate coffee costs and find the right care instructions.']],
   ['/methodology/', ['How We Choose and Compare Coffee Makers', 'See which sources and specifications BrewChoice uses to compare U.S. coffee makers and match models in the Finder.']],
   ...categories.map(([name, description]) => ['/best/' + slug(name) + '/', [name, description]]),
