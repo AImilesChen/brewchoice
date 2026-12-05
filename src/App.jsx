@@ -8,7 +8,8 @@ import {Home} from './Home.jsx';
 import {BestPicks} from './BestPicks.jsx';
 import {BudgetGuide} from './BudgetGuide.jsx';
 import {A,Brand,Button,IconButton,Label} from './ui.jsx';
-import {Catalog,Compare,Product} from './Browse.jsx';
+import {Catalog,Product} from './Browse.jsx';
+import {Compare} from './Compare.jsx';
 import {Finder} from './Finder.jsx';
 import {Guides,NotFound,Offers,Policy,Saved,Search,Tools} from './OtherPages.jsx';
 import {activeOffers,findMachine} from './catalog.mjs';
@@ -16,6 +17,7 @@ import {parsePair} from './cards.jsx';
 import {policyRoutes} from './content.mjs';
 import {normalizeSelection} from './finder.mjs';
 import {budgetGuidePath} from './shopping.mjs';
+import {parseComparisonHash} from './compare.mjs';
 
 const nav=[['Best Picks','/best/'],['By Budget',budgetGuidePath],['Finder','/finder/'],['Compare','/compare/'],['Deals','/deals/'],['Tools','/tools/'],['Guides','/guides/']];
 function Header({path,saved}){
@@ -59,15 +61,27 @@ export default function App({path,config}){
  const modal=useRef(null);
  useEffect(()=>{
   const comparison=normalizeSelection(readIds(savedCompareKey),findMachine);
-  const openSaved=path==='/compare/'&&window.location.hash==='#saved'&&comparison.length>=2;
-  if(openSaved){
-   setSelected(comparison);
-   storeIds(selectionKey,comparison);
-   window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search);
+  function loadComparisonLink(){
+   if(path!=='/compare/')return false;
+   const savedLink=window.location.hash==='#saved';
+   const models=savedLink?normalizeSelection(readIds(savedCompareKey),findMachine):parseComparisonHash(window.location.hash);
+   if(savedLink&&models.length<2)return false;
+   if(models===null)return false;
+   setSelected(models);
+   storeIds(selectionKey,models);
+   if(savedLink){
+    setSavedCompare(models);
+    window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search);
+   }
+   return true;
   }
-  else setSelected(normalizeSelection(readIds(selectionKey),findMachine));
+  if(!loadComparisonLink())setSelected(normalizeSelection(readIds(selectionKey),findMachine));
   setSaved(readIds(savedKey));
   setSavedCompare(comparison);
+  if(path==='/compare/'){
+   window.addEventListener('hashchange',loadComparisonLink);
+   return ()=>window.removeEventListener('hashchange',loadComparisonLink);
+  }
  },[path]);
  useEffect(()=>{if(dialog&&!modal.current?.open)modal.current?.showModal();else if(!dialog&&modal.current?.open)modal.current.close();},[dialog]);
  function setSelection(items){

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { activeOffers, findMachine, machines, merchantOptions } from '../src/catalog.mjs';
 import { findMatches, normalizeSelection } from '../src/finder.mjs';
+import { comparisonUrl, knownDifference, ownershipCost, parseComparisonHash } from '../src/compare.mjs';
 import { routes } from '../src/routes.mjs';
 import { toolConfigs } from '../src/tools.mjs';
 import { nextCareDate } from '../src/coffee-care.mjs';
@@ -75,6 +76,21 @@ test('comparison selection removes duplicate or unavailable items and allows fou
  assert.deepEqual(normalizeSelection([picked[0],picked[0],'removed',...picked],findMachine),picked.slice(0,4));
 });
 
+test('shared comparisons restore the selected models and discard invalid or duplicate IDs', () => {
+ const models=['keurig-k-slim','oxo-brew-8-cup','breville-bambino'];
+ assert.deepEqual(parseComparisonHash(comparisonUrl(models).split('/').at(-1)),models);
+ assert.deepEqual(parseComparisonHash('#models=keurig-k-slim,invalid,keurig-k-slim,oxo-brew-8-cup'),models.slice(0,2));
+ assert.equal(parseComparisonHash('#saved'),null);
+});
+
+test('comparison differences require two known values, and costs use the same daily routine', () => {
+ assert.equal(knownDifference([5,null,5]),false);
+ assert.equal(knownDifference([5,7,null]),true);
+ const estimate=ownershipCost({purchase:'120',supplies:'0.48',annual:'15',cups:'2',years:'3'});
+ assert.equal(estimate.total.toFixed(2),'1216.20');
+ assert.equal(ownershipCost({purchase:'120',supplies:'',annual:'15',cups:'2',years:'3'}),null);
+});
+
 test('brew ratios, measurement conversion and total ownership use consistent units', () => {
  const ratio=toolConfigs['coffee-ratio-calculator'];
  assert.equal(ratio.calculate([20,16],0),320);
@@ -144,4 +160,22 @@ test('approved merchant links survive a quote expiry without exposing the old pr
  assert.deepEqual(expired,[{store:link.store,url:link.url,affiliate:true,price:null}]);
  const rejected=merchantOptions(productId,{quotes:[],links:[{...link,url:'https:shop.example/product'},{...link,expiresAt:'2026-12-02'}],now:Date.parse('2026-12-03')});
  assert.deepEqual(rejected,[]);
+});
+
+test('comparison photos use an approved image from the exact active merchant listing', () => {
+ const now=Date.parse('2026-12-05');
+ const url='https://shop.example/k-slim.jpg';
+ const productId='keurig-k-slim';
+ const link={productId,merchantId:'shop-us',store:'Example Shop',url:'https://shop.example/k-slim',approved:true,checkedAt:'2026-12-03',
+  image:{url,approved:true,expiresAt:'2026-12-06'}};
+ const quote={...link,price:89.99,currency:'USD',expiresAt:'2026-12-06',image:{url:'https://shop.example/other.jpg',approved:false}};
+ const [item]=merchantOptions(productId,{now,quotes:[quote],links:[link]});
+ assert.equal(item.price,89.99);
+ assert.deepEqual(item.image,{url,credit:'Example Shop'});
+ assert.equal(merchantOptions('oxo-brew-8-cup',{now,quotes:[],links:[link]}).length,0);
+ assert.equal(merchantOptions(productId,{now,quotes:[quote],links:[]})[0].image,undefined);
+ for(const image of [{...link.image,url:'http://shop.example/k-slim.jpg'},{...link.image,expiresAt:'2026-12-04'}]){
+  assert.equal(merchantOptions(productId,{now,quotes:[],links:[{...link,image}]})[0].image,undefined);
+ }
+ assert.deepEqual(merchantOptions(productId,{now,quotes:[],links:[{...link,approved:false}]}),[]);
 });

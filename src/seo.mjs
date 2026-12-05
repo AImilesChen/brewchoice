@@ -2,6 +2,7 @@ import {brandSummaries, categories, featured, slug} from './catalog.mjs';
 import {guides} from './content.mjs';
 import {toolConfigs, toolName} from './tools.mjs';
 import {budgetGuidePath} from './shopping.mjs';
+import {comparisonGuides, pairPath} from './compare.mjs';
 
 export const productionOrigin = 'https://brewchoice.cc';
 
@@ -16,7 +17,7 @@ export const searchPages = new Map([
   ['/machines/', ['Coffee Maker Catalog', 'Browse coffee machine specifications by brand and brewing style, and choose models to compare side by side.']],
   ['/finder/', ['Coffee Maker Finder', 'Get a coffee maker shortlist based on your drinks, budget, serving size, counter space and daily routine.']],
   ['/compare/', ['Compare Coffee Makers Side by Side', 'Compare up to four coffee makers by capacity, coffee format, dimensions, care and ownership cost.']],
-  ['/compare/keurig-k-slim-vs-oxo-brew-8-cup/', ['Keurig K-Slim vs OXO Brew 8-Cup', 'Compare the Keurig K-Slim pod brewer and OXO Brew 8-Cup drip machine by serving size, coffee format and daily use.']],
+  ...comparisonGuides.map(guide=>[pairPath(guide.ids),[guide.title,guide.description]]),
   ['/best/small-kitchens/', ['Coffee Makers for Small Kitchens', 'Browse coffee makers with published body widths up to 9 inches, then check lid and water-tank clearance.']],
   ['/best/sharing-a-pot/', ['Coffee Makers for Sharing a Pot', 'Compare brewers that can make a batch of coffee. Check carafe capacity, dimensions and how each machine brews.']],
   ['/tools/', ['Free Coffee Maker Tools and Calculators', 'Check counter fit, estimate cost per cup, calculate coffee and water amounts, and plan your coffee maker care.']],

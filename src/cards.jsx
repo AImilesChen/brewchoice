@@ -6,7 +6,7 @@ import {merchantOptions,slug} from './catalog.mjs';
 export const machinePath=id=>'/machines/'+id+'/';
 export const toolPath=id=>'/tools/'+id+'/';
 export const guidePath=title=>'/guides/'+slug(title)+'/';
-export const pairPath=ids=>'/compare/'+[...ids].sort().join('-vs-')+'/';
+export {pairPath} from './compare.mjs';
 export function parsePair(segment, lookup){
  const candidates=segment?.split('-vs-')||[];
  return candidates.length===2&&candidates.every(lookup)&&candidates[0]!==candidates[1]?candidates:[];

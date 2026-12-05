@@ -99,6 +99,7 @@ export const compares = [
 export const budgetTiers=[50,100,200,300,500];
 
 // An approved shopping link can be published independently of an authorized quote.
+// Attach an approved listing image as {url, approved, expiresAt?} to the same product record.
 export const merchantLinks = [];
 export const offers = [];
 function validStoreLink(value){
@@ -125,17 +126,32 @@ export function merchantOptions(productId,{now=Date.now(),quotes=offers,links=me
  if(!findMachine(productId))return [];
  const hasStore=entry=>typeof entry.store==='string'&&entry.store.trim()!=='';
  const key=entry=>entry.merchantId||entry.store.trim().toLowerCase();
+ const approvedImage=entry=>{
+  const image=entry?.image;
+  if(image?.approved!==true||!validStoreLink(image.url))return null;
+  if(image.expiresAt!=null&&!(Date.parse(image.expiresAt)>now))return null;
+  return {url:image.url,credit:entry.store};
+ };
  const priced=activeOffers(now,quotes).filter(entry=>entry.productId===productId&&hasStore(entry));
- const visited=new Set(priced.map(key));
- const withoutPrice=[];
+ const activeLinks=new Map();
  for(const entry of links){
   if(entry.productId!==productId||entry.approved!==true||!hasStore(entry)||!validStoreLink(entry.url))continue;
   if(typeof entry.checkedAt!=='string'||!(Date.parse(entry.checkedAt)<=now))continue;
   if(entry.expiresAt!=null&&!(Date.parse(entry.expiresAt)>now))continue;
   const seller=key(entry);
-  if(visited.has(seller))continue;
-  visited.add(seller);
-  withoutPrice.push({store:entry.store,url:entry.url,affiliate:entry.affiliate===true,price:null});
+  if(!activeLinks.has(seller))activeLinks.set(seller,entry);
  }
- return [...priced,...withoutPrice];
+ const pricedSellers=new Set(priced.map(key));
+ const withPrice=priced.map(entry=>{
+  const option={...entry};
+  delete option.image;
+  const image=approvedImage(entry)||approvedImage(activeLinks.get(key(entry)));
+  return image?{...option,image}:option;
+ });
+ const withoutPrice=[...activeLinks].filter(([seller])=>!pricedSellers.has(seller)).map(([,entry])=>{
+  const option={store:entry.store,url:entry.url,affiliate:entry.affiliate===true,price:null};
+  const image=approvedImage(entry);
+  return image?{...option,image}:option;
+ });
+ return [...withPrice,...withoutPrice];
 }
