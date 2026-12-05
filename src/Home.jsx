@@ -1,8 +1,9 @@
 import React from 'react';
-import {ArrowRight, ArrowUpRight, Check, Plus} from '@phosphor-icons/react';
-import {brandSummaries, categories, featured, findMachine, merchantOptions, slug} from './catalog.mjs';
-import {guidePath, machinePath, pairPath, toolPath} from './cards.jsx';
+import {ArrowRight} from '@phosphor-icons/react';
+import {brandSummaries, categories, featured, findMachine, slug} from './catalog.mjs';
+import {FeaturedMachine, guidePath, machinePath, pairPath, toolPath} from './cards.jsx';
 import {A, Button, SectionHead} from './ui.jsx';
+import {budgets, useCases} from './shopping.mjs';
 import './home.css';
 
 const highlights = ['Brew a cup or a carafe', 'Make milk drinks', 'Save counter space'];
@@ -12,16 +13,6 @@ const compareRows = [
   ['Serves', ...comparison.map(machine => machine.capacity)],
   ['Supplies', 'Ground coffee and paper filters', 'K-Cup pods'],
   ['Good for', 'Brewing a mug or sharing a pot', 'Making one cup quickly'],
-];
-const budgets = [
-  [100, 'budget-basic-drip.webp', 'Glass-carafe drip brewer', 'hamilton-beach-frontfill-5-cup', 'A compact glass-carafe brewer suits small pots of drip coffee. Check how many of your own mugs it fills before you buy.'],
-  [200, 'budget-thermal-drip.webp', 'Thermal-carafe drip brewer', 'cuisinart-dcc-3400nas', 'For larger batches, compare models with a programmable start and an insulated carafe that keeps coffee warm at the table.'],
-  [500, 'budget-compact-espresso.webp', 'Compact espresso machine', 'breville-bambino-plus', 'For espresso and milk drinks, look for a compact portafilter machine. Set aside part of your budget for a grinder if you use whole beans.'],
-];
-const useCases = [
-  ['Small kitchens', '/best/small-kitchens/', 'scene-small-kitchen.webp', 'Check the machine’s width and depth, then measure the clearance to open the lid or remove the water tank.', 'Browse compact coffee makers'],
-  ['A pot to share', '/best/sharing-a-pot/', 'scene-share-a-pot.webp', 'Compare the carafe capacity with how many mugs you pour. Check the volume in ounces, since a brewer’s cup can be smaller than your mug.', 'Browse batch brewers'],
-  ['One cup at a time', '/best/single-serve-coffee-makers/', 'scene-one-cup.webp', 'Decide between pods and ground coffee. Check the serving sizes and whether your everyday mug fits under the outlet.', 'Browse single-serve machines'],
 ];
 const toolLinks = [
   ['Kitchen Fit Checker', toolPath('kitchen-fit'), 'Enter the machine’s dimensions and your available counter space. See which dimensions fit and where you need more room.'],
@@ -65,34 +56,6 @@ function PhotoBand({id, title, photo, alt, headline, caption, links, action, to,
       </div>
     </div>
   </section>;
-}
-
-function FeaturedMachine({item, highlight, categoryImage, selected, onCompare}) {
-  const price = merchantOptions(item.id).find(option => option.price !== null);
-  return <article className="home-featured-card">
-    <figure>
-      <A to={machinePath(item.id)} aria-label={'View details for ' + item.name}>
-        <img src={categoryImage} alt="" width="960" height="640" loading="lazy" decoding="async"/>
-      </A>
-      <figcaption>Brewing style illustration</figcaption>
-    </figure>
-    <div className="home-featured-content">
-      <p className="home-featured-highlight">{highlight}</p>
-      <h3><A to={machinePath(item.id)}>{item.name}</A></h3>
-      <p>{item.detail}</p>
-      <p className="home-featured-tradeoff"><strong>Keep in mind</strong> {item.tradeoff}</p>
-      <p className="home-featured-source small">Specs checked <time dateTime={item.checkedAt}>{item.checkedAt}</time> · <A to={item.source}>Manufacturer</A></p>
-      <div className="home-featured-actions">
-        <A className="text-link" to={machinePath(item.id)}>
-          {price ? new Intl.NumberFormat('en-US', {style: 'currency', currency: price.currency}).format(price.price) + ' at ' + price.store : 'View details & pricing'}
-          <ArrowUpRight size={17} aria-hidden="true"/>
-        </A>
-        <Button kind="compact" aria-label={'Compare ' + item.name} aria-pressed={selected} onClick={() => onCompare(item.id)}>
-          {selected ? <><Check size={16} aria-hidden="true"/> Added</> : <><Plus size={16} aria-hidden="true"/> Compare</>}
-        </Button>
-      </div>
-    </div>
-  </article>;
 }
 
 export function Home({selection, onCompare}) {

@@ -5,6 +5,7 @@ import '@fontsource-variable/dm-sans';
 import './brewchoice.css';
 import './site.css';
 import {Home} from './Home.jsx';
+import {BestPicks} from './BestPicks.jsx';
 import {A,Brand,Button,IconButton,Label} from './ui.jsx';
 import {Catalog,Compare,Product} from './Browse.jsx';
 import {Finder} from './Finder.jsx';
@@ -97,7 +98,8 @@ export default function App({path,config}){
  const pair=path.startsWith('/compare/')?parsePair(segment,findMachine):[];
  let content;
  if(path==='/')content=<Home selection={selection} onCompare={onCompare}/>;
- else if(path==='/best/'||path.startsWith('/best/')||path==='/machines/'||path.startsWith('/brands/'))content=<Catalog path={path} selection={selection} onCompare={onCompare}/>;
+ else if(path==='/best/')content=<BestPicks selection={selection} onCompare={onCompare}/>;
+ else if(path.startsWith('/best/')||path==='/machines/'||path.startsWith('/brands/'))content=<Catalog path={path} selection={selection} onCompare={onCompare}/>;
  else if(item)content=<Product item={item} selection={selection} saved={saved} onCompare={onCompare} onSave={onSave}/>;
  else if(path==='/finder/')content=<Finder selection={selection} onCompare={onCompare}/>;
  else if(path==='/compare/'||pair.length===2)content=<Compare initialPair={pair} selection={selection} setSelection={setSelection} savedCompare={savedCompare} saveCompare={saveCompare}/>;

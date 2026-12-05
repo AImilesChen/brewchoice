@@ -26,6 +26,34 @@ export function ProductCard({item,selected,onCompare,reason}){
   </div>
  </article>;
 }
+export function FeaturedMachine({item, highlight, categoryImage, selected, onCompare, detailsLabel = 'View details & pricing'}) {
+  const price = merchantOptions(item.id).find(option => option.price !== null);
+  return <article className="home-featured-card">
+    <figure>
+      <A to={machinePath(item.id)} aria-label={'View details for ' + item.name}>
+        <img src={item.image || categoryImage} alt={item.image ? item.name : ''} width="960" height="640" loading="lazy" decoding="async"/>
+      </A>
+      {!item.image && <figcaption>Brewing style illustration</figcaption>}
+    </figure>
+    <div className="home-featured-content">
+      <p className="home-featured-highlight">{highlight}</p>
+      <h3><A to={machinePath(item.id)}>{item.name}</A></h3>
+      <p>{item.detail}</p>
+      <p className="home-featured-tradeoff"><strong>Keep in mind</strong> {item.tradeoff}</p>
+      <p className="home-featured-source small">Specs checked <time dateTime={item.checkedAt}>{item.checkedAt}</time> · <A to={item.source}>Manufacturer</A></p>
+      <div className="home-featured-actions">
+        <A className="text-link" to={machinePath(item.id)}>
+          {price ? new Intl.NumberFormat('en-US', {style: 'currency', currency: price.currency}).format(price.price) + ' at ' + price.store : detailsLabel}
+          <ArrowUpRight size={17} aria-hidden="true"/>
+        </A>
+        <Button kind="compact" aria-label={'Compare ' + item.name} aria-pressed={selected} onClick={() => onCompare(item.id)}>
+          {selected ? <><Check size={16} aria-hidden="true"/> Added</> : <><Plus size={16} aria-hidden="true"/> Compare</>}
+        </Button>
+      </div>
+    </div>
+  </article>;
+}
+
 export function GuideRows({items}){
  return <div className="guide-list">{items.map(([title,group,desc])=><A to={guidePath(title)} className="guide-row" key={title}>
   <BookOpen size={22}/><div><Label>{group}</Label><h3>{title}</h3><p>{desc}</p></div><ArrowRight size={19}/>
