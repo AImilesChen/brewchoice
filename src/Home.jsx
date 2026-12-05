@@ -1,6 +1,6 @@
 import React from 'react';
 import {ArrowRight, ArrowUpRight, Check, Plus} from '@phosphor-icons/react';
-import {brandSummaries, categories, featured, merchantOptions, slug} from './catalog.mjs';
+import {brandSummaries, categories, featured, findMachine, merchantOptions, slug} from './catalog.mjs';
 import {guidePath, machinePath, pairPath, toolPath} from './cards.jsx';
 import {A, Button, SectionHead} from './ui.jsx';
 import './home.css';
@@ -14,9 +14,9 @@ const compareRows = [
   ['Good for', 'Brewing a mug or sharing a pot', 'Making one cup quickly'],
 ];
 const budgets = [
-  [100, 'Start with simple drip or pod brewers. Include filters or pods when you compare the cost per cup.'],
-  [200, 'For drip coffee, decide whether a programmable start or a thermal carafe matters more to you.'],
-  [500, 'Shopping for espresso? Leave room in your budget for a grinder if the machine uses ground coffee and has no built-in grinder.'],
+  [100, 'budget-basic-drip.webp', 'Glass-carafe drip brewer', 'hamilton-beach-frontfill-5-cup', 'A compact glass-carafe brewer suits small pots of drip coffee. Check how many of your own mugs it fills before you buy.'],
+  [200, 'budget-thermal-drip.webp', 'Thermal-carafe drip brewer', 'cuisinart-dcc-3400nas', 'For larger batches, compare models with a programmable start and an insulated carafe that keeps coffee warm at the table.'],
+  [500, 'budget-compact-espresso.webp', 'Compact espresso machine', 'breville-bambino-plus', 'For espresso and milk drinks, look for a compact portafilter machine. Set aside part of your budget for a grinder if you use whole beans.'],
 ];
 const useCases = [
   ['Small kitchens', '/best/small-kitchens/', 'scene-small-kitchen.webp', 'Check the machine’s width and depth, then measure the clearance to open the lid or remove the water tank.', 'Browse compact coffee makers'],
@@ -181,13 +181,23 @@ export function Home({selection, onCompare}) {
     <section className="home-budget" id="by-budget">
       <div className="shell">
         <h2>Find a Coffee Maker by Budget</h2>
-        <p>Decide how much you want to spend on the machine and what you’ll pay for each cup. Confirm prices with the retailer.</p>
+        <p>See what each budget can buy, from a basic drip brewer to a compact espresso setup. Examples are based on U.S. listings. Check the retailer for current prices.</p>
         <div className="home-budget-grid">
-          {budgets.map(([amount, summary]) => <article key={amount}>
-            <h3>Under ${amount}</h3>
-            <p>{summary}</p>
-            <A className="text-link" to={'/finder/?budget=' + amount}>Set a ${amount} budget <ArrowRight size={18} aria-hidden="true"/></A>
-          </article>)}
+          {budgets.map(([amount, photo, setup, modelId, summary]) => {
+            const model = findMachine(modelId);
+            return <article key={amount}>
+              <figure className="home-budget-photo">
+                <img src={'/assets/' + photo} alt="" width="900" height="600" loading="lazy" decoding="async"/>
+                <figcaption>{setup} <span>Illustration</span></figcaption>
+              </figure>
+              <div className="home-budget-content">
+                <h3>Under ${amount}</h3>
+                <p>{summary}</p>
+                <p className="home-budget-example">Example model <A to={machinePath(model.id)}>{model.name}</A></p>
+                <A className="text-link" to={'/finder/?budget=' + amount}>Set a ${amount} budget <ArrowRight size={18} aria-hidden="true"/></A>
+              </div>
+            </article>;
+          })}
         </div>
       </div>
     </section>
