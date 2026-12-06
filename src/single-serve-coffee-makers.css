@@ -1,0 +1,112 @@
+.single-serve-buying-page {
+  --buying-blue:#244d68;
+  --buying-paper:#faf6f0;
+}
+.single-serve-buying-page .buying-width { width:min(1280px,calc(100% - 96px)); }
+.single-serve-buying-page .buying-hero-inner { row-gap:15px; padding-bottom:29px; }
+.single-serve-buying-page .buying-hero-inner>div { display:contents; }
+.single-serve-buying-page h1 { grid-column:1/-1; font-size:clamp(43px,4.65vw,66px); }
+.single-serve-buying-page .buying-hero-inner p { margin-top:0; max-width:650px; }
+.buying-hero-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.single-serve-buying-page .buying-picks { padding-top:34px; }
+.single-serve-buying-page .buying-pick-copy h3 { min-height:2.2em; }
+.single-serve-buying-page .buying-pick .buying-photo img { height:232px; }
+.single-serve-buying-page .buying-pick .buying-facts {
+  border-top:1px solid var(--buying-line); margin-top:13px; padding-top:10px;
+}
+.single-serve-buying-page .buying-facts { font-size:15px; font-weight:750; color:#39302a; }
+.single-serve-buying-page .buying-note { border-top:0; margin-top:8px; padding-top:0; }
+.single-serve-buying-page .buying-note strong { color:var(--buying-ink); }
+.single-serve-buying-page .buying-table th,.single-serve-buying-page .buying-table td {
+  font-size:16px; line-height:1.4;
+}
+.single-serve-buying-page .buying-table thead th { font-size:18px; }
+.single-serve-buying-page .buying-table .buying-feature-heading { width:20%; font-size:16px; }
+.single-serve-buying-page .buying-table td strong { color:var(--buying-blue); }
+.single-serve-buying-page .buying-table-photo small { color:var(--buying-text); font-size:12px; font-weight:550; }
+.single-serve-buying-page .buying-swipe { display:none; }
+.single-serve-buying-page .buying-compare-tail p { font-size:17px; }
+.single-serve-buying-page .buying-filter { grid-template-columns:1.2fr 1fr 1fr; }
+.single-serve-buying-page #single-serve-models .buying-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:17px; }
+.single-serve-buying-page .buying-catalog-card .buying-photo img { height:161px; }
+.single-serve-buying-page .buying-catalog-card .buying-photo figcaption { padding-bottom:8px; }
+.single-serve-buying-page .buying-catalog-copy h3 { min-height:2.2em; font-size:22px; }
+.single-serve-buying-page .buying-catalog-copy>.buying-link { font-size:14px; }
+.single-serve-catalog-tail { display:flex; align-items:baseline; justify-content:flex-end; gap:12px; margin-top:23px; }
+
+.single-serve-cost { background:#f3ebe2; border-block:1px solid var(--buying-line); }
+.single-serve-cost-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:44px; align-items:center; }
+.single-serve-cost-photo { overflow:hidden; margin:0; background:white; border:1px solid #d1c2b6; border-radius:10px; }
+.single-serve-cost-photo img { display:block; width:100%; aspect-ratio:1.75; height:auto; object-fit:cover; }
+.single-serve-cost-photo figcaption { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); text-align:center; font-weight:750; font-size:16px; }
+.single-serve-cost-photo figcaption span { padding:9px; }
+.single-serve-cost-photo figcaption span+span { border-left:1px solid var(--buying-line); }
+.single-serve-cost-example { margin-bottom:8px; font-weight:800; }
+.single-serve-cost-row { display:grid; grid-template-columns:68px minmax(0,1fr) 65px; gap:9px; align-items:center; margin-top:8px; }
+.single-serve-cost-row strong { color:var(--buying-blue); text-align:right; font-variant-numeric:tabular-nums; font-size:21px; }
+.single-serve-cost-track { height:10px; overflow:hidden; border-radius:8px; background:#e3d8cc; }
+.single-serve-cost-track span { height:100%; display:block; border-radius:inherit; background:#315873; }
+.single-serve-cost-row+.single-serve-cost-row .single-serve-cost-track span { background:#805c47; }
+.single-serve-buying-page .single-serve-cost-total {
+  display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; border-top:1px solid #d7c9bc; margin-top:15px;
+  padding-top:11px; font-weight:780; color:var(--buying-ink);
+}
+.single-serve-cost-total strong { color:var(--buying-blue); font-family:var(--font-heading,Manrope,Arial,sans-serif); font-size:clamp(42px,4.4vw,62px); line-height:1.15; letter-spacing:-.04em; }
+.single-serve-cost-results p:last-of-type { margin-top:7px; }
+.single-serve-cost-results .button { margin-top:16px; }
+
+.single-serve-buying-page .buying-guide { background:white; }
+.single-serve-buying-page .buying-guide-illustrated { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; align-items:center; }
+.single-serve-fit-visual { position:relative; overflow:hidden; margin:0; border-radius:9px; }
+.single-serve-fit-visual img { display:block; width:100%; height:auto; aspect-ratio:1.65; object-fit:cover; }
+.single-serve-fit-label { position:absolute; padding:3px 6px; border-radius:4px; background:#fffaf3; color:#2b2520; font-size:13px; font-weight:800; }
+.single-serve-fit-lid { top:7%; left:48%; }
+.single-serve-fit-cup { bottom:15%; left:4%; }
+.single-serve-fit-label::after { content:""; position:absolute; background:#fffaf3; width:20px; height:2px; top:50%; }
+.single-serve-fit-lid::after { right:100%; }
+.single-serve-fit-cup::after { left:100%; }
+
+@media(max-width:1100px) {
+  .single-serve-buying-page .buying-width { width:calc(100% - 64px); }
+  .single-serve-buying-page #single-serve-models .buying-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:850px) {
+  .single-serve-buying-page .buying-width { width:calc(100% - 44px); }
+  .single-serve-buying-page .buying-pick .buying-photo img { height:166px; }
+  .single-serve-buying-page .buying-filter { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .single-serve-cost-grid { gap:22px; }
+  .single-serve-catalog-tail { flex-direction:column; gap:8px; }
+}
+@media(max-width:620px) {
+  .single-serve-buying-page .buying-width,.single-serve-buying-page .buying-reading { width:calc(100% - 32px); }
+  .single-serve-buying-page h1 { font-size:clamp(35px,10.25vw,47px); }
+  .single-serve-buying-page .buying-hero-inner { row-gap:13px; padding-bottom:23px; }
+  .single-serve-buying-page .buying-hero-actions { gap:8px; }
+  .single-serve-buying-page .buying-hero-actions .button { font-size:14px; padding-inline:9px; }
+  .single-serve-buying-page .buying-picks { padding-top:27px; }
+  .single-serve-buying-page .buying-pick { display:flex; }
+  .single-serve-buying-page .buying-pick .buying-photo { padding:10px; border-right:0; border-bottom:1px solid var(--buying-line); }
+  .single-serve-buying-page .buying-pick .buying-photo img { height:186px; }
+  .single-serve-buying-page .buying-pick-copy { padding:15px 17px 17px; }
+  .single-serve-buying-page .buying-pick-copy h3 { font-size:23px; min-height:0; }
+  .single-serve-buying-page .buying-reason { font-size:16px; }
+  .single-serve-buying-page .buying-note,.single-serve-buying-page .buying-actions .buying-link { font-size:15px; }
+  .single-serve-buying-page .buying-actions .button.compact { min-height:44px; }
+  .single-serve-buying-page .buying-photo figcaption { font-size:12px; }
+  .single-serve-buying-page .buying-swipe { display:block; margin-bottom:8px; font-weight:750; font-size:14px; color:var(--buying-blue); }
+  .single-serve-buying-page .buying-table { overflow-x:auto; }
+  .single-serve-buying-page .buying-table table { display:table; min-width:655px; border-collapse:separate; border-spacing:0; }
+  .single-serve-buying-page .buying-table thead { display:table-header-group; }
+  .single-serve-buying-page .buying-table tbody { display:table-row-group; }
+  .single-serve-buying-page .buying-table tr { display:table-row; }
+  .single-serve-buying-page .buying-table :is(th,td) { display:table-cell; padding:10px 9px; font-size:15px; }
+  .single-serve-buying-page .buying-table thead th { width:auto; font-size:16px; }
+  .single-serve-buying-page .buying-table .buying-feature-heading { display:table-cell; width:111px; font-size:15px; }
+  .single-serve-buying-page .buying-table th:first-child { position:sticky; left:0; z-index:1; border-right:1px solid var(--buying-line); box-shadow:2px 0 3px #37261d14; }
+  .single-serve-buying-page .buying-table tbody tr:last-child th { border-bottom:0; }
+  .single-serve-buying-page #single-serve-models .buying-grid { grid-template-columns:1fr; }
+  .single-serve-buying-page .buying-catalog-copy h3 { min-height:0; font-size:20px; }
+  .single-serve-buying-page .buying-catalog-card .buying-photo img { height:113px; }
+  .single-serve-cost-grid,.single-serve-buying-page .buying-guide-illustrated { grid-template-columns:1fr; gap:17px; }
+  .single-serve-cost-photo figcaption { font-size:14px; }
+}

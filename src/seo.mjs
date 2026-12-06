@@ -1,10 +1,29 @@
-import {brandSummaries, categories, dripGuidePath, espressoGuidePath, featured, slug} from './catalog.mjs';
+import {brandSummaries, categories, dripGuidePath, espressoGuidePath, featured, findMachine, singleServeGuidePath, singleServeOrder, slug} from './catalog.mjs';
 import {guides} from './content.mjs';
 import {toolConfigs, toolName} from './tools.mjs';
 import {budgetGuidePath} from './shopping.mjs';
 import {comparisonGuides, pairPath} from './compare.mjs';
 
 export const productionOrigin = 'https://brewchoice.cc';
+
+export const singleServeStructuredData = {
+  '@context':'https://schema.org',
+  '@graph':[
+    {
+      '@type':'BreadcrumbList',
+      itemListElement:[['Home','/'],['Best Picks','/best/'],['Single Serve',singleServeGuidePath]].map(([name,path],index)=>({
+        '@type':'ListItem',position:index+1,name,item:productionOrigin+path,
+      })),
+    },
+    {
+      '@type':'ItemList',
+      name:'Single-serve coffee makers',
+      itemListElement:singleServeOrder.map((id,index)=>({
+        '@type':'ListItem',position:index+1,name:findMachine(id).name,url:productionOrigin+'/machines/'+id+'/',
+      })),
+    },
+  ],
+};
 
 const buyingGuides = guides.filter(([, group]) => group === 'Buying');
 const homepageTools = ['kitchen-fit', 'coffee-cost-calculator', 'coffee-ratio-calculator'];
@@ -26,6 +45,7 @@ export const searchPages = new Map([
   ...categories.map(([name, description]) => ['/best/' + slug(name) + '/', [name, description]]),
   [dripGuidePath, ['Best Drip Coffee Makers by Brewing Needs', 'Compare drip coffee makers for a single mug, a shared pot, or a scheduled brew. See carafe types, batch options, and countertop dimensions.']],
   [espressoGuidePath, ['Best Home Espresso Machines Compared', 'Compare home espresso machines by grinder, tamping, milk steaming, and setup costs. See three Breville picks and what each does for you.']],
+  [singleServeGuidePath, ['Best Single-Serve Coffee Makers: Pods & Grounds', 'Compare single-serve coffee makers for K-Cups, ground coffee, or both. Check cup sizes, counter space, and cost per cup before you buy.']],
   ...brandSummaries.map(([brand, description]) => ['/brands/' + slug(brand) + '/', [brand + ' Coffee Makers', description]]),
   ...featured.map(machine => ['/machines/' + machine.id + '/', [machine.name + ' Specs and Buying Guide', machine.detail + ' ' + machine.tradeoff]]),
   ...buyingGuides.map(([name, , description]) => ['/guides/' + slug(name) + '/', [name, description]]),
