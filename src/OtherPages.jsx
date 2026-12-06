@@ -11,6 +11,7 @@ import {SavedRecipes} from './SavedRecipes.jsx';
 import {BrewDoctor,GrindGuide} from './BrewGuidance.jsx';
 import {CleaningSchedule,DescalingPlanner,TroubleshootingGuide} from './CareTools.jsx';
 import {ToolsDirectory} from './ToolsDirectory.jsx';
+import {GuidesDirectory} from './GuidesDirectory.jsx';
 
 const interactiveTools={
  'brew-timer':TimerPage,
@@ -32,6 +33,7 @@ export function Tools({id}){
  return <ToolsDirectory/>;
 }
 export function Guides({id}){
+ if(!id)return <GuidesDirectory/>;
  const guide=guides.find(g=>slug(g[0])===id);
  if(guide)return <div className="shell page"><A className="breadcrumb" to="/guides/">Guides</A><div className="article-layout">
   <article><StandardHead eyebrow={guide[1]} title={guide[0]} body={guide[2]}/><div className="article-body">{guide[3].map(([title,body])=><section key={title}><h2>{title}</h2><p>{body}</p></section>)}</div></article>
