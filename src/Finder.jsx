@@ -1,8 +1,8 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {ArrowLeft, ArrowRight, Check, Plus} from '@phosphor-icons/react';
+import {ArrowLeft, ArrowRight, ArrowUpRight, Check, Plus} from '@phosphor-icons/react';
 import {A, Button, Empty, SectionHead} from './ui.jsx';
 import {machinePath} from './cards.jsx';
-import {activeOffers, budgetTiers, featured, findMachine} from './catalog.mjs';
+import {activeOffers, budgetTiers, featured, findMachine, merchantOptions} from './catalog.mjs';
 import {findMatches, questions} from './finder.mjs';
 import {INCH_TO_CM} from './kitchen-fit.mjs';
 import {budgetGuidePath} from './shopping.mjs';
@@ -83,25 +83,31 @@ function Options({label, name, options, value, onChange, kind = '', invalid, err
 function FinderModel({item, highlight, selected, onCompare, saved, onSave, showSave = false}) {
   const illustration = exampleStyles[item.id]?.[1] || styleImages[item.type];
   const photo = item.image || (illustration ? asset(illustration) : null);
+  const merchant = merchantOptions(item.id)[0];
+  const destination = merchant?.url ?? machinePath(item.id);
+  const rel = merchant?.affiliate ? 'sponsored nofollow' : undefined;
+  const label = merchant ? 'View ' + item.name + ' at ' + merchant.store : 'View ' + item.name;
   return <article className="finder-model">
     {photo && <figure>
-      <A to={machinePath(item.id)} aria-label={'View ' + item.name}>
+      <A to={destination} rel={rel} aria-label={label}>
         <img src={photo} alt={item.image ? item.name : ''} width="960" height="640" loading="lazy" decoding="async"/>
       </A>
       {!item.image && <figcaption>Brewing style illustration</figcaption>}
     </figure>}
     <div className="finder-model-copy">
       <p className="finder-highlight">{highlight || item.type}</p>
-      <h3><A to={machinePath(item.id)}>{item.name}</A></h3>
+      <h3><A to={destination} rel={rel} aria-label={label}>{item.name}</A></h3>
       <p>{item.detail}</p>
       {!!item.reasons?.length && <ul>{item.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul>}
       <p><strong>Consider</strong> {item.tradeoff}</p>
       <div className="finder-price">
         <strong>{item.verifiedPrice == null ? 'Price not verified' : usd.format(item.verifiedPrice) + ' verified offer'}</strong>
-        <A className="text-link" to={item.source}>Manufacturer specs <ArrowRight size={16} aria-hidden="true"/></A>
       </div>
+      {merchant?.affiliate && <p className="small">Affiliate link. We may earn a commission.</p>}
       <div className="finder-model-actions">
-        <A to={machinePath(item.id)} className="text-link">View model <ArrowRight size={17} aria-hidden="true"/></A>
+        <A to={destination} rel={rel} className="text-link">
+          {merchant ? <>View at {merchant.store} <ArrowUpRight size={17} aria-hidden="true"/></> : <>View model <ArrowRight size={17} aria-hidden="true"/></>}
+        </A>
         <Button kind="compact" aria-label={'Compare ' + item.name} aria-pressed={selected} onClick={() => onCompare(item.id)}>
           {selected ? <><Check size={16} aria-hidden="true"/> Added</> : <><Plus size={16} aria-hidden="true"/> Compare</>}
         </Button>

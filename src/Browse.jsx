@@ -66,6 +66,8 @@ export function Catalog({path,selection,onCompare}){
 }
 export function Product({item,selection,saved,onCompare,onSave}){
  const related=machines.filter(p=>p.type===item.type&&p.id!==item.id).slice(0,3);
+ const retailer=item.retailerSource;
+ const date=retailer?.checkedAt ?? item.checkedAt;
  return <div className="shell page">
   <A className="breadcrumb" to="/machines/">Coffee makers</A>
   <div className="product-detail">
@@ -79,7 +81,7 @@ export function Product({item,selection,saved,onCompare,onSave}){
    </div>
   </div>
   <div className="detail-lower"><section>{item.image&&<><h2>Specifications</h2><dl className="spec-list">{detailRows.map(([name,key])=><div key={key}><dt>{name}</dt><dd>{specValue(item,key)}</dd></div>)}</dl></>}
-   <h2>Sources and verification</h2><p><a href={item.source} className="text-link">{item.brand} product information <ArrowRight size={16}/></a></p><p>Checked on <time dateTime={item.checkedAt}>{item.checkedAt}</time>. Check the current manufacturer information for regional variants or updated specifications.</p></section>
+   <h2 id="sources">Sources and verification</h2><p><A to={retailer?.url ?? item.source} className="text-link">{retailer ? retailer.store + ' product listing' : item.brand + ' product information'} <ArrowRight size={16} aria-hidden="true"/></A></p><p>Reviewed on <time dateTime={date}>{date}</time>. Check the current retailer listing for the exact model, regional variant and included accessories.</p></section>
    <section><h2>Before you buy</h2><p>Compare the accessories, clearance, care routine and consumables needed for the model you’re considering.</p><div className="detail-actions"><A className="text-link" to={toolPath('kitchen-fit')+'?model='+item.id}>Check the fit in your kitchen <ArrowRight size={16}/></A><A className="text-link" to={toolPath('coffee-cleaning-schedule')+'?model='+item.id}>Plan cleaning for this model <ArrowRight size={16}/></A><A className="text-link" to="/methodology/">How we choose and compare <ArrowRight size={16}/></A></div></section>
   </div>
   {related.length>0&&<section className="section related-products"><SectionHead title="Compare alternatives"/><div className="three-grid">{related.map(other=><ProductCard key={other.id} item={other} selected={selection.includes(other.id)} onCompare={onCompare}/>)}</div></section>}

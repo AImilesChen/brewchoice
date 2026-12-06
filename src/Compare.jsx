@@ -56,7 +56,7 @@ function ModelPhoto({item,caption=false,lazy=true}){
       onError={()=>setFailed(current=>[...current,src])}/>:
       <span className="compare-photo-empty"><ImageSquare size={25} aria-hidden="true"/><span className="sr-only">No model photo available</span></span>}
     {caption&&exact&&credit&&<figcaption>{listingPhoto?'Product photo · '+credit:credit}</figcaption>}
-    {caption&&!exact&&<figcaption>{src?'Brewing style illustration':<A to={item.source}>See manufacturer photos <ArrowRight size={14} aria-hidden="true"/></A>}</figcaption>}
+    {caption&&!exact&&<figcaption>{src?'Brewing style illustration':item.retailerSource?<A to={item.retailerSource.url}>See retailer photos <ArrowRight size={14} aria-hidden="true"/></A>:'Product photo unavailable'}</figcaption>}
   </figure>;
 }
 
@@ -159,8 +159,8 @@ function ComparisonTable({products,offers,differences=false,quick=false}){
           })}</tr>)}
         </tbody>)}
         {!quick&&<tbody><tr><th scope="row">Source</th>{products.map(item=><td key={item.id}>
-          <A className="text-link" to={item.source}>Manufacturer <ArrowRight size={15} aria-hidden="true"/></A>
-          <small>Reviewed <time dateTime={item.checkedAt}>{item.checkedAt}</time></small>
+          <A className="text-link" to={item.retailerSource?.url ?? machinePath(item.id)+'#sources'}>{item.retailerSource?.store ?? 'Model references'} <ArrowRight size={15} aria-hidden="true"/></A>
+          <small>Reviewed <time dateTime={item.retailerSource?.checkedAt ?? item.checkedAt}>{item.retailerSource?.checkedAt ?? item.checkedAt}</time></small>
         </td>)}</tr></tbody>}
       </table>
     </div>

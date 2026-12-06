@@ -9,6 +9,11 @@ const ninjaDrip = 'https://www.sharkninja.com/kitchen/beverage-machines/coffee-m
 const ninjaPods = 'https://www.sharkninja.com/kitchen/beverage-machines/coffee-makers/pods-grounds';
 const delonghiMagnifica = 'https://www.delonghi.com/en-us/c/coffee-e-espresso/coffee-machines/automatic-espresso-machines/magnifica';
 const harioMizudashi = 'https://www.hario-usa.com/products/mizudashi-cold-brew-coffee-pot';
+const reviewedRetailerListings = {
+ 'oxo-brew-8-cup': {merchantId:'target-us', store:'Target', url:'https://www.target.com/p/-/A-80188204', checkedAt:'2026-12-05'},
+ 'breville-bambino-plus': {merchantId:'best-buy-us', store:'Best Buy', url:'https://www.bestbuy.com/product/sku/6302559', checkedAt:'2026-12-05'},
+ 'keurig-k-slim': {merchantId:'walmart-us', store:'Walmart', url:'https://www.walmart.com/ip/371060295', checkedAt:'2026-12-05'},
+};
 
 export const categories = [
  ['Drip coffee makers','Compare carafe capacity, filter type and the smallest batch each brewer can make.','drip','Drip'],
@@ -32,12 +37,12 @@ const cold=['Cold brew'];
 const auto='Mostly automatic', hands='Hands-on control', steps='Some hands-on steps';
 const built='Built-in grinder', separate='Separate grinder', manual='Steam wand', milkAuto='Automatic milk preparation';
 function record(brand, name, id, type, source, detail, tradeoff, specs){
- return Object.freeze({id,brand,name:brand+' '+name,type,source,checkedAt,detail,tradeoff,region:'US market listing',drinks:brewed, workflow:auto, grind:'Ground coffee', milk:'No milk system', batch:false, simpleCare:null, ...specs});
+ return Object.freeze({id,brand,name:brand+' '+name,type,source,checkedAt,retailerSource:reviewedRetailerListings[id],detail,tradeoff,region:'US market listing',drinks:brewed, workflow:auto, grind:'Ground coffee', milk:'No milk system', batch:false, simpleCare:null, ...specs});
 }
 export const machines = [
- record('OXO','Brew 8-Cup','oxo-brew-8-cup','Drip',oxo('8-cup-coffee-maker'),'Brew a mug or a thermal carafe from the same drip machine.','Use the basket that matches the amount you want to brew.',{model:'8718800',carafe:'Thermal',capacity:'Up to 8 manufacturer cups',batch:true,single:true,simpleCare:true,care:'Cleaning mode; check the instruction manual for descaling.'}),
+ record('OXO','Brew 8-Cup','oxo-brew-8-cup','Drip',oxo('8-cup-coffee-maker'),'Brew a mug or a thermal carafe from the same drip machine.','Use the basket that matches the amount you want to brew.',{model:'8718800',carafe:'Thermal',capacity:'Up to 8 manufacturer cups',width:7,depth:10.5,height:13.5,batch:true,single:true,simpleCare:true,care:'Cleaning mode; check the instruction manual for descaling.'}),
  record('Breville','Bambino Plus','breville-bambino-plus','Espresso',breville('BES500'),'A compact portafilter machine with hands-free milk texturing.','Budget for a separate grinder if you use whole beans.',{model:'BES500',drinks:espresso, workflow:steps,grind:separate,milk:milkAuto,capacity:'Single or double shot; 64 fl oz tank',single:true,double:true,voltage:'110–120 V',care:'Clean the portafilter and steam wand as directed.'}),
- record('Keurig','K-Slim','keurig-k-slim','Single serve','https://www.keurig.com/Coffee-Makers/K-Slim%E2%84%A2-Single-Serve-Coffee-Maker/p/K-Slim-Single-Serve-Coffee-Maker','A slim capsule brewer with three serving sizes and a removable tank.','Each brew is one serving; check capsule costs for your routine.',{model:'K-Slim',grind:'K-Cup pods',capacity:'8, 10 or 12 fl oz per serving',width:5,single:true,simpleCare:true}),
+ record('Keurig','K-Slim','keurig-k-slim','Single serve','https://www.keurig.com/Coffee-Makers/K-Slim%E2%84%A2-Single-Serve-Coffee-Maker/p/K-Slim-Single-Serve-Coffee-Maker','A slim capsule brewer with three serving sizes and a removable tank.','Each brew is one serving; check capsule costs for your routine.',{model:'K-Slim',grind:'K-Cup pods',capacity:'8, 10 or 12 fl oz per serving',width:4.76,depth:15.2,height:12.14,single:true,simpleCare:true}),
  record('Fellow','Aiden Precision Coffee Maker','fellow-aiden','Drip',fellow('aiden-precision-coffee-maker'),'An automatic drip machine with brew profiles and a thermal carafe.','Requires ground coffee and the appropriate basket and filters.',{model:'Aiden',carafe:'Thermal',capacity:'1.5 L; up to 10 manufacturer cups',width:8.94,depth:8.94,height:12,voltage:'110–120 V',batch:true,single:true,care:'Removable water tank and filter basket.'}),
  record('Moccamaster','KBGV Select','moccamaster-kbgv-select','Drip',moccamaster('kbgv'),'A glass-carafe drip brewer with a half- or full-pot selector.','Choose a separate grinder and allow space for the carafe.',{model:'KBGV Select',capacity:'1.25 L glass carafe',width:12.75,depth:6.5,height:14,voltage:'120 V',batch:true,simpleCare:true}),
  record('Moccamaster','KBT','moccamaster-kbt','Drip',moccamaster('kbt'),'A drip brewer with a thermal carafe and a manually controlled brew basket.','The basket flow control adds a manual step.',{model:'KBT',carafe:'Thermal',capacity:'1.25 L thermal carafe',width:11.5,depth:6.75,height:15.25,voltage:'120 V',batch:true,workflow:steps}),
@@ -100,11 +105,7 @@ export const budgetTiers=[50,100,200,300,500];
 
 // An approved shopping link can be published independently of an authorized quote.
 // Attach an approved listing image as {url, approved, expiresAt?} to the same product record.
-export const merchantLinks = [
- {productId:'oxo-brew-8-cup', merchantId:'target-us', store:'Target', url:'https://www.target.com/p/-/A-80188204', affiliate:false, approved:true, checkedAt:'2026-12-05'},
- {productId:'breville-bambino-plus', merchantId:'best-buy-us', store:'Best Buy', url:'https://www.bestbuy.com/product/sku/6302559', affiliate:false, approved:true, checkedAt:'2026-12-05'},
- {productId:'keurig-k-slim', merchantId:'walmart-us', store:'Walmart', url:'https://www.walmart.com/ip/371060295', affiliate:false, approved:true, checkedAt:'2026-12-05'},
-];
+export const merchantLinks = Object.entries(reviewedRetailerListings).map(([productId, listing])=>({...listing, productId, affiliate:false, approved:true}));
 export const offers = [];
 function validStoreLink(value){
  if(typeof value!=='string'||!/^https:\/\//i.test(value))return false;

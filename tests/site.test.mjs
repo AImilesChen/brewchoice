@@ -192,6 +192,7 @@ test('featured machines have exact retailer links without a quoted price or affi
   assert.equal(listing.url,url);
   assert.equal(listing.price,null);
   assert.equal(listing.affiliate,false);
+  assert.equal(findMachine(productId).retailerSource.url,url);
   assert.notEqual(listing.url,findMachine(productId).source);
  }
 });
