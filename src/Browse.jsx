@@ -10,7 +10,6 @@ export const collections={
  'built-in-grinder':{name:'Coffee makers with a grinder',group:'Feature',test:m=>m.grind==='Built-in grinder'},
  'automatic-milk':{name:'Coffee makers with automatic milk preparation',group:'Feature',test:m=>m.milk==='Automatic milk preparation'},
  'small-kitchens':{name:'Coffee makers for small kitchens',group:'Use case',test:m=>m.width&&m.width<=9},
- 'sharing-a-pot':{name:'Coffee makers for sharing a pot',group:'Use case',test:m=>m.batch},
  'glass-brewers':{name:'Coffee makers with glass brewing vessels',group:'Material',test:m=>['bodum-chambord-34','bodum-pour-over-34','moccamaster-kbgv-select'].includes(m.id)},
 };
 const detailRows=[

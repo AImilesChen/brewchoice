@@ -33,7 +33,7 @@ const illustratedMethod = [
 ];
 const buyingNotes = [
   ['One cup on busy mornings', 'A pod machine keeps prep short. A small-batch drip brewer can use ground coffee. Compare the smallest serving, how the tank refills, and the cost per cup.', 'Compare single-serve coffee makers', '/best/single-serve-coffee-makers/'],
-  ['A pot for the household', 'Check the usable carafe capacity and whether the machine can brew a smaller batch. If the pot sits between cups, compare an insulated carafe with a glass carafe and hot plate.', 'Compare drip coffee makers', '/best/drip-coffee-makers/'],
+  ['A pot for the household', 'Check the usable carafe capacity and whether the machine can brew a smaller batch. If the pot sits between cups, compare an insulated carafe with a glass carafe and hot plate.', 'Find a coffee maker for a shared pot', '/best/sharing-a-pot/'],
   ['Lattes and cappuccinos', 'Choose automatic milk preparation for fewer steps or a steam wand for more control. Add a grinder to the budget if you buy whole beans and the machine has no built-in grinder.', 'Compare espresso machines', '/best/espresso-machines/'],
 ];
 const faqs = [

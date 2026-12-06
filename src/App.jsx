@@ -11,6 +11,8 @@ import {DripCoffeeMakers} from './DripCoffeeMakers.jsx';
 import {EspressoMachines} from './EspressoMachines.jsx';
 import {SingleServeCoffeeMakers} from './SingleServeCoffeeMakers.jsx';
 import {SmallKitchens} from './SmallKitchens.jsx';
+import {SharingPot} from './SharingPot.jsx';
+import {sharingPotPath} from './batch-capacity.mjs';
 import {A,Brand,Button,IconButton,Label} from './ui.jsx';
 import {Catalog,Product} from './Browse.jsx';
 import {Compare} from './Compare.jsx';
@@ -125,6 +127,7 @@ export default function App({path,config}){
  else if(path===espressoGuidePath)content=<EspressoMachines selection={selection} onCompare={onCompare}/>;
  else if(path===singleServeGuidePath)content=<SingleServeCoffeeMakers selection={selection} onCompare={onCompare}/>;
  else if(path===compactKitchenPath)content=<SmallKitchens selection={selection} onCompare={onCompare}/>;
+ else if(path===sharingPotPath)content=<SharingPot selection={selection} onCompare={onCompare}/>;
  else if(path.startsWith('/best/')||path==='/machines/'||path.startsWith('/brands/'))content=<Catalog path={path} selection={selection} onCompare={onCompare}/>;
  else if(item)content=<Product item={item} selection={selection} saved={saved} onCompare={onCompare} onSave={onSave}/>;
  else if(path==='/finder/')content=<Finder selection={selection} saved={saved} onCompare={onCompare} onSave={onSave}/>;

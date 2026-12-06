@@ -3,6 +3,7 @@ import {guides} from './content.mjs';
 import {toolConfigs, toolName} from './tools.mjs';
 import {budgetGuidePath} from './shopping.mjs';
 import {comparisonGuides, pairPath} from './compare.mjs';
+import {batchModelOrder, sharingPotPath} from './batch-capacity.mjs';
 
 export const productionOrigin = 'https://brewchoice.cc';
 
@@ -28,6 +29,7 @@ const buyingCategoryData = (path, breadcrumb, name, modelIds) => ({
 export const structuredDataByPath = new Map([
   [singleServeGuidePath, buyingCategoryData(singleServeGuidePath, 'Single Serve', 'Single-serve coffee makers', singleServeOrder)],
   [compactKitchenPath, buyingCategoryData(compactKitchenPath, 'Small Kitchens', 'Coffee makers for small kitchens', compactKitchenOrder)],
+  [sharingPotPath, buyingCategoryData(sharingPotPath, 'A Pot to Share', 'Coffee makers for families', batchModelOrder)],
 ]);
 
 const buyingGuides = guides.filter(([, group]) => group === 'Buying');
@@ -43,7 +45,7 @@ export const searchPages = new Map([
   ['/compare/', ['Compare Coffee Makers Side by Side', 'Compare up to four coffee makers by capacity, coffee format, dimensions, care and ownership cost.']],
   ...comparisonGuides.map(guide=>[pairPath(guide.ids),[guide.title,guide.description]]),
   [compactKitchenPath, ['Best Coffee Makers for Small Kitchens', 'Compare compact coffee makers by width, depth, and lid clearance. Filter by your counter measurements and see which machines fit before you buy.']],
-  ['/best/sharing-a-pot/', ['Coffee Makers for Sharing a Pot', 'Compare brewers that can make a batch of coffee. Check carafe capacity, dimensions and how each machine brews.']],
+  [sharingPotPath, ['Best Coffee Makers for Families & Large Batches', 'Compare coffee makers for sharing a pot. Calculate how many mugs you need, then compare carafe capacity, keep-warm options, and small-batch settings.']],
   ['/tools/', ['Free Coffee Maker Tools & Calculators', 'Check if a coffee maker fits your counter, estimate the cost per cup, and calculate how much coffee and water to use.']],
   ['/guides/', ['Coffee Maker Buying Guide', 'Learn how to choose a coffee maker. Compare drip, single-serve, and espresso machines, then check capacity, counter space, and cost per cup.']],
   ['/methodology/', ['How We Choose and Compare Coffee Makers', 'See which sources and specifications BrewChoice uses to compare U.S. coffee makers and match models in the Finder.']],

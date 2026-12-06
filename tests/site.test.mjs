@@ -9,6 +9,24 @@ import { nextCareDate } from '../src/coffee-care.mjs';
 import { catalogClearance, counterFitLink, fitClearance, INCH_TO_CM, readCounterFitHandoff } from '../src/kitchen-fit.mjs';
 import { normalizeRecipe, readRecipes, removeRecipe, saveRecipe } from '../src/recipes.mjs';
 import { groupBudgetResults, readBudgetRange } from '../src/budget-results.mjs';
+import { assessBatch, batchModels, batchModelOrder, planBatch, sharingPotPath } from '../src/batch-capacity.mjs';
+
+test('shared coffee pots classify exact fits, second batches and unverified capacities', () => {
+ const plan=planBatch({people:'4',pour:'10',mugs:'1'});
+ assert.equal(plan.total,40);
+ assert.equal(planBatch({people:6,pour:'9.5',mugs:2}).total,114);
+ for(const input of [{people:2.5,pour:10,mugs:1},{people:2,pour:'',mugs:1},{people:2,pour:1.25,mugs:1}]) {
+  assert.equal(planBatch(input),null);
+ }
+ const oxo=batchModels['oxo-brew-8-cup'];
+ const grand=batchModels['moccamaster-cdt-grand'];
+ assert.deepEqual(assessBatch(oxo.ounces,plan.total),{status:'exact',difference:0});
+ assert.deepEqual(assessBatch(oxo.ounces,50),{status:'short',difference:-10});
+ assert.deepEqual(assessBatch(grand.ounces,50),{status:'enough',difference:10});
+ assert.equal(assessBatch(batchModels['cuisinart-dcc-3400nas'].ounces,40).status,'unverified');
+ assert(batchModelOrder.every(id=>findMachine(id)?.type==='Drip'));
+ assert(routes.includes(sharingPotPath.slice(1,-1)));
+});
 
 test('compact kitchen matching distinguishes measured shortfalls and unverified clearance', () => {
  const counter={width:8,depth:12,height:16};

@@ -75,12 +75,15 @@ function PickCard({pick,preview,facts,selected,onCompare}){
 }
 
 export function Comparison({id, comparison, picks, photo}){
-  const {title, intro, rows, note, verdict, alternate, illustration, swipe, action, verdictLabel} = comparison;
+  const {title, intro, rows, note, verdict, alternate, illustration, swipe, action, headingAction, verdictLabel} = comparison;
   const titleId = id+'-compare-title';
   const swipeId = id+'-compare-swipe';
   return <section id={id+'-compare'} className="buying-section buying-compare" aria-labelledby={titleId}>
     <div className="buying-width">
-      <div className="buying-heading"><h2 id={titleId}>{title}</h2><p>{intro}</p></div>
+      {headingAction
+        ? <div className="buying-heading buying-compare-heading"><div><h2 id={titleId}>{title}</h2><p>{intro}</p></div>
+          <BuyingLink to={headingAction[1]}>{headingAction[0]}</BuyingLink></div>
+        : <div className="buying-heading"><h2 id={titleId}>{title}</h2><p>{intro}</p></div>}
       {swipe&&<p className="buying-swipe" id={swipeId}>{swipe}</p>}
       <div className="buying-table" role={swipe?'region':undefined} tabIndex={swipe?0:undefined}
         aria-labelledby={swipe?titleId:undefined} aria-describedby={swipe?swipeId:undefined}>
@@ -101,12 +104,12 @@ export function Comparison({id, comparison, picks, photo}){
         </table>
       </div>
       {verdict&&note&&<p className="buying-compare-note">{note}</p>}
-      <div className="buying-compare-tail">
+      {(!headingAction||note||verdict||action)&&<div className="buying-compare-tail">
         <p>{verdict?<><strong>{verdictLabel??'Choosing between these?'}</strong> {verdict}</>:note}</p>
         <Button kind="secondary" to={action?.[1]??comparisonUrl(picks.map(({item})=>item.id))}>
           {action?.[0]??'Compare full specs'}<ArrowRight size={17} aria-hidden="true"/>
         </Button>
-      </div>
+      </div>}
       {alternate&&<div className="buying-compare-alternate">
         <p>{alternate[0]}</p><BuyingLink to={alternate[2]}>{alternate[1]}</BuyingLink>
       </div>}

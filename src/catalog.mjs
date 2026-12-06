@@ -21,6 +21,7 @@ const reviewedRetailerListings = {
  'fellow-aiden': {merchantId:'fellow-us', store:'Fellow', url:fellow('aiden-precision-coffee-maker'), checkedAt:'2026-12-06'},
  'cuisinart-dcc-3200nas': {merchantId:'cuisinart-us', store:'Cuisinart', url:cuisinart('14-cup-programmable-coffee-maker','DCC-3200NAS'), checkedAt:'2026-12-06'},
  'cuisinart-dcc-3400nas': {merchantId:'cuisinart-us', store:'Cuisinart', url:cuisinart('programmable-thermal-coffee-maker-12-cup','DCC-3400NAS'), checkedAt:'2026-12-06'},
+ 'moccamaster-cdt-grand': {merchantId:'moccamaster-us', store:'Moccamaster', url:'https://us.moccamaster.com/collections/cafe-office-brewers/products/cdt', checkedAt:'2026-12-06'},
 };
 
 export const categories = [
