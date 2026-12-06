@@ -179,3 +179,19 @@ test('comparison photos use an approved image from the exact active merchant lis
  }
  assert.deepEqual(merchantOptions(productId,{now,quotes:[],links:[{...link,approved:false}]}),[]);
 });
+
+test('featured machines have exact retailer links without a quoted price or affiliate attribution', () => {
+ const now=Date.parse('2026-12-05');
+ const retailers=[
+  ['oxo-brew-8-cup','https://www.target.com/p/-/A-80188204'],
+  ['breville-bambino-plus','https://www.bestbuy.com/product/sku/6302559'],
+  ['keurig-k-slim','https://www.walmart.com/ip/371060295'],
+ ];
+ for(const [productId,url] of retailers){
+  const listing=merchantOptions(productId,{now})[0];
+  assert.equal(listing.url,url);
+  assert.equal(listing.price,null);
+  assert.equal(listing.affiliate,false);
+  assert.notEqual(listing.url,findMachine(productId).source);
+ }
+});

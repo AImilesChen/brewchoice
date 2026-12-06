@@ -100,7 +100,11 @@ export const budgetTiers=[50,100,200,300,500];
 
 // An approved shopping link can be published independently of an authorized quote.
 // Attach an approved listing image as {url, approved, expiresAt?} to the same product record.
-export const merchantLinks = [];
+export const merchantLinks = [
+ {productId:'oxo-brew-8-cup', merchantId:'target-us', store:'Target', url:'https://www.target.com/p/-/A-80188204', affiliate:false, approved:true, checkedAt:'2026-12-05'},
+ {productId:'breville-bambino-plus', merchantId:'best-buy-us', store:'Best Buy', url:'https://www.bestbuy.com/product/sku/6302559', affiliate:false, approved:true, checkedAt:'2026-12-05'},
+ {productId:'keurig-k-slim', merchantId:'walmart-us', store:'Walmart', url:'https://www.walmart.com/ip/371060295', affiliate:false, approved:true, checkedAt:'2026-12-05'},
+];
 export const offers = [];
 function validStoreLink(value){
  if(typeof value!=='string'||!/^https:\/\//i.test(value))return false;

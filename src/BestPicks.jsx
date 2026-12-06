@@ -147,7 +147,7 @@ export function BestPicks({selection, onCompare}) {
       <div className="three-grid best-grid">
         {recommendations.map(([id, highlight, photo]) =>
           <FeaturedMachine key={id} item={findMachine(id)} highlight={highlight} categoryImage={assetPath(photo)}
-            selected={selection.includes(id)} onCompare={onCompare} detailsLabel="View model details"/>)}
+            selected={selection.includes(id)} onCompare={onCompare}/>)}
       </div>
     </section>
 

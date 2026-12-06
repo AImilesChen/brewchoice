@@ -91,7 +91,6 @@
 .home-featured-highlight { color: var(--accent); font-weight: 800; }
 .home-featured-tradeoff strong { color: var(--ink); }
 .home-featured-source { margin-top: 3px; }
-.home-featured-source a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .home-featured-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: auto; padding-top: 12px; }
 .home-featured-actions .text-link { min-height: 44px; }
 
