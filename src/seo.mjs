@@ -1,4 +1,4 @@
-import {brandSummaries, categories, dripGuidePath, featured, slug} from './catalog.mjs';
+import {brandSummaries, categories, dripGuidePath, espressoGuidePath, featured, slug} from './catalog.mjs';
 import {guides} from './content.mjs';
 import {toolConfigs, toolName} from './tools.mjs';
 import {budgetGuidePath} from './shopping.mjs';
@@ -25,6 +25,7 @@ export const searchPages = new Map([
   ['/methodology/', ['How We Choose and Compare Coffee Makers', 'See which sources and specifications BrewChoice uses to compare U.S. coffee makers and match models in the Finder.']],
   ...categories.map(([name, description]) => ['/best/' + slug(name) + '/', [name, description]]),
   [dripGuidePath, ['Best Drip Coffee Makers by Brewing Needs', 'Compare drip coffee makers for a single mug, a shared pot, or a scheduled brew. See carafe types, batch options, and countertop dimensions.']],
+  [espressoGuidePath, ['Best Home Espresso Machines Compared', 'Compare home espresso machines by grinder, tamping, milk steaming, and setup costs. See three Breville picks and what each does for you.']],
   ...brandSummaries.map(([brand, description]) => ['/brands/' + slug(brand) + '/', [brand + ' Coffee Makers', description]]),
   ...featured.map(machine => ['/machines/' + machine.id + '/', [machine.name + ' Specs and Buying Guide', machine.detail + ' ' + machine.tradeoff]]),
   ...buyingGuides.map(([name, , description]) => ['/guides/' + slug(name) + '/', [name, description]]),

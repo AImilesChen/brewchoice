@@ -15,7 +15,7 @@ export const collections={
 };
 const detailRows=[
  ['Model','model'],['Brewing style','type'],['Capacity','capacity'],['Grinder or coffee format','grind'],
- ['Milk features','milk'],['Workflow','workflow'],['Width','width'],['Height','height'],['Depth','depth'],['Voltage','voltage'],['Routine care','care']
+ ['Milk features','milk'],['Tamping','tamping'],['Workflow','workflow'],['Width','width'],['Height','height'],['Depth','depth'],['Voltage','voltage'],['Routine care','care']
 ];
 export const specValue=(item,key)=>typeof item[key]==='number'?item[key]+' in':item[key]??'Not verified';
 

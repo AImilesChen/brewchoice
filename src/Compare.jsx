@@ -27,7 +27,7 @@ const quickRows=[
 const specifications=[
   ['Brewing & capacity',[
     ['Model',item=>item.model],['Brew style',item=>item.type],['Capacity',item=>displaySpec(item,'capacity')],
-    ['Coffee format',item=>item.grind],['Milk system',item=>item.milk],['Carafe',item=>displaySpec(item,'carafe')],['Workflow',item=>item.workflow],
+    ['Coffee format',item=>item.grind],['Milk system',item=>item.milk],['Tamping',item=>item.tamping],['Carafe',item=>displaySpec(item,'carafe')],['Workflow',item=>item.workflow],
   ]],
   ['Size & daily care',[
     ['Body width',item=>dualDimensions(item.width)],['Depth',item=>dualDimensions(item.depth)],['Height',item=>dualDimensions(item.height)],
@@ -137,7 +137,7 @@ function ModelCard({item,index,editable,onReplace,onRemove,offer,isExample}){
 function ComparisonTable({products,offers,differences=false,quick=false}){
   const groups=(quick?[[null,quickRows]]:specifications).map(([section,rows])=>[section,
     rows.map(([label,read])=>[label,products.map(item=>read(item,offers[item.id]))])
-      .filter(([,values])=>!differences||knownDifference(values))]).filter(([,rows])=>rows.length>0);
+      .filter(([label,values])=>(label!=='Tamping'||values.some(Boolean))&&(!differences||knownDifference(values)))]).filter(([,rows])=>rows.length>0);
   return <>
     {differences&&groups.length===0&&<p className="compare-note" role="status">No verified differences in the listed specifications.</p>}
     {products.length>2&&<p className="compare-scroll-hint">Scroll the table to see all models.</p>}
