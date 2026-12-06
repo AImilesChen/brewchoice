@@ -89,8 +89,22 @@
 .home-featured-content h3 { font-size: clamp(22px, 1.85vw, 30px); }
 .home-featured-content h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .home-featured-highlight { color: var(--accent); font-weight: 800; }
-.home-featured-tradeoff strong { color: var(--ink); }
-.home-featured-source { margin-top: 3px; }
+.home-featured-tradeoff {
+  margin-block: 3px;
+  padding-inline-start: 11px;
+  border-inline-start: 2px solid #5b80a8;
+  color: #2a3648;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.home-featured-tradeoff strong {
+  display: block;
+  margin-bottom: 3px;
+  color: #173e6b;
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 800;
+}
 .home-featured-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: auto; padding-top: 12px; }
 .home-featured-actions .text-link { min-height: 44px; }
 

@@ -37,7 +37,6 @@ export function FeaturedMachine({item, highlight, categoryImage, selected, onCom
   const merchant = merchantOptions(item.id)[0];
   const destination = merchant?.url ?? machinePath(item.id);
   const rel = merchant?.affiliate ? 'sponsored nofollow' : undefined;
-  const reviewDate = item.retailerSource?.checkedAt ?? item.checkedAt;
   return <article className="home-featured-card">
     <figure>
       <A to={destination} rel={rel} aria-label={merchant ? 'View ' + item.name + ' at ' + merchant.store : 'View details for ' + item.name}>
@@ -49,8 +48,7 @@ export function FeaturedMachine({item, highlight, categoryImage, selected, onCom
       <p className="home-featured-highlight">{highlight}</p>
       <h3><A to={destination} rel={rel} aria-label={merchant ? 'View ' + item.name + ' at ' + merchant.store : undefined}>{item.name}</A></h3>
       <p>{item.detail}</p>
-      <p className="home-featured-tradeoff"><strong>Keep in mind</strong> {item.tradeoff}</p>
-      <p className="home-featured-source small">Specs checked <time dateTime={reviewDate}>{reviewDate}</time>{item.retailerSource && ' · ' + item.retailerSource.store}</p>
+      <p className="home-featured-tradeoff"><strong>Keep in mind</strong>{item.tradeoff}</p>
       {merchant?.affiliate && <p className="small">Affiliate link. We may earn a commission.</p>}
       <div className="home-featured-actions">
         <A className="text-link" to={destination} rel={rel}>
