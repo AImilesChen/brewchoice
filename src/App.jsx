@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {ArrowRight,Heart,List,MagnifyingGlass,X} from '@phosphor-icons/react';
+import {ArrowRight,ArrowsLeftRight,Heart,List,MagnifyingGlass,X} from '@phosphor-icons/react';
 import '@fontsource-variable/manrope';
 import '@fontsource-variable/dm-sans';
 import './brewchoice.css';
@@ -142,7 +142,13 @@ export default function App({path,config}){
  return <>
   <a className="skip-link" href="#main">Skip to main content</a><Header path={path} saved={saved.length}/>
   <main id="main" tabIndex="-1">{message&&<p className="shell notice" role="status">{message}</p>}{content}</main><Footer/>
-  {selection.length>0&&path!==budgetGuidePath&&!path.startsWith('/compare/')&&<div className="compare-tray"><div><strong>{selection.length} selected</strong>{selection.length<2&&<span> Add one more to compare.</span>}</div><Button to={selection.length>=2?'/compare/':undefined} disabled={selection.length<2}>Compare <ArrowRight size={17}/></Button><IconButton label="Clear comparison" onClick={()=>setSelection([])}><X size={20}/></IconButton></div>}
+  {selection.length>0&&path!==budgetGuidePath&&!path.startsWith('/compare/')&&<aside className="compare-tray" aria-label="Comparison shortlist">
+    <ArrowsLeftRight className="compare-tray-icon" size={18} aria-hidden="true"/>
+    <div className="compare-tray-status" role="status"><strong>{selection.length} selected</strong>
+      {selection.length<2&&<span>Add one more to compare</span>}</div>
+    {selection.length>=2&&<Button to="/compare/">Compare <ArrowRight size={15} aria-hidden="true"/></Button>}
+    <IconButton label="Clear comparison" onClick={()=>setSelection([])}><X size={17} aria-hidden="true"/></IconButton>
+  </aside>}
   <dialog ref={modal} aria-labelledby="dialog-title" onClose={()=>setDialog(false)}><div className="dialog-top"><Label>Saved items</Label><IconButton label="Close dialog" onClick={()=>setDialog(false)}><X size={21}/></IconButton></div>
    <h2 id="dialog-title">Clear saved coffee makers?</h2><p>This removes the shortlist saved in this browser.</p><div className="actions"><Button onClick={()=>{clearList(savedKey,setSaved);setDialog(false)}}>Clear saved items</Button><Button kind="secondary" onClick={()=>setDialog(false)}>Keep saved items</Button></div>
   </dialog>

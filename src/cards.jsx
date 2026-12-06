@@ -1,6 +1,6 @@
 import React from 'react';
-import {ArrowRight, ArrowUpRight, BookOpen, Check, Coffee, Plus} from '@phosphor-icons/react';
-import {A,Button,Label} from './ui.jsx';
+import {ArrowRight, ArrowUpRight, BookOpen} from '@phosphor-icons/react';
+import {A,Button,CompareToggle,Label} from './ui.jsx';
 import {merchantOptions,slug} from './catalog.mjs';
 
 export const machinePath=id=>'/machines/'+id+'/';
@@ -28,7 +28,7 @@ export function ProductCard({item,selected,onCompare,reason}){
    <div className="card-actions"><A className="text-link" to={destination} rel={rel}>
     {merchant ? <>View at {merchant.store} <ArrowUpRight size={16} aria-hidden="true"/></> : <>View details <ArrowRight size={16} aria-hidden="true"/></>}
    </A>
-    <Button kind="compact" aria-label={'Compare '+item.name} aria-pressed={selected} onClick={()=>onCompare(item.id)}>{selected?<><Check size={16}/> Added</>:<><Plus size={16}/> Compare</>}</Button>
+    <CompareToggle item={item} selected={selected} onCompare={onCompare}/>
    </div>
   </div>
  </article>;
@@ -54,9 +54,7 @@ export function FeaturedMachine({item, highlight, categoryImage, selected, onCom
         <A className="text-link" to={destination} rel={rel}>
           {merchant ? <>View at {merchant.store} <ArrowUpRight size={17} aria-hidden="true"/></> : <>View model details <ArrowRight size={17} aria-hidden="true"/></>}
         </A>
-        <Button kind="compact" aria-label={'Compare ' + item.name} aria-pressed={selected} onClick={() => onCompare(item.id)}>
-          {selected ? <><Check size={16} aria-hidden="true"/> Added</> : <><Plus size={16} aria-hidden="true"/> Compare</>}
-        </Button>
+        <CompareToggle item={item} selected={selected} onCompare={onCompare}/>
       </div>
     </div>
   </article>;

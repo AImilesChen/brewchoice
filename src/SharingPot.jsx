@@ -1,7 +1,7 @@
 import React, {useRef, useState} from 'react';
 import {ArrowRight, ArrowUpRight} from '@phosphor-icons/react';
-import {BuyingLink, BuyingModelPhoto, CardOffer, CompareToggle, Comparison} from './BuyingCategory.jsx';
-import {A, Button} from './ui.jsx';
+import {BuyingLink, BuyingModelPhoto, CardOffer, Comparison} from './BuyingCategory.jsx';
+import {A, Button, CompareToggle} from './ui.jsx';
 import {findMachine, merchantOptions} from './catalog.mjs';
 import {machinePath} from './cards.jsx';
 import {comparisonUrl} from './compare.mjs';
@@ -118,6 +118,13 @@ function BatchCard({item,pick,match,selected,onCompare}){
   const merchant = merchantOptions(item.id)[0];
   const sponsored = merchant?.affiliate?'sponsored nofollow':undefined;
   const details = machinePath(item.id);
+  const actions = <div className="buying-actions">
+    {merchant?<A className="buying-link" to={merchant.url} rel={sponsored}
+      aria-label={pick?undefined:'Shop '+item.name+' at '+merchant.store}>
+      {pick?(merchant.price==null?'Check price at ':'View at '):'Shop '}{merchant.store}<ArrowUpRight size={16} aria-hidden="true"/>
+    </A>:<BuyingLink to={details}>Model details</BuyingLink>}
+    <CompareToggle item={item} selected={selected} onCompare={onCompare}/>
+  </div>;
   return <article className={pick?'buying-card buying-pick share-pick':'share-result-card'}>
     <BuyingModelPhoto item={item} featured={Boolean(pick)} preview={photo(item.id)} illustration={illustration(item)}
       href={merchant?.url??details} sponsored={sponsored}/>
@@ -133,13 +140,9 @@ function BatchCard({item,pick,match,selected,onCompare}){
         {match&&<BatchMatch item={item} match={match}/>}
       </>}
       <CardOffer merchant={merchant}/>
-      <div className="buying-actions">
-        {merchant?<A className="buying-link" to={merchant.url} rel={sponsored}>
-          {pick&&merchant.price==null?'Check price at ':'View at '}{merchant.store}<ArrowUpRight size={16} aria-hidden="true"/>
-        </A>:<BuyingLink to={details}>Model details</BuyingLink>}
-        <CompareToggle item={item} selected={selected} onCompare={onCompare}/>
-      </div>
+      {pick&&actions}
     </div>
+    {!pick&&actions}
   </article>;
 }
 

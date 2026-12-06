@@ -1,7 +1,7 @@
 import React, {useRef, useState} from 'react';
 import {ArrowDown, ArrowRight, ArrowUpRight} from '@phosphor-icons/react';
-import {BuyingLink, BuyingModelPhoto, CardOffer, CompareToggle, Comparison} from './BuyingCategory.jsx';
-import {A, Button} from './ui.jsx';
+import {BuyingLink, BuyingModelPhoto, CardOffer, Comparison} from './BuyingCategory.jsx';
+import {A, Button, CompareToggle} from './ui.jsx';
 import {compactKitchenOrder, findMachine, merchantOptions} from './catalog.mjs';
 import {guidePath, machinePath} from './cards.jsx';
 import {pairPath} from './compare.mjs';

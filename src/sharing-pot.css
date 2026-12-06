@@ -15,7 +15,6 @@
 .sharing-pot-page .buying-crumb { padding-top:0; margin-bottom:25px; }
 .sharing-pot-page .button.primary { background:var(--share-brown); border-color:var(--share-brown); }
 .sharing-pot-page .button.primary:hover { background:#39271e; }
-.sharing-pot-page .button.compact { min-height:44px; }
 .sharing-pot-page .buying-compare { background:#fff; border:0; }
 .sharing-pot-page .buying-swipe { display:none; }
 .sharing-pot-page .buying-compare-heading { display:flex; justify-content:space-between; align-items:end; gap:20px; }
@@ -81,9 +80,9 @@
 .share-result-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
 .share-result-grid:has(>article:nth-child(2):last-child) { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .share-result-grid:has(>article:only-child) { grid-template-columns:minmax(0,620px); }
-.share-result-card { display:grid; grid-template-columns:105px minmax(0,1fr); gap:12px; padding:14px;
+.share-result-card { display:grid; grid-template-columns:105px minmax(0,1fr); grid-template-rows:1fr auto; gap:4px 12px; padding:14px;
   background:#fff; border:1px solid var(--buying-line); border-radius:10px; }
-.sharing-pot-page .share-result-card .buying-photo { align-self:start; padding:6px; border:0; border-radius:7px; }
+.sharing-pot-page .share-result-card .buying-photo { grid-row:1 / span 2; align-self:start; padding:6px; border:0; border-radius:7px; }
 .sharing-pot-page .share-result-card .buying-photo img { height:94px; padding:0; }
 .sharing-pot-page .share-result-card .buying-photo figcaption { padding-inline:0; font-size:11px; line-height:1.25; }
 .share-result-copy { display:flex; flex-direction:column; min-width:0; }
@@ -94,7 +93,7 @@
 .share-result-copy .share-fit.enough { color:#27533b; }
 .share-result-copy .share-fit.short { color:#803828; }
 .share-result-copy .share-fit:is(.exact,.unverified) { color:#65421b; }
-.share-result-copy .buying-actions { justify-content:flex-start; padding-top:9px; gap:5px 10px; font-size:15px; }
+.share-result-card > .buying-actions { grid-column:2; margin:0; padding:0; font-size:15px; }
 .share-carafes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; }
 .share-carafes article { display:grid; grid-template-columns:.76fr 1fr; min-height:240px;
   overflow:hidden; background:white; border:1px solid var(--buying-line); border-radius:11px; }
@@ -178,4 +177,8 @@
   .sharing-pot-page .share-serving-footer .button { font-size:14px; }
   .share-serving-estimate { font-size:13px; }
   .share-result-card { grid-template-columns:86px minmax(0,1fr); }
+}
+@media(max-width:440px) {
+  .sharing-pot-page .share-result-card .buying-photo { grid-row:1; }
+  .share-result-card > .buying-actions { grid-column:1 / -1; }
 }

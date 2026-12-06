@@ -1,6 +1,6 @@
 import React, {useRef, useState} from 'react';
-import {ArrowDown, ArrowRight, ArrowUpRight, Check, ImageSquare, Plus} from '@phosphor-icons/react';
-import {A, Button, Empty} from './ui.jsx';
+import {ArrowDown, ArrowRight, ArrowUpRight, ImageSquare} from '@phosphor-icons/react';
+import {A, Button, CompareToggle, Empty} from './ui.jsx';
 import {machinePath} from './cards.jsx';
 import {findMachine, machines, merchantOptions} from './catalog.mjs';
 import {comparisonUrl} from './compare.mjs';
@@ -39,12 +39,6 @@ export function CardOffer({merchant}){
     {merchant?.price!=null&&<p className="buying-price">{usd.format(merchant.price)} at {merchant.store}</p>}
     {merchant?.affiliate&&<p className="buying-disclosure">Affiliate link. We may earn a commission.</p>}
   </>;
-}
-
-export function CompareToggle({item,selected,onCompare}){
-  return <Button kind="compact" aria-pressed={selected} aria-label={'Compare '+item.name} onClick={()=>onCompare(item.id)}>
-    {selected?<Check size={16} aria-hidden="true"/>:<Plus size={16} aria-hidden="true"/>}{selected?'Added':'Compare'}
-  </Button>;
 }
 
 function PickCard({pick,preview,facts,selected,onCompare}){

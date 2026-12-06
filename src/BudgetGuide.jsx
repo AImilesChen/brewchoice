@@ -1,10 +1,10 @@
 import React, {useEffect, useState} from 'react';
-import {ArrowRight, ArrowUpRight, Check, Funnel, MagnifyingGlass, Plus} from '@phosphor-icons/react';
+import {ArrowRight, ArrowUpRight, Funnel, MagnifyingGlass} from '@phosphor-icons/react';
 import {activeOffers, budgetTiers, categories, findMachine, machines} from './catalog.mjs';
 import {groupBudgetResults, readBudgetRange} from './budget-results.mjs';
 import {machinePath, pairPath, toolPath} from './cards.jsx';
 import {budgetGuidePath} from './shopping.mjs';
-import {A, Button, Empty, SectionHead} from './ui.jsx';
+import {A, Button, CompareToggle, Empty, SectionHead} from './ui.jsx';
 import './budget-guide.css';
 
 const featuredIds = [
@@ -81,9 +81,7 @@ function BudgetCard({item, quote, selection, onCompare}) {
       </p>}
       <div className="budget-card-actions">
         <Button to={machinePath(item.id)} className="budget-view">View model <ArrowUpRight size={16} aria-hidden="true"/></Button>
-        <Button kind="compact" aria-label={'Compare ' + item.name} aria-pressed={selected} disabled={!selected && selection.length >= 4} onClick={() => onCompare(item.id)}>
-          {selected ? <><Check size={16} aria-hidden="true"/> Added</> : <><Plus size={16} aria-hidden="true"/> Compare</>}
-        </Button>
+        <CompareToggle item={item} selected={selected} disabled={!selected && selection.length >= 4} onCompare={onCompare}/>
       </div>
     </div>
   </article>;

@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {ArrowLeft, ArrowRight, ArrowUpRight, Check, Plus} from '@phosphor-icons/react';
-import {A, Button, Empty, SectionHead} from './ui.jsx';
+import {ArrowLeft, ArrowRight, ArrowUpRight} from '@phosphor-icons/react';
+import {A, Button, CompareToggle, Empty, SectionHead} from './ui.jsx';
 import {machinePath} from './cards.jsx';
 import {activeOffers, budgetTiers, featured, findMachine, merchantOptions} from './catalog.mjs';
 import {findMatches, questions} from './finder.mjs';
@@ -108,9 +108,7 @@ function FinderModel({item, highlight, selected, onCompare, saved, onSave, showS
         <A to={destination} rel={rel} className="text-link">
           {merchant ? <>View at {merchant.store} <ArrowUpRight size={17} aria-hidden="true"/></> : <>View model <ArrowRight size={17} aria-hidden="true"/></>}
         </A>
-        <Button kind="compact" aria-label={'Compare ' + item.name} aria-pressed={selected} onClick={() => onCompare(item.id)}>
-          {selected ? <><Check size={16} aria-hidden="true"/> Added</> : <><Plus size={16} aria-hidden="true"/> Compare</>}
-        </Button>
+        <CompareToggle item={item} selected={selected} onCompare={onCompare}/>
         {showSave && <Button kind="compact" aria-label={'Save ' + item.name} aria-pressed={saved} onClick={() => onSave(item.id)}>{saved ? 'Saved' : 'Save'}</Button>}
       </div>
     </div>
