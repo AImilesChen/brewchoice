@@ -6,9 +6,26 @@ import { comparisonUrl, knownDifference, ownershipCost, parseComparisonHash } fr
 import { routes } from '../src/routes.mjs';
 import { toolConfigs } from '../src/tools.mjs';
 import { nextCareDate } from '../src/coffee-care.mjs';
-import { fitClearance, INCH_TO_CM } from '../src/kitchen-fit.mjs';
+import { catalogClearance, counterFitLink, fitClearance, INCH_TO_CM, readCounterFitHandoff } from '../src/kitchen-fit.mjs';
 import { normalizeRecipe, readRecipes, removeRecipe, saveRecipe } from '../src/recipes.mjs';
 import { groupBudgetResults, readBudgetRange } from '../src/budget-results.mjs';
+
+test('compact kitchen matching distinguishes measured shortfalls and unverified clearance', () => {
+ const counter={width:8,depth:12,height:16};
+ const slim=catalogClearance(counter,findMachine('keurig-k-slim'));
+ assert.equal(slim.status,'over');
+ assert.deepEqual(slim.shortfalls.map(({label,best})=>[label,Number(best.toFixed(2))]),[['Depth',-3.2],['Handle open',-1.28]]);
+ assert.equal(catalogClearance(counter,findMachine('oxo-brew-8-cup')).status,'check');
+ const aiden=catalogClearance({width:9,depth:9.1,height:16},findMachine('fellow-aiden'));
+ assert.equal(aiden.status,'check');
+ assert.equal(aiden.shortfalls.length,0);
+ assert.ok(aiden.limits.filter(row=>row.varies).every(row=>row.best>0&&row.worst<0));
+ assert.equal(catalogClearance({width:8,depth:18,height:20},findMachine('keurig-k-slim')).status,'listed');
+ const link=new URL(counterFitLink('keurig-k-slim',counter,'cm'),'https://brewchoice.cc');
+ assert.equal(link.searchParams.get('model'),'keurig-k-slim');
+ assert.deepEqual(readCounterFitHandoff(link.hash),{unit:'cm',space:{width:'20.32',depth:'30.48',height:'40.64'}});
+ assert.deepEqual(readCounterFitHandoff(''),{unit:'in',space:{}});
+});
 
 test('catalog models have unique routable IDs and manufacturer references', () => {
  assert.ok(machines.length>=50);

@@ -1,4 +1,4 @@
-import {brandSummaries, categories, dripGuidePath, espressoGuidePath, featured, findMachine, singleServeGuidePath, singleServeOrder, slug} from './catalog.mjs';
+import {brandSummaries, categories, compactKitchenOrder, compactKitchenPath, dripGuidePath, espressoGuidePath, featured, findMachine, singleServeGuidePath, singleServeOrder, slug} from './catalog.mjs';
 import {guides} from './content.mjs';
 import {toolConfigs, toolName} from './tools.mjs';
 import {budgetGuidePath} from './shopping.mjs';
@@ -6,24 +6,29 @@ import {comparisonGuides, pairPath} from './compare.mjs';
 
 export const productionOrigin = 'https://brewchoice.cc';
 
-export const singleServeStructuredData = {
+const buyingCategoryData = (path, breadcrumb, name, modelIds) => ({
   '@context':'https://schema.org',
   '@graph':[
     {
       '@type':'BreadcrumbList',
-      itemListElement:[['Home','/'],['Best Picks','/best/'],['Single Serve',singleServeGuidePath]].map(([name,path],index)=>({
+      itemListElement:[['Home','/'],['Best Picks','/best/'],[breadcrumb,path]].map(([name,path],index)=>({
         '@type':'ListItem',position:index+1,name,item:productionOrigin+path,
       })),
     },
     {
       '@type':'ItemList',
-      name:'Single-serve coffee makers',
-      itemListElement:singleServeOrder.map((id,index)=>({
+      name,
+      itemListElement:modelIds.map((id,index)=>({
         '@type':'ListItem',position:index+1,name:findMachine(id).name,url:productionOrigin+'/machines/'+id+'/',
       })),
     },
   ],
-};
+});
+
+export const structuredDataByPath = new Map([
+  [singleServeGuidePath, buyingCategoryData(singleServeGuidePath, 'Single Serve', 'Single-serve coffee makers', singleServeOrder)],
+  [compactKitchenPath, buyingCategoryData(compactKitchenPath, 'Small Kitchens', 'Coffee makers for small kitchens', compactKitchenOrder)],
+]);
 
 const buyingGuides = guides.filter(([, group]) => group === 'Buying');
 const homepageTools = ['kitchen-fit', 'coffee-cost-calculator', 'coffee-ratio-calculator'];
@@ -37,7 +42,7 @@ export const searchPages = new Map([
   ['/finder/', ['Coffee Maker Finder', 'Get a coffee maker shortlist based on your drinks, budget, serving size, counter space and daily routine.']],
   ['/compare/', ['Compare Coffee Makers Side by Side', 'Compare up to four coffee makers by capacity, coffee format, dimensions, care and ownership cost.']],
   ...comparisonGuides.map(guide=>[pairPath(guide.ids),[guide.title,guide.description]]),
-  ['/best/small-kitchens/', ['Coffee Makers for Small Kitchens', 'Browse coffee makers with published body widths up to 9 inches, then check lid and water-tank clearance.']],
+  [compactKitchenPath, ['Best Coffee Makers for Small Kitchens', 'Compare compact coffee makers by width, depth, and lid clearance. Filter by your counter measurements and see which machines fit before you buy.']],
   ['/best/sharing-a-pot/', ['Coffee Makers for Sharing a Pot', 'Compare brewers that can make a batch of coffee. Check carafe capacity, dimensions and how each machine brews.']],
   ['/tools/', ['Free Coffee Maker Tools & Calculators', 'Check if a coffee maker fits your counter, estimate the cost per cup, and calculate how much coffee and water to use.']],
   ['/guides/', ['Coffee Maker Buying Guide', 'Learn how to choose a coffee maker. Compare drip, single-serve, and espresso machines, then check capacity, counter space, and cost per cup.']],

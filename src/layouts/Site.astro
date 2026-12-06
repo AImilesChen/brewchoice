@@ -1,13 +1,14 @@
 ---
 import App from '../App.jsx';
-import { findMachine, singleServeGuidePath } from '../catalog.mjs';
+import { findMachine } from '../catalog.mjs';
 import { toolName } from '../tools.mjs';
-import { productionOrigin, searchPages, singleServeStructuredData } from '../seo.mjs';
+import { productionOrigin, searchPages, structuredDataByPath } from '../seo.mjs';
 
 const { path } = Astro.props;
 const model = path.startsWith('/machines/') && findMachine(path.split('/')[2]);
 const tool = path.startsWith('/tools/') && toolName(path.split('/')[2]);
 const metadata = searchPages.get(path);
+const structuredData = structuredDataByPath.get(path);
 const heading = metadata?.[0] ?? (model ? model.name : tool);
 const title = heading ? heading + ' | BrewChoice' : 'BrewChoice';
 const config = {
@@ -25,7 +26,7 @@ const config = {
     {!metadata && <meta name="robots" content="noindex, follow"/>}
     {metadata && <meta name="description" content={metadata[1]}/>}
     {metadata && <link rel="canonical" href={productionOrigin + path}/>}
-    {path === singleServeGuidePath && <script is:inline type="application/ld+json" set:html={JSON.stringify(singleServeStructuredData)} />}
+    {structuredData && <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
     <meta name="theme-color" content="#ffffff"/>
     <link rel="icon" href="/favicon.ico" sizes="any"/>
     <link rel="icon" href="/assets/favicon-16.png" type="image/png" sizes="16x16"/>

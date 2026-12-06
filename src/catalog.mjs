@@ -18,6 +18,9 @@ const reviewedRetailerListings = {
  'keurig-k-elite': {merchantId:'target-us', store:'Target', url:'https://www.target.com/p/-/A-53205904', checkedAt:'2026-12-05'},
  'moccamaster-cup-one': {merchantId:'crate-barrel-us', store:'Crate & Barrel', url:'https://www.crateandbarrel.com/moccamaster-cup-one-single-serve-polished-silver-coffee-maker/s272863', checkedAt:'2026-12-05'},
  'ninja-pb051gn2': {merchantId:'sharkninja-us', store:'Ninja', url:ninja('ninja-single-serve-coffee-maker-in-golden-pine','PB051GN2'), checkedAt:'2026-12-05'},
+ 'fellow-aiden': {merchantId:'fellow-us', store:'Fellow', url:fellow('aiden-precision-coffee-maker'), checkedAt:'2026-12-06'},
+ 'cuisinart-dcc-3200nas': {merchantId:'cuisinart-us', store:'Cuisinart', url:cuisinart('14-cup-programmable-coffee-maker','DCC-3200NAS'), checkedAt:'2026-12-06'},
+ 'cuisinart-dcc-3400nas': {merchantId:'cuisinart-us', store:'Cuisinart', url:cuisinart('programmable-thermal-coffee-maker-12-cup','DCC-3400NAS'), checkedAt:'2026-12-06'},
 };
 
 export const categories = [
@@ -32,6 +35,7 @@ export const categories = [
 export const dripGuidePath = '/best/drip-coffee-makers/';
 export const espressoGuidePath = '/best/espresso-machines/';
 export const singleServeGuidePath = '/best/single-serve-coffee-makers/';
+export const compactKitchenPath = '/best/small-kitchens/';
 export const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 export const brandSummaries = [
  ['Breville','Compare compact Bambino espresso machines and Barista models with built-in grinders.'],
@@ -51,9 +55,10 @@ export const machines = [
  record('OXO','Brew 8-Cup','oxo-brew-8-cup','Drip',oxo('8-cup-coffee-maker'),'Brew a mug or a thermal carafe from the same drip machine.','Use the basket that matches the amount you want to brew.',{scheduledStart:false,model:'8718800',carafe:'Thermal',capacity:'Up to 8 manufacturer cups',width:7,depth:10.5,height:13.5,batch:true,single:true,simpleCare:true,care:'Cleaning mode; check the instruction manual for descaling.'}),
 // Bambino Plus stainless model dimensions: Target listing A-89311859.
  record('Breville','Bambino Plus','breville-bambino-plus','Espresso',breville('BES500'),'A compact portafilter machine with hands-free milk texturing.','Budget for a separate grinder if you use whole beans.',{tamping:'Hand tamping',width:7.6,depth:12.5,height:12.2,model:'BES500',drinks:espresso, workflow:steps,grind:separate,milk:milkAuto,capacity:'Single or double shot; 64 fl oz tank',single:true,double:true,voltage:'110–120 V',care:'Clean the portafilter and steam wand as directed.'}),
- record('Keurig','K-Slim','keurig-k-slim','Single serve','https://www.keurig.com/Coffee-Makers/K-Slim%E2%84%A2-Single-Serve-Coffee-Maker/p/K-Slim-Single-Serve-Coffee-Maker','A slim capsule brewer with three serving sizes and a removable tank.','Each brew is one serving; check capsule costs for your routine.',{model:'K-Slim',grind:'K-Cup pods',capacity:'8, 10 or 12 fl oz per serving',width:4.76,depth:15.2,height:12.14,single:true,simpleCare:true,care:'Remove the used pod.',
+ record('Keurig','K-Slim','keurig-k-slim','Single serve','https://www.keurig.com/Coffee-Makers/K-Slim%E2%84%A2-Single-Serve-Coffee-Maker/p/K-Slim-Single-Serve-Coffee-Maker','A slim capsule brewer with three serving sizes and a removable tank.','Each brew is one serving; check capsule costs for your routine.',{model:'K-Slim',grind:'K-Cup pods',capacity:'8, 10 or 12 fl oz per serving',width:4.76,depth:15.2,height:12.14,openHeight:17.28,single:true,simpleCare:true,care:'Remove the used pod.',
   singleBrew:{podSizes:[8,10,12],reusableFilter:true,tankOz:46,mugClearance:'Up to 7 in with drip tray removed'}}),
- record('Fellow','Aiden Precision Coffee Maker','fellow-aiden','Drip',fellow('aiden-precision-coffee-maker'),'An automatic drip machine with brew profiles and a thermal carafe.','Requires ground coffee and the appropriate basket and filters.',{scheduledStart:true,model:'Aiden',carafe:'Thermal',capacity:'1.5 L; up to 10 manufacturer cups',width:8.94,depth:8.94,height:12,voltage:'110–120 V',batch:true,single:true,care:'Removable water tank and filter basket.'}),
+// Fellow's US product page and BR01AAUS manual publish different body dimensions.
+ record('Fellow','Aiden Precision Coffee Maker','fellow-aiden','Drip',fellow('aiden-precision-coffee-maker'),'An automatic drip machine with brew profiles and a thermal carafe.','Requires ground coffee and the appropriate basket and filters.',{scheduledStart:true,model:'Aiden',carafe:'Thermal',capacity:'1.5 L; up to 10 manufacturer cups',width:8.94,depth:8.94,height:12,alternateFootprint:{width:9.02,depth:9.33},voltage:'110–120 V',batch:true,single:true,care:'Removable water tank and filter basket.'}),
  record('Moccamaster','KBGV Select','moccamaster-kbgv-select','Drip',moccamaster('kbgv'),'A glass-carafe drip brewer with a half- or full-pot selector.','Choose a separate grinder and allow space for the carafe.',{carafe:'Glass',warmingPlate:true,smallBatch:'Half carafe',scheduledStart:false,model:'KBGV Select',capacity:'1.25 L glass carafe',width:12.75,depth:6.5,height:14,voltage:'120 V',batch:true,simpleCare:true}),
  record('Moccamaster','KBT','moccamaster-kbt','Drip',moccamaster('kbt'),'A drip brewer with a thermal carafe and a manually controlled brew basket.','The basket flow control adds a manual step.',{smallBatch:'Half carafe',scheduledStart:false,model:'KBT',carafe:'Thermal',capacity:'1.25 L thermal carafe',width:11.5,depth:6.75,height:15.25,voltage:'120 V',batch:true,workflow:steps}),
  record('Moccamaster','Cup-One','moccamaster-cup-one','Single serve',moccamaster('cup-one'),'A filter brewer that makes one cup from ground coffee.','Brew another cycle if you need more than a single cup.',{model:'Cup-One',capacity:'One 10 fl oz cup',width:10.25,depth:6.5,height:11.75,voltage:'120 V',single:true,simpleCare:true,care:'Discard the paper filter and rinse the brew basket.',
@@ -109,6 +114,7 @@ export const machines = [
 export const findMachine = id => machines.find(item=>item.id===id);
 export const featured = machines.slice(0,3);
 export const singleServeOrder = ['keurig-k-slim','ninja-pb051gn2','moccamaster-cup-one','keurig-k-elite'];
+export const compactKitchenOrder = ['keurig-k-slim','oxo-brew-8-cup','breville-bambino-plus','fellow-aiden','cuisinart-dcc-3200nas','cuisinart-dcc-3400nas'];
 export const compares = [
  ['breville-bambino','breville-bambino-plus'],
  ['oxo-brew-8-cup','fellow-aiden'],

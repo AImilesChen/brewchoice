@@ -34,14 +34,14 @@ export function BuyingModelPhoto({item, thumbnail=false, featured=false, href, s
   </figure>;
 }
 
-function CardOffer({merchant}){
+export function CardOffer({merchant}){
   return <>
     {merchant?.price!=null&&<p className="buying-price">{usd.format(merchant.price)} at {merchant.store}</p>}
     {merchant?.affiliate&&<p className="buying-disclosure">Affiliate link. We may earn a commission.</p>}
   </>;
 }
 
-function CompareToggle({item,selected,onCompare}){
+export function CompareToggle({item,selected,onCompare}){
   return <Button kind="compact" aria-pressed={selected} aria-label={'Compare '+item.name} onClick={()=>onCompare(item.id)}>
     {selected?<Check size={16} aria-hidden="true"/>:<Plus size={16} aria-hidden="true"/>}{selected?'Added':'Compare'}
   </Button>;
@@ -74,7 +74,7 @@ function PickCard({pick,preview,facts,selected,onCompare}){
   </article>;
 }
 
-function Comparison({id, comparison, picks, photo}){
+export function Comparison({id, comparison, picks, photo}){
   const {title, intro, rows, note, verdict, alternate, illustration, swipe, action, verdictLabel} = comparison;
   const titleId = id+'-compare-title';
   const swipeId = id+'-compare-swipe';
@@ -89,7 +89,7 @@ function Comparison({id, comparison, picks, photo}){
             <th scope="col" role="columnheader" className="buying-feature-heading">Feature</th>
             {picks.map(({item,shortName,fit})=><th scope="col" role="columnheader" key={item.id}>
               <BuyingModelPhoto item={item} thumbnail preview={photo(item.id)} illustration={illustration?.(item)}/>
-              <span>{shortName}</span><small>{fit}</small>
+              <span>{shortName}</span>{fit&&<small>{fit}</small>}
             </th>)}
           </tr></thead>
           <tbody role="rowgroup">{rows.map(([label,spec,keyModel])=><tr role="row" key={label}>
