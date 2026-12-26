@@ -42,7 +42,7 @@ export const searchPages = new Map([
   ['/', ['Best Coffee Maker Picks & Price Comparison', 'Find the best coffee maker for your budget. Compare prices, price history and features for drip, espresso, single-serve and cold brew coffee makers.']],
   ['/best/', ['Coffee Maker Picks by Type, Budget & Use', 'Compare coffee maker picks by brewing style, budget and space. See model trade-offs, side-by-side comparisons and practical buying tips.']],
   [budgetGuidePath, ['Best Coffee Makers by Budget', 'Find the best coffee maker for your budget. Compare U.S. price ranges, brewing styles, model features, and the cost of coffee, filters, and pods.']],
-  ['/machines/', ['Coffee Maker Catalog', 'Browse coffee machine specifications by brand and brewing style, and choose models to compare side by side.']],
+  ['/machines/', ['Compare Coffee Makers by Price, Type & Size', 'Compare coffee makers by price, brewing style and counter space. Check US store offers, compare models side by side and find one that fits your kitchen.']],
   ['/finder/', ['Coffee Maker Finder', 'Get a coffee maker shortlist based on your drinks, budget, serving size, counter space and daily routine.']],
   ['/deals/', ['Compare Coffee Maker Prices Across US Stores', 'Compare recent US prices for coffee makers by model, brewing style and retailer. Check the price range, store count and price history before buying.']],
   ['/compare/', ['Compare Coffee Makers Side by Side', 'Compare up to four coffee makers by capacity, coffee format, dimensions, care and ownership cost.']],

@@ -1,17 +1,14 @@
 import React,{useState,useId} from 'react';
 import {MagnifyingGlass} from '@phosphor-icons/react';
-import {searchMachines,compact} from './discovery.mjs';
+import {directoryInventory,filterDirectory,matchingStore} from './machine-directory.mjs';
 import {merchantOptions,machines} from './catalog.mjs';
 import {machinePath} from './cards.jsx';
 import {A} from './ui.jsx';
 import {dollars} from './pricing.mjs';
 import {priceSummary} from './product-market.mjs';
 
-export function searchStore(query){
- const key=compact(query);
- if(!key||machines.some(m=>[m.model,m.brand,m.name].some(x=>compact(x)===key)))return '';
- return machines.flatMap(m=>merchantOptions(m.id)).find(x=>compact(x.store)===key)?.store||'';
-}
+export const searchStore=query=>matchingStore(query,directoryInventory());
+export const searchDirectory=query=>filterDirectory(directoryInventory(),{q:query}).map(row=>row.item);
 
 export function ModelSearch({value,onChange,onSearch,home=false}){
  const [text,setText]=useState('');
@@ -19,7 +16,7 @@ export function ModelSearch({value,onChange,onSearch,home=false}){
  const [open,setOpen]=useState(false);
  const [index,setIndex]=useState(-1);
  const id=useId();
- const suggestions=open&&query.trim()?searchMachines(query).slice(0,4):[];
+ const suggestions=open&&query.trim()?searchDirectory(query).slice(0,4):[];
  const store=suggestions.length?searchStore(query):'';
  const target=item=>machinePath(item.id)+(store?'#stores':'');
  function close(){setOpen(false);setIndex(-1)}

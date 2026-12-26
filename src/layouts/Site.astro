@@ -13,16 +13,18 @@ const metadata = searchPages.get(path);
 const structuredData = structuredDataByPath.get(path);
 const heading = metadata?.[0] ?? (path === temuOfferPath ? temuOfferTitle : model ? model.name : tool);
 const title = heading ? heading + ' | BrewChoice' : 'BrewChoice';
+const directory = path === '/machines/';
+const shareImage = directory ? '/assets/brew-hero.webp' : model?.image;
 const config = {
   year: new Date().getUTCFullYear(),
-  priceSnapshotAt: model ? Date.now() : null,
+  priceSnapshotAt: (directory || model) ? Date.now() : null,
   origin: productionOrigin,
   ownerName: import.meta.env.PUBLIC_OPERATOR_NAME?.trim() || '',
   contactEmail: import.meta.env.PUBLIC_CONTACT_EMAIL?.trim() || '',
   effectiveDate: import.meta.env.PUBLIC_POLICY_EFFECTIVE_DATE || '',
 };
 // Include comparison-table prices when protecting an old static file before hydration.
-const expires = model ? Math.min(...buildQuotes(config.priceSnapshotAt).map(priceExpiry)) : Infinity;
+const expires = (directory || model) ? Math.min(...buildQuotes(config.priceSnapshotAt).map(priceExpiry)) : Infinity;
 ---
 <!doctype html>
 <html lang="en">
@@ -33,12 +35,12 @@ const expires = model ? Math.min(...buildQuotes(config.priceSnapshotAt).map(pric
     {!metadata && <meta name="robots" content="noindex, follow"/>}
     {metadata && <meta name="description" content={metadata[1]}/>}
     {metadata && <link rel="canonical" href={productionOrigin + path}/>}
-    {model && metadata && model.image && <>
+    {metadata && shareImage && <>
       <meta property="og:title" content={title}/>
       <meta property="og:description" content={metadata[1]}/>
       <meta property="og:url" content={productionOrigin + path}/>
-      <meta property="og:image" content={productionOrigin + model.image}/>
-      <meta property="og:image:alt" content={model.name}/>
+      <meta property="og:image" content={productionOrigin + shareImage}/>
+      <meta property="og:image:alt" content={directory ? 'BrewChoice coffee makers' : model.name}/>
       <meta name="twitter:card" content="summary_large_image"/>
     </>}
     {structuredData && <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />}

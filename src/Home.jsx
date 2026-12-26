@@ -144,7 +144,7 @@ export function Home({saved, onSave}) {
       </div>
     </div>
     <section className="bc-wrap bc-featured" id="featured-coffee-makers">
-      <Heading to={hasPrices ? '/deals/' : '/machines/'} action={hasPrices ? 'View all '+total+' models' : 'View all models'}>Featured coffee makers</Heading>
+      <Heading to="/machines/" action={hasPrices ? 'View all '+total+' models' : 'View all models'}>Featured coffee makers</Heading>
       <QuickPick/>
       <div className="bc-filters">
         {['', ...types.map(([label]) => label)].map(t =>

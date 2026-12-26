@@ -21,14 +21,14 @@ function uses(item) {
   ].filter(Boolean);
 }
 
-export function searchMachines(query, catalog=machines) {
+export function searchMachines(query, catalog=machines, listings=item=>merchantOptions(item.id)) {
   const raw=query.trim();
   if(!raw) return [...catalog];
   const key=compact(raw);
   if(!key)return [];
   const words=raw.split(/\s+/).map(compact).filter(Boolean);
   return catalog.map(item=>{
-    const stores=merchantOptions(item.id).map(row=>row.store);
+    const stores=listings(item).map(row=>row.store);
     const variant=buyingNotes[item.id]?.[0]?.split(' · ')[0];
     const exact=models.find(m=>m.productId===item.id)?.variant;
     const barcode=upcs[exact];

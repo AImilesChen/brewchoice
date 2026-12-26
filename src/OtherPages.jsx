@@ -1,6 +1,5 @@
 import snapshotPrices from './approved-quotes.mjs';
-import {ModelSearch,PriceBoard,searchStore} from './MarketSearch.jsx';
-import {searchMachines} from './discovery.mjs';
+import {ModelSearch,PriceBoard,searchStore,searchDirectory} from './MarketSearch.jsx';
 import {journey} from './journey.mjs';
 import React,{useState,useEffect} from 'react';
 import {ArrowRight,BookOpen,Heart,Info,MagnifyingGlass,Tag,WarningCircle,X} from '@phosphor-icons/react';
@@ -60,7 +59,7 @@ export function Search({selection,onCompare}){
  const [searched,setSearched]=useState('');
  const key=searched.toLowerCase();
  const hasMatch=str=>key&&str.toLowerCase().includes(key);
- const products=searchMachines(searched);
+ const products=searched?searchDirectory(searched):[];
  const store=searchStore(searched);
  useEffect(()=>{
    const q=new URLSearchParams(location.search).get('q')?.trim().slice(0,120)||'';

@@ -1,12 +1,12 @@
 import {storedOffer,readDraft,saveDraft} from './price-notes.mjs';
 import {journey} from './journey.mjs';
-import {searchMachines} from './discovery.mjs';
+import {directoryInventory,filterDirectory,directoryTypes} from './machine-directory.mjs';
 import React, {useEffect, useRef, useState} from 'react';
 import {bodyLabel,bodyRange} from './kitchen-fit.mjs';
 import {ArrowRight, ImageSquare, MagnifyingGlass, Plus, X} from '@phosphor-icons/react';
 import {A, Button, IconButton, SectionHead} from './ui.jsx';
 import {machinePath, toolPath} from './cards.jsx';
-import {categories, findMachine, merchantOptions} from './catalog.mjs';
+import {findMachine, merchantOptions} from './catalog.mjs';
 import {comparisonGuides, comparisonUrl, dualDimensions, examplePair, knownDifference, ownershipCost, pairPath, parseComparisonHash} from './compare.mjs';
 import './compare.css';
 
@@ -88,7 +88,7 @@ function ModelPicker({picker,products,onCancel,onPick}){
     resetFilters();
     onCancel();
   }
-  const matches=picker?searchMachines(query).filter(item=>!products.some(product=>product.id===item.id)&&
+  const matches=picker?filterDirectory(directoryInventory(),{q:query}).map(row=>row.item).filter(item=>!products.some(product=>product.id===item.id)&&
     (!type||item.type===type)):[];
   return <dialog className="compare-picker" ref={dialog} aria-labelledby="compare-picker-title"
     onCancel={dismiss}>
@@ -101,7 +101,7 @@ function ModelPicker({picker,products,onCancel,onPick}){
         <label>Search models<input ref={search} type="search" placeholder="Brand or model" value={query} onChange={event=>setQuery(event.target.value)}/></label>
         <label>Brewing style<select value={type} onChange={event=>setType(event.target.value)}>
           <option value="">All styles</option>
-          {categories.map(([, , ,value])=><option key={value}>{value}</option>)}
+          {directoryTypes.map(value=><option key={value}>{value}</option>)}
         </select></label>
       </div>
       <p className="compare-picker-count" role="status">{matches.length} matching {matches.length===1?'model':'models'}</p>
