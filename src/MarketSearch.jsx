@@ -35,9 +35,10 @@ export function ModelSearch({value,onChange,onSearch,home=false}){
  return <form role="search" action="/search/" className={(home?'machine-search':'search-form')+' model-search'}
    onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))close()}}
    onSubmit={e=>{close();if(onSearch){e.preventDefault();onSearch(query.trim())}}}>
+  {home&&<MagnifyingGlass size={25} aria-hidden="true"/>}
   <input aria-label="Search machines and stores" role="combobox" aria-autocomplete="list" aria-expanded={!!suggestions.length}
     aria-controls={id} aria-activedescendant={suggestions[index]?id+index:undefined}
-    autoComplete="off" type="search" name="q" maxLength={120} required={home} placeholder="Model, brand, UPC or store"
+    autoComplete="off" type="search" name="q" maxLength={120} required={home} placeholder={home?"Brand, model or store":"Model, brand, UPC or store"}
     value={query} onKeyDown={keys} onFocus={()=>setOpen(true)} onChange={e=>{(onChange||setText)(e.target.value);setIndex(-1);setOpen(true)}}/>
   <button className="button primary" type="submit">{!home&&<MagnifyingGlass size={18}/>}Search</button>
   <div className="suggestions" role="listbox" id={id} aria-label="Suggested machines" hidden={!suggestions.length}>

@@ -9,6 +9,45 @@ import {timeline} from '../scripts/prices/timeline.mjs';
 import {record} from '../scripts/prices/jobs.mjs';
 import {openLocal} from '../scripts/prices/local.mjs';
 import {listings} from '../scripts/prices/listings.mjs';
+import {homeMarket, pairs, routines} from '../src/home-market.mjs';
+import {searchPages} from '../src/seo.mjs';
+import {existsSync} from 'node:fs';
+
+test('home page has a unique local photo per model and usable editorial picks without prices',()=>{
+ const {rows,cards,gaps,hasPrices}=homeMarket('','',0,[]);
+ assert.equal(hasPrices,false);
+ assert.equal(cards.length,8);
+ assert.equal(gaps.length,0);
+ const photos=new Set();
+ for(const {item,low} of rows.values()){
+  assert.equal(low,null);
+  assert.equal(item.image,'/assets/models/'+item.id+'.webp');
+  assert.ok(existsSync(new URL('../public'+item.image,import.meta.url)));
+  photos.add(item.image);
+ }
+ assert.equal(photos.size,rows.size);
+ const ids=[...cards.map(r=>r.item.id),...pairs.flatMap(([a,b])=>[a,b]),...routines.map(([id])=>id)];
+ assert.equal(new Set(ids).size,ids.length);
+ assert.ok(ids.every(id=>rows.has(id)));
+ for(const field of searchPages.get('/'))assert.match(field,/best coffee maker\b/i);
+});
+
+test('homepage compares distinct in-stock sellers and applies strict budget and style filters',()=>{
+ const now=Date.parse('2026-12-26T14:00:00Z');
+ const quotes=['B','A','C'].map((store,i)=>({
+  productId:'breville-bambino',store,url:'https://shop.example/'+store,
+  currency:'USD',approved:true,stock:'In stock',price:[270,250,300][i],
+  checkedAt:'2026-12-26T12:00:00Z',expiresAt:'2026-12-27T12:00:00Z',
+ }));
+ const check=(type,budget,records=quotes)=>homeMarket(type,budget,now,records);
+ const {cards}=check('Espresso',251,[...quotes,quotes[0]]);
+ assert.equal(cards.length,1);
+ assert.deepEqual([cards[0].low,cards[0].seller,cards[0].count,cards[0].gap],[25000,'A',3,5000]);
+ assert.equal(check('Espresso',250).cards.length,0);
+ assert.equal(check('Drip',500).cards.length,0);
+ assert.equal(check('','',[...quotes.slice(0,2),{...quotes[2],stock:'Sold out'}]).hasPrices,false);
+ assert.equal(homeMarket('','',now+86400000,quotes).hasPrices,false);
+});
 
 test('manufacturer identifiers and UPCs resolve to exact US products',()=>{
  for(const m of models){

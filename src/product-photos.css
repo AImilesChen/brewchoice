@@ -19,7 +19,7 @@
 .market-grid .price-stats .history-source {font:500 13px/1.4 var(--display);letter-spacing:normal;color:var(--text);white-space:normal;overflow-wrap:anywhere}
 .market-grid .price-stats>div {min-width:0}
 .offer-list .offer-line {padding:11px 0}
-.product-detail .detail-photo,.product-card .card-image img,img[src*="/price-pilot/photos/"] {background:#fff;object-fit:contain}
+.product-detail .detail-photo,.product-card .card-image img,img[src*="/price-pilot/photos/"],img[src*="/assets/models/"] {background:#fff;object-fit:contain}
 .product-card .card-image img {height:210px;padding:10px}
 .shop-detail .open-photo {display:block;width:100%;position:relative;background:#fff;cursor:zoom-in;padding:0;border:0}
 .open-photo span {position:absolute;bottom:12px;right:12px}

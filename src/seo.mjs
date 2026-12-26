@@ -37,7 +37,7 @@ const homepageTools = ['kitchen-fit', 'coffee-cost-calculator', 'coffee-ratio-ca
 
 // The sitemap and HTML metadata use the same list of reviewed, public pages.
 export const searchPages = new Map([
-  ['/', ['Find the Best Coffee Maker for You', 'Compare drip, espresso and single-serve coffee makers by brewing style, budget and counter space. Get matched with the free Coffee Maker Finder.']],
+  ['/', ['Best Coffee Maker Picks & Price Comparison', 'Find the best coffee maker for your budget. Compare prices, price history and features for drip, espresso, single-serve and cold brew coffee makers.']],
   ['/best/', ['Coffee Maker Picks by Type, Budget & Use', 'Compare coffee maker picks by brewing style, budget and space. See model trade-offs, side-by-side comparisons and practical buying tips.']],
   [budgetGuidePath, ['Best Coffee Makers by Budget', 'Find the best coffee maker for your budget. Compare U.S. price ranges, brewing styles, model features, and the cost of coffee, filters, and pods.']],
   ['/machines/', ['Coffee Maker Catalog', 'Browse coffee machine specifications by brand and brewing style, and choose models to compare side by side.']],

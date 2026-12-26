@@ -1,3 +1,4 @@
+import {modelPhotos} from './model-photos.mjs';
 import {isRetail} from './retail.mjs';
 import {applyModelReview} from './model-reviews.mjs';
 import approvedQuotes from './approved-quotes.mjs';
@@ -121,7 +122,10 @@ export const allMachineSpecs = [
 ];
 // Keep retired variants available to the collector without generating shopper routes.
 import {inCatalog,comparableOffers,sellerKey} from './coverage.mjs';
-export const machines=allMachineSpecs.filter(m=>inCatalog(m.id));
+export const machines=allMachineSpecs.filter(m=>inCatalog(m.id)).map(m=>{
+ const photo=modelPhotos.get(m.id);
+ return photo?Object.freeze({...m,...photo}):m;
+});
 export const findTrackedMachine=id=>allMachineSpecs.find(m=>m.id===id);
 export const findMachine = id => machines.find(item=>item.id===id);
 export const featured = ['oxo-brew-8-cup','breville-bambino-plus','ninja-pb051'].map(findMachine);
