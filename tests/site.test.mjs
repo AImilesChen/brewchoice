@@ -1,7 +1,71 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { activeOffers, findMachine, machines, merchantOptions } from '../src/catalog.mjs';
-import { findMatches, normalizeSelection } from '../src/finder.mjs';
+import {searchMachines, alternativePicks, fitsWidth} from '../src/discovery.mjs';
+import {compareNotes} from '../src/price-notes.mjs';
+import {buyingNotes, additionalListings} from '../src/store-directory.mjs';
+import {searchPages} from '../src/seo.mjs';
+
+test('model, merchant and routine searches use the same catalog without conflating versions',()=>{
+ for(const [q,id] of [['PB051','ninja-pb051'],['BES 870 XL','breville-barista-express'],
+    ['Target OXO','oxo-brew-8-cup'],['DCC3200NAS','cuisinart-dcc-3200nas'],['BES500BSS1BUS1','breville-bambino-plus']]){
+   assert.equal(searchMachines(q)[0]?.id,id);
+ }
+ assert.ok(searchMachines('delonghi').length>0);
+ assert.ok(searchMachines('latte').some(x=>x.id==='breville-bambino-plus'));
+ assert.ok(searchMachines('small kitchen').every(m=>fitsWidth(m,9)));
+ assert.equal(searchMachines('BES870XL123').length,0);
+ assert.equal(fitsWidth({width:8,alternateFootprint:{width:10}},9),false);
+});
+
+test('all ten buying notes have real comparison targets and store links have no sample prices',()=>{
+ assert.equal(Object.keys(buyingNotes).length,10);
+ const now=Date.parse('2026-12-27');
+ for(const [id,note] of Object.entries(buyingNotes)){
+   assert.ok(findMachine(id)&&findMachine(note[3]));
+   const options=merchantOptions(id,{now,quotes:[]});
+   assert.equal(new Set(options.map(x=>x.store)).size,options.length);
+ }
+ for(const link of additionalListings){
+   assert.ok(findMachine(link.productId)&&link.reference&&link.url.startsWith('https://'));
+   assert.equal(link.price,undefined);
+ }
+ assert.ok(machines.filter(m=>merchantOptions(m.id,{now,quotes:[]}).length>=2).length>=6);
+ for(const id of ['breville-barista-express','breville-bambino','breville-luxe-brewer-glass']){
+   assert.ok(searchPages.has('/machines/'+id+'/'));
+ }
+});
+
+test('compare like for like in cents, including free shipping only when explicit',()=>{
+ const a={store:'A',price:'299',shipping:'20'};
+ const b={store:'B',price:'309.00',shipping:'0'};
+ const paid=compareNotes([a,b,{store:'C'}]);
+ assert.equal(paid.ranked[0].store,'B');
+ assert.equal(paid.spread,1000);
+ assert.equal(paid.delivered,true);
+ const missing=compareNotes([{...a,shipping:''},b]);
+ assert.equal(missing.ranked[0].store,'A');
+ assert.equal(missing.delivered,false);
+ assert.equal(compareNotes([a]).spread,null);
+ assert.equal(compareNotes([{price:0},{price:-1},{price:'9.999'}]).ranked.length,0);
+ assert.equal(compareNotes([{price:'9.95'},{price:'10'}]).spread,5);
+});
+
+test('setup extras are charged once and missing price never becomes free',()=>{
+ const data={purchase:300,accessories:50,supplies:.5,cups:2,years:1,annual:20};
+ assert.equal(ownershipCost(data).total,735);
+ assert.equal(ownershipCost({...data,years:3}).total,1505);
+ assert.equal(ownershipCost({...data,purchase:''}),null);
+ assert.equal(ownershipCost({...data,accessories:-1}),null);
+});
+
+test('a comparison never promises savings without prices on both models',()=>{
+ const item=findMachine('breville-barista-express');
+ const picks=alternativePicks(item,machines,[{productId:item.id,price:499}]);
+ assert.ok(picks.length>0 && picks.length<=2);
+ assert.ok(picks.every(p=>p.item.grind==='Built-in grinder'&&!p.reason.includes('less before shipping')));
+});
+import { validOffers, findTrackedMachine, findMachine, machines, merchantOptions } from '../src/catalog.mjs';
+import { matchGroups, findMatches, normalizeSelection } from '../src/finder.mjs';
 import { comparisonUrl, knownDifference, ownershipCost, parseComparisonHash } from '../src/compare.mjs';
 import { routes } from '../src/routes.mjs';
 import { toolConfigs } from '../src/tools.mjs';
@@ -30,7 +94,7 @@ test('shared coffee pots classify exact fits, second batches and unverified capa
 
 test('compact kitchen matching distinguishes measured shortfalls and unverified clearance', () => {
  const counter={width:8,depth:12,height:16};
- const slim=catalogClearance(counter,findMachine('keurig-k-slim'));
+ const slim=catalogClearance(counter,findTrackedMachine('keurig-k-slim'));
  assert.equal(slim.status,'over');
  assert.deepEqual(slim.shortfalls.map(({label,best})=>[label,Number(best.toFixed(2))]),[['Depth',-3.2],['Handle open',-1.28]]);
  assert.equal(catalogClearance(counter,findMachine('oxo-brew-8-cup')).status,'check');
@@ -38,15 +102,15 @@ test('compact kitchen matching distinguishes measured shortfalls and unverified 
  assert.equal(aiden.status,'check');
  assert.equal(aiden.shortfalls.length,0);
  assert.ok(aiden.limits.filter(row=>row.varies).every(row=>row.best>0&&row.worst<0));
- assert.equal(catalogClearance({width:8,depth:18,height:20},findMachine('keurig-k-slim')).status,'listed');
- const link=new URL(counterFitLink('keurig-k-slim',counter,'cm'),'https://brewchoice.cc');
- assert.equal(link.searchParams.get('model'),'keurig-k-slim');
+ assert.equal(catalogClearance({width:8,depth:18,height:20},findTrackedMachine('keurig-k-slim')).status,'listed');
+ const link=new URL(counterFitLink('ninja-pb051',counter,'cm'),'https://brewchoice.cc');
+ assert.equal(link.searchParams.get('model'),'ninja-pb051');
  assert.deepEqual(readCounterFitHandoff(link.hash),{unit:'cm',space:{width:'20.32',depth:'30.48',height:'40.64'}});
  assert.deepEqual(readCounterFitHandoff(''),{unit:'in',space:{}});
 });
 
 test('catalog models have unique routable IDs and manufacturer references', () => {
- assert.ok(machines.length>=50);
+ assert.ok(machines.length>=49);
  assert.equal(new Set(routes).size,routes.length);
  for (const machine of machines) {
   assert.ok(routes.includes('machines/'+machine.id));
@@ -57,9 +121,9 @@ test('catalog models have unique routable IDs and manufacturer references', () =
 
 test('only approved, current offers from named catalog models can be displayed', () => {
  const now=Date.parse('2026-12-03T15:00:00Z');
- const offer={productId:'keurig-k-slim',approved:true,url:'https://shop.example/product',currency:'USD',price:99,checkedAt:'2026-12-03',expiresAt:'2026-12-04'};
- assert.deepEqual(activeOffers(now,[offer]),[offer]);
- assert.deepEqual(activeOffers(now,[
+ const offer={store:'Store',productId:'ninja-pb051',approved:true,url:'https://shop.example/product',currency:'USD',price:99,checkedAt:'2026-12-03',expiresAt:'2026-12-04'};
+ assert.deepEqual(validOffers(now,[offer]),[offer]);
+ assert.deepEqual(validOffers(now,[
   {...offer,approved:false}, {...offer,productId:'missing'}, {...offer,url:'https://'},
   {...offer,url:'https://person:pass@shop.example/product'}, {...offer,expiresAt:'2026-12-03'},
   {...offer,price:null}, {...offer,checkedAt:'2026-12-04'},
@@ -79,18 +143,19 @@ test('budget ranges separate verified matches, known prices outside the range, a
 });
 
 test('Finder requires known width and handles capsules and unverified budgets', () => {
- const kSlim=findMachine('keurig-k-slim');
+ const kSlim=findTrackedMachine('keurig-k-slim');
  const oxo=findMachine('oxo-brew-8-cup');
  const dualBrew=findMachine('ninja-cfp307');
  const answers=['Brewed coffee','Under $100','One serving','Just me','Mostly automatic','I use capsules','Not sure','No preference','Up to 6 inches wide','Not a deciding factor'];
  const catalog=[kSlim,oxo,dualBrew];
- const unpriced=findMatches(answers,{catalog,live:[]});
+ const {pending:unpriced,matched}=matchGroups(answers,{catalog,live:[]});
+ assert.deepEqual(matched,[]);
  assert.deepEqual(unpriced.map(item=>item.id),[kSlim.id]);
  assert.match(unpriced[0].checks[0],/Budget match unverified/);
  assert.deepEqual(findMatches(answers,{catalog,live:[{productId:kSlim.id,price:100}]}),[]);
  const widerAnswers=answers.slice();
  widerAnswers[8]='No width limit';
- assert.deepEqual(findMatches(widerAnswers,{catalog,live:[]}).map(item=>item.id).sort(),[kSlim.id,dualBrew.id]);
+ assert.deepEqual(matchGroups(widerAnswers,{catalog,live:[]}).pending.map(item=>item.id).sort(),[kSlim.id,dualBrew.id]);
 });
 
 test('Finder checks each measured dimension and ranks a secondary drink as a preference', () => {
@@ -98,12 +163,12 @@ test('Finder checks each measured dimension and ranks a secondary drink as a pre
  const dualBrew=findMachine('ninja-gp161');
  const oxo=findMachine('oxo-brew-8-cup');
  const catalog=[aiden,dualBrew,oxo];
- const answers=['Brewed coffee','Under $199.50'];
+ const answers=['Brewed coffee',''];
  const config={catalog,live:[],secondDrink:'Cold brew'};
  assert.equal(findMatches(answers,config)[0].id,dualBrew.id);
- assert.deepEqual(findMatches(answers,{...config,dimensions:{depth:9,height:12}}).map(item=>item.id),[aiden.id]);
+ assert.deepEqual(matchGroups(answers,{...config,dimensions:{depth:9,height:12}}).pending.map(item=>item.id),[aiden.id]);
  assert.deepEqual(findMatches(answers,{...config,dimensions:{height:11}}),[]);
- assert.deepEqual(findMatches(answers,{catalog:[aiden],live:[{productId:aiden.id,price:199.25}]}).map(item=>item.id),[aiden.id]);
+ assert.deepEqual(findMatches(['Brewed coffee','Under $199.50'],{catalog:[aiden],live:[{productId:aiden.id,price:199.25}]}).map(item=>item.id),[aiden.id]);
 });
 
 test('comparison selection removes duplicate or unavailable items and allows four', () => {
@@ -112,9 +177,9 @@ test('comparison selection removes duplicate or unavailable items and allows fou
 });
 
 test('shared comparisons restore the selected models and discard invalid or duplicate IDs', () => {
- const models=['keurig-k-slim','oxo-brew-8-cup','breville-bambino'];
+ const models=['ninja-pb051','oxo-brew-8-cup','breville-bambino'];
  assert.deepEqual(parseComparisonHash(comparisonUrl(models).split('/').at(-1)),models);
- assert.deepEqual(parseComparisonHash('#models=keurig-k-slim,invalid,keurig-k-slim,oxo-brew-8-cup'),models.slice(0,2));
+ assert.deepEqual(parseComparisonHash('#models=ninja-pb051,invalid,ninja-pb051,oxo-brew-8-cup'),models.slice(0,2));
  assert.equal(parseComparisonHash('#saved'),null);
 });
 
@@ -185,9 +250,9 @@ test('label-based caffeine follows the labeled serving and supports fractional s
 });
 
 test('approved merchant links survive a quote expiry without exposing the old price or stock', () => {
- const productId='keurig-k-slim';
+ const productId='ninja-pb051';
  const link={productId,merchantId:'retailer',store:'Retailer',url:'https://shop.example/product',affiliate:true,approved:true,checkedAt:'2026-12-01'};
- const quote={...link,price:89.99,currency:'USD',stock:'In stock',expiresAt:'2026-12-04'};
+ const quote={...link,price:89.99,currency:'USD',stock:'In stock',checkedAt:'2026-12-03',expiresAt:'2026-12-04'};
  const links=[{...link,stock:'Stale',price:99},{...link,merchantId:'other',url:'https://example.net/other',approved:false}];
  const active=merchantOptions(productId,{links,quotes:[quote],now:Date.parse('2026-12-03')});
  assert.deepEqual(active,[quote]);
@@ -200,10 +265,10 @@ test('approved merchant links survive a quote expiry without exposing the old pr
 test('comparison photos use an approved image from the exact active merchant listing', () => {
  const now=Date.parse('2026-12-05');
  const url='https://shop.example/k-slim.jpg';
- const productId='keurig-k-slim';
+ const productId='ninja-pb051';
  const link={productId,merchantId:'shop-us',store:'Example Shop',url:'https://shop.example/k-slim',approved:true,checkedAt:'2026-12-03',
   image:{url,approved:true,expiresAt:'2026-12-06'}};
- const quote={...link,price:89.99,currency:'USD',expiresAt:'2026-12-06',image:{url:'https://shop.example/other.jpg',approved:false}};
+ const quote={...link,price:89.99,currency:'USD',checkedAt:'2026-12-05',expiresAt:'2026-12-06',image:{url:'https://shop.example/other.jpg',approved:false}};
  const [item]=merchantOptions(productId,{now,quotes:[quote],links:[link]});
  assert.equal(item.price,89.99);
  assert.deepEqual(item.image,{url,credit:'Example Shop'});
@@ -220,7 +285,7 @@ test('featured machines have exact retailer links without a quoted price or affi
  const retailers=[
   ['oxo-brew-8-cup','https://www.target.com/p/-/A-80188204'],
   ['breville-bambino-plus','https://www.bestbuy.com/product/sku/6302559'],
-  ['keurig-k-slim','https://www.walmart.com/ip/371060295'],
+  ['breville-barista-express','https://www.target.com/p/-/A-88306830'],
  ];
  for(const [productId,url] of retailers){
   const listing=merchantOptions(productId,{now})[0];
@@ -230,4 +295,75 @@ test('featured machines have exact retailer links without a quoted price or affi
   assert.equal(findMachine(productId).retailerSource.url,url);
   assert.notEqual(listing.url,findMachine(productId).source);
  }
+});
+
+test('Finder separates unknowns, exact budget boundaries and verified failures before sorting',()=>{
+ const base=findMachine('oxo-brew-8-cup');
+ const catalog=[49,50,450,null,45].map((price,i)=>({...base,id:String(i),width:[7,6,9,6,null][i],price}));
+ const live=catalog.filter(x=>x.price).map(x=>({productId:x.id,price:x.price}));
+ const group=(cap,width)=>matchGroups(['Brewed coffee',cap],{catalog,live,dimensions:{width}});
+ const ids=rows=>rows.map(x=>x.id).sort();
+ assert.deepEqual(ids(group('Under $50').matched),['0','4']);
+ assert.deepEqual(ids(group('Under $500').matched),['0','1','2','4']);
+ assert.deepEqual(ids(group('Under $500',6).matched),['1']);
+ assert.deepEqual(ids(group('Under $500',6).pending),['3','4']);
+ assert.deepEqual(ids(group('',6).matched),['1','3']);
+ assert.deepEqual(ids(group('Under $45',6).pending),['3']);
+ assert.deepEqual(ids(group('Under $50',15.24/2.54).excluded),['0','1','2']);
+});
+
+test('Unpriced espresso machines stay out of budget recommendations and return when the budget is cleared',()=>{
+ const choices=['Espresso','Under $50','One serving',null,'Mostly automatic'];
+ const config={live:[],dimensions:{width:36},requireAutomatic:true};
+ const r=matchGroups(choices,config);
+ assert.equal(r.matched.length,0);
+ const visible=machines.filter(m=>m.type==='Super-automatic');
+ assert.equal(visible.length,5);
+ assert.equal(r.pending.length,visible.length);
+ assert.ok(!r.pending.some(m=>m.id==='delonghi-eletta-explore'));
+ assert.ok(r.pending.every(x=>x.type==='Super-automatic'));
+ assert.equal(matchGroups(['Espresso',''],config).matched.filter(x=>x.type==='Super-automatic').length,visible.length);
+ assert.equal(findMatches(['Espresso',''],config).length,3);
+ assert.ok(!matchGroups(['Espresso','',null,null,null,null,'Automatic milk preparation'],config).matched.some(x=>x.milk==='Steam wand'));
+});
+
+test('Required portions and pod systems are independent from ranking and commissions',()=>{
+ const a=['Brewed coffee','','A pot to share',null,null,'I use capsules'];
+ const k=findMachine('ninja-pb051'),n=findMachine('ninja-cfn801');
+ const test={catalog:[k,n],live:[],podSystem:'K-Cup'};
+ assert.deepEqual(findMatches(a,test).map(x=>x.id),[k.id]);
+ assert.deepEqual(findMatches(a,{...test,requireServing:true}),[]);
+ assert.deepEqual(findMatches(a,{...test,podSystem:'Nespresso Original'}).map(x=>x.id),[n.id]);
+ const before=findMatches(['Espresso'],{live:[]}).map(x=>x.id);
+ assert.deepEqual(findMatches(['Espresso'],{catalog:[...machines].reverse(),live:[{productId:before[2],price:10,affiliate:true}]}).map(x=>x.id),before);
+});
+
+test('Offers are limited to current new US stock, capped at one day and sorted by the displayed price',()=>{
+ const productId='ninja-pb051',now=Date.parse('2026-12-12T12:00Z');
+ const quote={productId,store:'A',approved:true,price:79,currency:'USD',url:'https://shop.example/test',checkedAt:'2026-12-12',expiresAt:'2026-12-16'};
+ const b={...quote,store:'B',price:45,url:'https://shop.example/sale'};
+ assert.equal(merchantOptions(productId,{quotes:[quote,b],links:[],now})[0].url,b.url);
+ assert.deepEqual(validOffers(now+86400000,[quote]),[]);
+ for(const change of [{model:'another model'},{stock:'Out of stock'},{condition:'used'},{bundle:true},{market:'CA'},{currency:'EUR'},{store:''}]){
+  assert.deepEqual(validOffers(now,[{...quote,...change}]),[]);
+ }
+ assert.equal(matchGroups(['Brewed coffee','Under $60'],{catalog:[findMachine(productId)],live:[quote,b]}).matched[0].quote.url,b.url);
+});
+
+test('Reviewed machine measurements have evidence and the exact Golden Pine size remains unknown',()=>{
+ for(const m of machines.filter(x=>x.measurementSource)){
+  assert.ok([m.width,m.depth,m.height].every(n=>n>0));
+  assert.ok(m.reviewedAt && m.measurementSource.startsWith('https://'));
+ }
+ assert.equal(findMachine('ninja-pb051gn2').width,undefined);
+ assert.equal(findTrackedMachine('delonghi-eletta-explore').model,'ECAM45086S EX:4');
+ assert.ok(findMachine('delonghi-ecam33080sxb').drinks.includes('Cold brew'));
+});
+
+test('Conflicting dimensions are not mixed into a fictitious smaller configuration',()=>{
+ const model={...findMachine('fellow-aiden'),width:8,depth:11,alternateFootprint:{width:11,depth:8}};
+ const check=dimensions=>matchGroups([],{catalog:[model],dimensions,live:[]});
+ assert.equal(check({width:9}).pending.length,1);
+ assert.equal(check({width:9,depth:9}).excluded.length,1);
+ assert.equal(check({width:11,depth:11}).matched.length,1);
 });

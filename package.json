@@ -3,15 +3,23 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24 <25" },
+  "engines": {
+    "node": ">=24 <25"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node --test tests/site.test.mjs",
+    "test": "node --test tests/site.test.mjs tests/prices.test.mjs tests/discover.test.mjs tests/market.test.mjs scripts/prices/actions/collect.test.mjs scripts/prices/actions/snapshot.test.mjs",
+    "prices:sample": "node scripts/prices/actions/collect.mjs",
+    "prices:refresh": "node scripts/prices/run.mjs",
+    "prices:preview": "node scripts/prices/preview.mjs",
+    "prices:watch": "node scripts/prices/preview.mjs --watch",
     "build:production": "node scripts/check-public-config.mjs && npm test && npm run build",
     "deploy": "wrangler deploy",
-    "deploy:check": "wrangler deploy --dry-run"
+    "deploy:check": "wrangler deploy --dry-run",
+    "prices:discover": "node scripts/prices/run.mjs discover",
+    "prices:cycle": "node scripts/prices/run.mjs auto"
   },
   "dependencies": {
     "@astrojs/react": "7.1.9",
@@ -22,5 +30,9 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "wrangler": "4.170.0"
+  },
+  "devDependencies": {
+    "cheerio": "^1.1.2",
+    "robots-parser": "^3.0.1"
   }
 }

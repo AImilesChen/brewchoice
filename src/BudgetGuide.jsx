@@ -1,14 +1,14 @@
 import React, {useEffect, useState} from 'react';
-import {ArrowRight, ArrowUpRight, Funnel, MagnifyingGlass} from '@phosphor-icons/react';
-import {activeOffers, budgetTiers, categories, findMachine, machines} from './catalog.mjs';
+import {ArrowRight, Funnel, MagnifyingGlass} from '@phosphor-icons/react';
+import {activeOffers, budgetTiers, categories, findMachine, machines, merchantOptions} from './catalog.mjs';
 import {groupBudgetResults, readBudgetRange} from './budget-results.mjs';
-import {machinePath, pairPath, toolPath} from './cards.jsx';
+import {CardShop, machinePath, pairPath, toolPath} from './cards.jsx';
 import {budgetGuidePath} from './shopping.mjs';
 import {A, Button, CompareToggle, Empty, SectionHead} from './ui.jsx';
 import './budget-guide.css';
 
 const featuredIds = [
-  'hamilton-beach-frontfill-5-cup', 'cuisinart-dcc-3200nas', 'keurig-k-slim',
+  'hamilton-beach-frontfill-5-cup', 'cuisinart-dcc-3200nas', 'ninja-pb051',
   'hario-v60-ceramic-02', 'bodum-chambord-34', 'oxo-compact-cold-brew',
 ];
 const dripPair = featuredIds.slice(0, 2).map(findMachine);
@@ -69,20 +69,24 @@ function ModelPhoto({item}) {
 
 function BudgetCard({item, quote, selection, onCompare}) {
   const selected = selection.includes(item.id);
+  const merchant = merchantOptions(item.id).find(option=>!quote||option.url===quote.url);
   return <article className="budget-card">
-    <ModelPhoto item={item}/>
+    <div className="card-media">
+      <ModelPhoto item={item}/>
+      <div className="card-choices">
+        <CompareToggle item={item} selected={selected} disabled={!selected && selection.length >= 4} onCompare={onCompare}/>
+      </div>
+    </div>
     <div className="budget-card-body">
       <span className="budget-card-type">{styleName(item.type)}</span>
-      <h3><A to={machinePath(item.id)}>{item.name}</A></h3>
+      <h3><A className="card-model-link" to={machinePath(item.id)}>{item.name}</A></h3>
       <p>{item.detail}</p>
       {quote && <p className="budget-quote">
         <strong>{dollar.format(quote.price)}</strong>{quote.store ? ' · ' + quote.store : ''}
         <span>Checked <time dateTime={quote.checkedAt}>{quote.checkedAt.slice(0, 10)}</time></span>
       </p>}
-      <div className="budget-card-actions">
-        <Button to={machinePath(item.id)} className="budget-view">View model <ArrowUpRight size={16} aria-hidden="true"/></Button>
-        <CompareToggle item={item} selected={selected} disabled={!selected && selection.length >= 4} onCompare={onCompare}/>
-      </div>
+      {merchant?.affiliate&&<p className="small">Affiliate link. We may earn a commission.</p>}
+      {merchant&&<div className="budget-card-actions"><CardShop item={item} merchant={merchant}/></div>}
     </div>
   </article>;
 }

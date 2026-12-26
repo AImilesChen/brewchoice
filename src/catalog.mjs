@@ -1,3 +1,6 @@
+import {isRetail} from './retail.mjs';
+import {applyModelReview} from './model-reviews.mjs';
+import approvedQuotes from './approved-quotes.mjs';
 const checkedAt = '2026-12-03';
 const breville = model => 'https://www.breville.com/en-us/product/'+model.toLowerCase();
 const moccamaster = model => 'https://us.moccamaster.com/products/'+model;
@@ -40,8 +43,8 @@ export const compactKitchenPath = '/best/small-kitchens/';
 export const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 export const brandSummaries = [
  ['Breville','Compare compact Bambino espresso machines and Barista models with built-in grinders.'],
- ['De’Longhi','Compare Magnifica and Eletta bean-to-cup models by drink options and milk system.'],
- ['Keurig','Compare K-Slim and K-Elite pod brewers by footprint, water tank and serving sizes.'],
+ ['De’Longhi','Compare Magnifica bean-to-cup models by drink options and milk system.'],
+ ['OXO','Compare drip and cold brew options for different serving sizes.'],
  ['Ninja','Compare drip and DualBrew models that can make a pot, a pod serving or both.'],
 ];
 const brewed=['Brewed coffee'];
@@ -50,12 +53,14 @@ const cold=['Cold brew'];
 const auto='Mostly automatic', hands='Hands-on control', steps='Some hands-on steps';
 const built='Built-in grinder', separate='Separate grinder', manual='Steam wand', milkAuto='Automatic milk preparation';
 function record(brand, name, id, type, source, detail, tradeoff, specs){
- return Object.freeze({id,brand,name:brand+' '+name,type,source,checkedAt,retailerSource:reviewedRetailerListings[id],detail,tradeoff,region:'US market listing',drinks:brewed, workflow:auto, grind:'Ground coffee', milk:'No milk system', batch:false, simpleCare:null, ...specs});
+ return Object.freeze(applyModelReview({id,brand,name:brand+' '+name,type,source,checkedAt,retailerSource:reviewedRetailerListings[id],detail,tradeoff,region:'US market listing',drinks:brewed, workflow:auto, grind:'Ground coffee', milk:'No milk system', batch:false, simpleCare:null, ...specs}));
 }
-export const machines = [
+export const allMachineSpecs = [
  record('OXO','Brew 8-Cup','oxo-brew-8-cup','Drip',oxo('8-cup-coffee-maker'),'Brew a mug or a thermal carafe from the same drip machine.','Use the basket that matches the amount you want to brew.',{scheduledStart:false,model:'8718800',carafe:'Thermal',capacity:'Up to 8 manufacturer cups',width:7,depth:10.5,height:13.5,batch:true,single:true,simpleCare:true,care:'Cleaning mode; check the instruction manual for descaling.'}),
 // Bambino Plus stainless model dimensions: Target listing A-89311859.
  record('Breville','Bambino Plus','breville-bambino-plus','Espresso',breville('BES500'),'A compact portafilter machine with hands-free milk texturing.','Budget for a separate grinder if you use whole beans.',{tamping:'Hand tamping',width:7.6,depth:12.5,height:12.2,model:'BES500',drinks:espresso, workflow:steps,grind:separate,milk:milkAuto,capacity:'Single or double shot; 64 fl oz tank',single:true,double:true,voltage:'110–120 V',care:'Clean the portafilter and steam wand as directed.'}),
+ record('AeroPress','Original','aeropress-original','Single serve','https://aeropress.com/products/aeropress-coffee-maker','Steep ground coffee and press it through a filter into a sturdy mug.','Heat water separately. This manual press makes one serving at a time.',{model:'Original',capacity:'Up to 10 fl oz',single:true,workflow:hands,voltage:'No power required',care:'Eject the puck and rinse the press.',singleBrew:{groundsSizes:[10],fillEachTime:true,paperFilter:true,manual:true},checkedAt:'2026-12-26'}),
+ record('Chemex','Six Cup Classic','chemex-classic-6','Pour-over','https://chemexcoffeemaker.com/collections/coffeemakers/products/six-cup-classic-chemex','Pour water by hand through a paper filter into the glass carafe.','Each rated cup is 5 fl oz. Allow for the cost of filters and a kettle.',{model:'CM-6A',capacity:'30 fl oz',batch:true,workflow:hands,carafe:'Glass',voltage:'No power required',checkedAt:'2026-12-26'}),
  record('Keurig','K-Slim','keurig-k-slim','Single serve','https://www.keurig.com/Coffee-Makers/K-Slim%E2%84%A2-Single-Serve-Coffee-Maker/p/K-Slim-Single-Serve-Coffee-Maker','A slim capsule brewer with three serving sizes and a removable tank.','Each brew is one serving; check capsule costs for your routine.',{model:'K-Slim',grind:'K-Cup pods',capacity:'8, 10 or 12 fl oz per serving',width:4.76,depth:15.2,height:12.14,openHeight:17.28,single:true,simpleCare:true,care:'Remove the used pod.',
   singleBrew:{podSizes:[8,10,12],reusableFilter:true,tankOz:46,mugClearance:'Up to 7 in with drip tray removed'}}),
 // Fellow's US product page and BR01AAUS manual publish different body dimensions.
@@ -92,6 +97,8 @@ export const machines = [
  record('Breville','Barista Touch Impress','breville-barista-touch-impress','Espresso',breville('BES881'),'On-screen guidance helps with espresso preparation and automatic milk texturing.','The portafilter still needs to be moved and cleaned.',{tamping:'Assisted tamping',width:14.2,depth:13.4,height:16.3,model:'BES881',drinks:espresso,workflow:steps,grind:built,milk:milkAuto,single:true}),
  record('Breville','Oracle Jet','breville-oracle-jet','Espresso',breville('BES985'),'Automated puck preparation and milk texturing in a portafilter machine.','Move the portafilter between stations.',{tamping:'Automatic tamping',model:'BES985',drinks:espresso,workflow:steps,grind:built,milk:milkAuto,single:true}),
  record('Breville','Oracle Touch','breville-oracle-touch','Espresso',breville('BES990'),'A dual-boiler portafilter machine with guided recipes and automated preparation steps.','It takes more counter space than a compact portafilter machine.',{tamping:'Automatic tamping',model:'BES990',drinks:espresso,workflow:steps,grind:built,milk:milkAuto,single:true}),
+ record('Ninja','12-Cup Programmable Brewer','ninja-ce251','Drip','https://www.target.com/p/-/A-76618536','Set up a full pot of ground coffee for the morning or brew a smaller batch.','Choose a pod brewer instead if you prefer individual capsules.',{model:'CE251',batch:true,scheduledStart:true,capacity:'12 manufacturer cups',carafe:'Glass',checkedAt:'2026-12-26'}),
+ record('Ninja','Pods & Grounds Single-Serve Black','ninja-pb051','Single serve','https://www.sharkninja.com/ninja-single-serve-pods-grounds-specialty-coffee-maker-black/PB051.html','Brew a pod or use your own grounds in this black single-serve brewer.','The largest 24 oz serving requires grounds.',{model:'PB051',width:7.36,depth:15.08,height:16.14,podSystem:'K-Cup',care:'Remove the pod or empty and rinse the grounds basket.',singleBrew:{podSizes:[6,8,10,12],groundsSizes:[6,8,10,12,14,18,24],tankOz:56},single:true,pod:true,grind:'Ground coffee and K-Cup-style pods',milk:'Fold-away frother',capacity:'Up to 24 fl oz with grounds',checkedAt:'2026-12-26'}),
  record('Ninja','Specialty Coffee Maker','ninja-cm401','Drip',ninja('ninja-specialty-coffee-maker-with-glass-carafe','CM401'),'Brew several sizes with ground coffee and use a fold-away frother for milk drinks.','The concentrated coffee setting is designed for brewed coffee drinks.',{model:'CM401',capacity:'50 fl oz glass carafe',width:11.14,depth:13.9,height:17.4,voltage:'120 V',batch:true,single:true,carafe:'Glass',milk:'Separate frother attachment'}),
  record('Ninja','DualBrew Pro','ninja-cfp307','Drip',ninja('ninja-dualbrew-pro-specialty-coffee-system','CFP307'),'Brew a carafe with ground coffee or switch to a pod for a single serving.','Keep the grounds basket and pod adapter on hand for the two formats.',{model:'CFP307',capacity:'12 manufacturer cups with grounds',width:11.42,depth:13.19,height:16.93,voltage:'120 V',batch:true,single:true,pod:true,grind:'Ground coffee and pods',carafe:'Glass',milk:'Separate frother attachment'}),
  record('Ninja','Prestige DualBrew','ninja-cfn801','Drip',ninjaPods,'A brewer that combines a ground-coffee system with an espresso capsule system.','Confirm the capsule format before buying supplies.',{model:'CFN801',drinks:[...brewed,...espresso],batch:true,single:true,pod:true,grind:'Ground coffee and espresso capsules',milk:'Separate frother attachment',sourceKind:'catalog'}),
@@ -112,23 +119,48 @@ export const machines = [
  record('Moccamaster','KBGT','moccamaster-kbgt','Drip',moccamaster('kbgt'),'A thermal-carafe drip machine with an automatic brew-basket stop.','Grind beans separately and confirm cabinet clearance.',{scheduledStart:false,model:'KBGT',capacity:'1.25 L thermal carafe',batch:true,carafe:'Thermal'}),
  record('Moccamaster','CDT Grand','moccamaster-cdt-grand','Drip','https://us.moccamaster.com/collections/cafe-office-brewers/products/cdt','A larger thermal-carafe drip brewer for shared coffee.','Choose a smaller brewer if you usually need one cup at a time.',{model:'39340',capacity:'1.8 L / 60 fl oz',batch:true,carafe:'Thermal'}),
 ];
+// Keep retired variants available to the collector without generating shopper routes.
+import {inCatalog,comparableOffers,sellerKey} from './coverage.mjs';
+export const machines=allMachineSpecs.filter(m=>inCatalog(m.id));
+export const findTrackedMachine=id=>allMachineSpecs.find(m=>m.id===id);
 export const findMachine = id => machines.find(item=>item.id===id);
-export const featured = machines.slice(0,3);
-export const singleServeOrder = ['keurig-k-slim','ninja-pb051gn2','moccamaster-cup-one','keurig-k-elite'];
-export const compactKitchenOrder = ['keurig-k-slim','oxo-brew-8-cup','breville-bambino-plus','fellow-aiden','cuisinart-dcc-3200nas','cuisinart-dcc-3400nas'];
+export const featured = ['oxo-brew-8-cup','breville-bambino-plus','ninja-pb051'].map(findMachine);
+export const singleServeOrder = ['aeropress-original','ninja-pb051gn2','moccamaster-cup-one','ninja-pb051'];
+export const compactKitchenOrder = ['ninja-pb051','oxo-brew-8-cup','breville-bambino-plus','fellow-aiden','cuisinart-dcc-3200nas','cuisinart-dcc-3400nas'];
 export const compares = [
  ['breville-bambino','breville-bambino-plus'],
  ['oxo-brew-8-cup','fellow-aiden'],
- ['keurig-k-slim','keurig-k-elite'],
- ['oxo-brew-8-cup','keurig-k-slim'],
+ ['aeropress-original','ninja-pb051'],
+ ['oxo-brew-8-cup','ninja-pb051'],
  ['hamilton-beach-frontfill-5-cup','cuisinart-dcc-3200nas'],
 ];
 export const budgetTiers=[50,100,200,300,500];
 
 // An approved shopping link can be published independently of an authorized quote.
 // Attach an approved listing image as {url, approved, expiresAt?} to the same product record.
-export const merchantLinks = Object.entries(reviewedRetailerListings).map(([productId, listing])=>({...listing, productId, affiliate:false, approved:true}));
+import {additionalListings} from './store-directory.mjs';
+export const merchantLinks = machines.filter(m=>m.retailerSource).map(m=>({...m.retailerSource, productId:m.id, affiliate:false, approved:true})).concat(additionalListings).filter(x=>isRetail(x.url));
+// Keep volatile prices out of generated HTML. Activate after hydration.
 export const offers = [];
+const pilotQuotes=new WeakSet();
+export function isPilotPreview(){
+ return typeof window!=='undefined'&&window.location.origin==='http://127.0.0.1:4492';
+}
+export function replacePilotQuotes(rows){
+ if(!isPilotPreview())return;
+ const incoming=(Array.isArray(rows)?rows:[]).filter(q=>q?.approved===false&&q.status==='matched'&&
+  q.market==='US'&&q.condition==='new'&&q.bundle===false&&q.variant&&q.stock==='In stock'&&
+  q.affiliate===false&&q.model&&q.model===findMachine(q.productId)?.model)
+  .map(q=>({...q,pilot:true}));
+ incoming.forEach(q=>pilotQuotes.add(q));
+ offers.splice(0,offers.length,...offers.filter(q=>!pilotQuotes.has(q)),...incoming);
+}
+export function activateQuotes(){
+ if(offers.length||isPilotPreview())return;
+ offers.push(...approvedQuotes.filter(q=>q.market==='US' && q.condition==='new' &&
+  q.bundle===false && q.model && q.model===findMachine(q.productId)?.model &&
+  q.stock && typeof q.affiliate==='boolean'));
+}
 function validStoreLink(value){
  if(typeof value!=='string'||!/^https:\/\//i.test(value))return false;
  try {
@@ -138,28 +170,37 @@ function validStoreLink(value){
   return false;
  }
 }
-export const activeOffers = (now=Date.now(),records=offers) => records.filter(offer=>
- Boolean(findMachine(offer.productId)) && offer.approved===true &&
- validStoreLink(offer.url) && offer.currency==='USD' &&
- Number.isFinite(offer.price) && offer.price>0 &&
+export const priceExpiry = offer => Math.min(Date.parse(offer.expiresAt),Date.parse(offer.checkedAt)+(offer.snapshot===true?74*3600000:86400000));
+export const validOffers = (now,records) => records.filter(offer=>
+ typeof offer.store==='string' && offer.store.trim() && (offer.market??'US')==='US' &&
+ (offer.condition??'new')==='new' && offer.bundle!==true &&
+ (offer.model==null || offer.model===findMachine(offer.productId)?.model) &&
+ (offer.stock==null || ['in stock','available'].includes(String(offer.stock).trim().toLowerCase())) &&
+ Boolean(findMachine(offer.productId)) && (offer.approved===true || pilotQuotes.has(offer)) &&
+ validStoreLink(offer.url) && isRetail(offer.url) && offer.currency==='USD' &&
+ Number.isFinite(offer.price) && offer.price>0 && offer.price<=1e8 &&
+ Math.abs(offer.price*100-Math.round(offer.price*100))<0.00001 &&
+ (offer.shipping==null||(Number.isFinite(offer.shipping)&&offer.shipping>=0&&offer.shipping<=1e8&&
+  Math.abs(offer.shipping*100-Math.round(offer.shipping*100))<0.00001)) &&
  typeof offer.checkedAt==='string' && typeof offer.expiresAt==='string' &&
- Date.parse(offer.checkedAt)<=now && Date.parse(offer.expiresAt)>now
+ Date.parse(offer.checkedAt)<=now && priceExpiry(offer)>now
 );
+export const activeOffers=(now=Date.now(),records=offers)=>comparableOffers(validOffers(now,records));
 export function offerUnder(max,id,live=activeOffers()){
  return live.some(x=>x.productId===id&&x.price<max);
 }
 
-export function merchantOptions(productId,{now=Date.now(),quotes=offers,links=merchantLinks}={}){
+export function merchantOptions(productId,{now=Date.now(),quotes=activeOffers(now),links=merchantLinks}={}){
  if(!findMachine(productId))return [];
  const hasStore=entry=>typeof entry.store==='string'&&entry.store.trim()!=='';
- const key=entry=>entry.merchantId||entry.store.trim().toLowerCase();
+ const key=sellerKey;
  const approvedImage=entry=>{
   const image=entry?.image;
   if(image?.approved!==true||!validStoreLink(image.url))return null;
   if(image.expiresAt!=null&&!(Date.parse(image.expiresAt)>now))return null;
   return {url:image.url,credit:entry.store};
  };
- const priced=activeOffers(now,quotes).filter(entry=>entry.productId===productId&&hasStore(entry));
+ const priced=validOffers(now,quotes).filter(entry=>entry.productId===productId&&hasStore(entry));
  const activeLinks=new Map();
  for(const entry of links){
   if(entry.productId!==productId||entry.approved!==true||!hasStore(entry)||!validStoreLink(entry.url))continue;
@@ -169,7 +210,12 @@ export function merchantOptions(productId,{now=Date.now(),quotes=offers,links=me
   if(!activeLinks.has(seller))activeLinks.set(seller,entry);
  }
  const pricedSellers=new Set(priced.map(key));
- const withPrice=priced.map(entry=>{
+ const unique = new Map();
+ for(const entry of priced){
+   const previous=unique.get(key(entry));
+   if(!previous||Date.parse(previous.checkedAt)<Date.parse(entry.checkedAt))unique.set(key(entry),entry);
+ }
+ const withPrice=[...unique.values()].map(entry=>{
   const option={...entry};
   delete option.image;
   const image=approvedImage(entry)||approvedImage(activeLinks.get(key(entry)));
@@ -180,5 +226,5 @@ export function merchantOptions(productId,{now=Date.now(),quotes=offers,links=me
   const image=approvedImage(entry);
   return image?{...option,image}:option;
  });
- return [...withPrice,...withoutPrice];
+ return [...withPrice.sort((a,b)=>a.price-b.price||a.store.localeCompare(b.store)),...withoutPrice];
 }

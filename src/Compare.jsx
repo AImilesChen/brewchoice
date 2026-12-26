@@ -1,8 +1,12 @@
+import {storedOffer,readDraft,saveDraft} from './price-notes.mjs';
+import {journey} from './journey.mjs';
+import {searchMachines} from './discovery.mjs';
 import React, {useEffect, useRef, useState} from 'react';
+import {bodyLabel,bodyRange} from './kitchen-fit.mjs';
 import {ArrowRight, ImageSquare, MagnifyingGlass, Plus, X} from '@phosphor-icons/react';
 import {A, Button, IconButton, SectionHead} from './ui.jsx';
 import {machinePath, toolPath} from './cards.jsx';
-import {categories, findMachine, machines, merchantOptions} from './catalog.mjs';
+import {categories, findMachine, merchantOptions} from './catalog.mjs';
 import {comparisonGuides, comparisonUrl, dualDimensions, examplePair, knownDifference, ownershipCost, pairPath, parseComparisonHash} from './compare.mjs';
 import './compare.css';
 
@@ -15,22 +19,26 @@ const modelIllustrations={
   'hamilton-beach-frontfill-5-cup':'budget-basic-drip.webp',
 };
 const exampleFit={
-  'keurig-k-slim':'One quick cup at a time',
+  'ninja-pb051':'One quick cup at a time',
   'oxo-brew-8-cup':'A mug or a pot to share',
 };
 const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 const displaySpec=(item,key)=>item[key]??null;
+function sizeLabel(item,key){
+ const range=bodyRange(item,key);
+ return range && range.min!==range.max?bodyLabel(item,key)+' (varies)':dualDimensions(item[key]);
+}
 const quickRows=[
   ['Brewing style',item=>item.type],['Coffee format',item=>item.grind],
-  ['Serving size',item=>item.capacity??null],['Carafe',item=>item.carafe??null],
+  ['Milk system',item=>item.milk],['Body width',item=>sizeLabel(item,'width')],['Trade-off',item=>item.tradeoff],
 ];
 const specifications=[
   ['Brewing & capacity',[
-    ['Model',item=>item.model],['Brew style',item=>item.type],['Capacity',item=>displaySpec(item,'capacity')],
-    ['Coffee format',item=>item.grind],['Milk system',item=>item.milk],['Tamping',item=>item.tamping],['Carafe',item=>displaySpec(item,'carafe')],['Workflow',item=>item.workflow],
+    ['Model',item=>item.model],['Brew style',item=>item.type],['Capacity',item=>displaySpec(item,'capacity')],['Water reservoir',item=>item.reservoir],['Bean hopper',item=>item.hopper],['Drinks',item=>item.drinks.join(', ')],
+    ['Coffee format',item=>item.grind],['Milk system',item=>item.milk],['Tamping',item=>item.tamping],['Carafe',item=>item.carafe??(item.type==='Espresso'||item.type==='Super-automatic'?'Not applicable':null)],['Workflow',item=>item.workflow],
   ]],
   ['Size & daily care',[
-    ['Body width',item=>dualDimensions(item.width)],['Depth',item=>dualDimensions(item.depth)],['Height',item=>dualDimensions(item.height)],
+    ['Body width',item=>sizeLabel(item,'width')],['Depth',item=>sizeLabel(item,'depth')],['Height',item=>sizeLabel(item,'height')],
     ['Voltage',item=>displaySpec(item,'voltage')],['Routine care',item=>displaySpec(item,'care')],
   ]],
   ['Price & sources',[['Current U.S. price',(_,offer)=>offer?.price??null]]],
@@ -80,8 +88,8 @@ function ModelPicker({picker,products,onCancel,onPick}){
     resetFilters();
     onCancel();
   }
-  const matches=picker?machines.filter(item=>!products.some(product=>product.id===item.id)&&
-    (!type||item.type===type)&&[item.name,item.model,item.type].some(value=>value?.toLowerCase().includes(query.trim().toLowerCase()))):[];
+  const matches=picker?searchMachines(query).filter(item=>!products.some(product=>product.id===item.id)&&
+    (!type||item.type===type)):[];
   return <dialog className="compare-picker" ref={dialog} aria-labelledby="compare-picker-title"
     onCancel={dismiss}>
     {picker&&<>
@@ -117,15 +125,17 @@ function ModelCard({item,index,editable,onReplace,onRemove,offer,isExample}){
         <IconButton label={'Remove '+item.name} onClick={onRemove}><X size={16} aria-hidden="true"/></IconButton>
       </div>}
     </div>
-    <ModelPhoto item={item} caption lazy={false}/>
+    {(item.image||offer?.image)&&<ModelPhoto item={item} caption lazy={false}/>}
     <div className="compare-model-copy">
       <p className="compare-highlight">{item.type}</p>
       <h2><A to={machinePath(item.id)}>{item.name}</A></h2>
       {isExample&&<p className="compare-fit">{exampleFit[item.id]}</p>}
+      <p className="small">{item.model}</p>
+      <p>{item.tradeoff}</p>
       <p>{[item.grind,item.capacity].filter(Boolean).join(' · ')}</p>
       <div className="compare-model-actions">
         <A to={machinePath(item.id)} className="text-link">View model details <ArrowRight size={16} aria-hidden="true"/></A>
-        {offer&&<A className="text-link" to={offer.url} rel={offer.affiliate?'sponsored nofollow':undefined}>
+        {offer?.price!=null?<><A className="text-link" to={machinePath(item.id)+'#stores'}>From {usd.format(offer.price)} · Compare stores →</A><A className="text-link" to={machinePath(item.id)+'#history'}>Price history →</A></>:merchantOptions(item.id).length>1?<A className="text-link" to={machinePath(item.id)+'#stores'}>Check {merchantOptions(item.id).length} stores →</A>:offer&&<A className="text-link" onClick={()=>journey('store_click',{id:item.id,store:offer.store})} to={offer.url} rel={offer.affiliate?'sponsored nofollow':undefined}>
           {offer.price!=null?usd.format(offer.price)+' at '+offer.store:'Check price at '+offer.store}
           <ArrowRight size={16} aria-hidden="true"/></A>}
       </div>
@@ -137,7 +147,7 @@ function ModelCard({item,index,editable,onReplace,onRemove,offer,isExample}){
 function ComparisonTable({products,offers,differences=false,quick=false}){
   const groups=(quick?[[null,quickRows]]:specifications).map(([section,rows])=>[section,
     rows.map(([label,read])=>[label,products.map(item=>read(item,offers[item.id]))])
-      .filter(([label,values])=>(label!=='Tamping'||values.some(Boolean))&&(!differences||knownDifference(values)))]).filter(([,rows])=>rows.length>0);
+      .filter(([label,values])=>(label==='Current U.S. price'||values.some(value=>value!=null && value!=='Not applicable'))&&(!differences||knownDifference(values)))]).filter(([,rows])=>rows.length>0);
   return <>
     {differences&&groups.length===0&&<p className="compare-note" role="status">No verified differences in the listed specifications.</p>}
     {products.length>2&&<p className="compare-scroll-hint">Scroll the table to see all models.</p>}
@@ -146,7 +156,7 @@ function ComparisonTable({products,offers,differences=false,quick=false}){
       <table>
         <colgroup><col className="compare-feature-col"/>{products.map(item=><col key={item.id}/>)}</colgroup>
         <thead><tr><th scope="col">Feature</th>{products.map(item=><th scope="col" key={item.id}>
-          {!quick&&<ModelPhoto item={item}/>}
+          {!quick&&(item.image||offers[item.id]?.image)&&<ModelPhoto item={item}/>}
           <A to={machinePath(item.id)}>{item.name}</A>
         </th>)}</tr></thead>
         {groups.map(([section,rows])=><tbody key={section??'quick'}>
@@ -159,7 +169,7 @@ function ComparisonTable({products,offers,differences=false,quick=false}){
           })}</tr>)}
         </tbody>)}
         {!quick&&<tbody><tr><th scope="row">Source</th>{products.map(item=><td key={item.id}>
-          <A className="text-link" to={item.retailerSource?.url ?? machinePath(item.id)+'#sources'}>{item.retailerSource?.store ?? 'Model references'} <ArrowRight size={15} aria-hidden="true"/></A>
+          <A className="text-link" to={machinePath(item.id)+'#sources'}>Model references <ArrowRight size={15} aria-hidden="true"/></A>
           <small>Reviewed <time dateTime={item.retailerSource?.checkedAt ?? item.checkedAt}>{item.retailerSource?.checkedAt ?? item.checkedAt}</time></small>
         </td>)}</tr></tbody>}
       </table>
@@ -167,35 +177,80 @@ function ComparisonTable({products,offers,differences=false,quick=false}){
   </>;
 }
 
-function CostComparison({products}){
+export function CostComparison({products,example=false}){
   const [years,setYears]=useState('3');
   const [cups,setCups]=useState('2');
   const [entries,setEntries]=useState({});
-  const fields=[['purchase','Machine price (USD)'],['supplies','Supplies per cup (USD)'],['annual','Other annual costs (USD, optional)']];
-  const costs=products.map(item=>ownershipCost({...entries[item.id],years,cups}));
+  const [ready,setReady]=useState(false);
+  const [,refresh]=useState(0);
+  const single=products.length===1;
+  const ids=products.map(m=>m.id).join(',');
+  useEffect(()=>{
+    const load=()=>{
+      const common=readDraft('routine');
+      if(['1','3','5'].includes(common.years))setYears(common.years);
+      if(typeof common.cups==='string')setCups(common.cups);
+      setReady(true);
+      setEntries(readDraft('costs'));
+      refresh(n=>n+1);
+    };
+    load();
+    const refreshNotes=()=>refresh(n=>n+1);
+    window.addEventListener('brewchoice:notes',refreshNotes);
+    window.addEventListener('pageshow',load);
+    return ()=>{window.removeEventListener('brewchoice:notes',refreshNotes);window.removeEventListener('pageshow',load)};
+  },[]);
+  function routine(nextCups,nextYears){
+    setCups(nextCups);setYears(nextYears);
+    saveDraft('routine',{years:nextYears,cups:nextCups});
+  }
+  function edit(id,field,value){
+    const updated={...entries,[id]:{...entries[id],[field]:value}};
+    if(value===undefined)delete updated[id][field];
+    setEntries(updated);saveDraft('costs',updated);
+  }
+  const fields=[['purchase','Machine price ($)'],['supplies','Supplies per cup ($)'],['accessories','Setup extras ($)'],['annual','Annual upkeep ($)']];
+  const estimates=products.map(item=>{
+    const stores=merchantOptions(item.id);
+    const own=ready&&storedOffer(item,stores);
+    const quote=stores.find(x=>x.price!==null);
+    const draft=entries[item.id]??{};
+    const purchase=own?own.amount/100:quote?.price;
+    const source=own?'Your entry at '+own.store+(own.includesShipping?' including shipping':' before shipping'):quote?'Current item price at '+quote.store:null;
+    return {purchase,source,...draft};
+  });
+  const costs=estimates.map(data=>ownershipCost({...data,years,cups}));
+  const hasCost=costs.some(Boolean)&&!example;
+  useEffect(()=>{if(hasCost)journey('cost_result',{count:products.length})},[hasCost,ids]);
+  useEffect(()=>{if(!single&&!example)journey('compare',{count:products.length})},[ids,example]);
   const twoTotals=costs.length===2&&costs.every(Boolean);
-  return <section id="ownership" className="compare-section"><div className="shell compare-panel">
-    <SectionHead title="Compare Ownership Costs" body="Use the same daily routine for each machine, then compare the estimated total."/>
+  return <section id="ownership" className={'compare-section'+(single?' one-cost compare-page':'')}><div className={single?'compare-panel':'shell compare-panel'}>
+    <SectionHead title={single?"What will it cost to own?":"Compare Ownership Costs"} body="Include a grinder or other one-time purchases in setup extras. Leave optional extras and upkeep blank to exclude them."/>
     <div className="compare-calculator">
       <div className="compare-cost-common">
-        <label>Cups per day<input type="number" min=".01" step=".01" value={cups} onChange={event=>setCups(event.target.value)}/></label>
-        <label>Ownership period<select value={years} onChange={event=>setYears(event.target.value)}>
+        <label>Cups per day<input type="number" min=".01" step=".01" value={cups} onChange={event=>routine(event.target.value,years)}/></label>
+        <label>Ownership period<select value={years} onChange={event=>routine(cups,event.target.value)}>
           <option value="1">1 year</option><option value="3">3 years</option><option value="5">5 years</option>
         </select></label>
       </div>
       <div className="compare-cost-grid">{products.map((item,index)=><article className="compare-cost-model" key={item.id}>
-        <div className="compare-cost-title"><ModelPhoto item={item}/><h3>{item.name}</h3></div>
+        <div className="compare-cost-title">{item.image&&<ModelPhoto item={item}/>}<h3>{item.name}</h3></div>
+          {estimates[index].source&&<p className="small">
+            {entries[item.id]?.purchase!=null?<button type="button" className="text-link" onClick={()=>edit(item.id,'purchase',undefined)}>Use {estimates[index].source.toLowerCase()}</button>:estimates[index].source}
+          </p>}
+          {!single&&<A className="text-link" to={machinePath(item.id)+'#stores'}>Compare stores →</A>}
         <div className="compare-cost-fields">{fields.map(([field,label])=><label key={field}>{label}
-          <input type="number" step=".01" min="0" value={entries[item.id]?.[field]??''}
-            onChange={event=>{const value=event.target.value;setEntries(current=>({...current,[item.id]:{...current[item.id],[field]:value}}));}}/>
+          <input type="number" step=".01" min="0" value={estimates[index][field]??''} onChange={e=>edit(item.id,field,e.target.value)} />
         </label>)}</div>
+        <A className="text-link" to={'/tools/coffee-cost-calculator/?model='+item.id}>Calculate supplies per cup →</A>
         {costs[index]?<div className="compare-cost-result" aria-live="polite"><strong>{usd.format(costs[index].total)}</strong>
           <p>{usd.format(costs[index].perCup)} per cup over {years} {years==='1'?'year':'years'}</p></div>:
-          <p className="small" aria-live="polite">Enter the machine price and supplies per cup.</p>}
+          <p className="small" aria-live="polite">{estimates[index].purchase>0?'Enter supplies per cup to estimate ownership costs.':'Enter the machine price and supplies per cup.'}</p>}
       </article>)}</div>
       <div className="compare-cost-foot">
         {twoTotals&&<strong>Difference over {years} {years==='1'?'year':'years'} · {usd.format(Math.abs(costs[0].total-costs[1].total))}</strong>}
-        <p>Use other annual costs for maintenance and energy. Blank optional costs contribute $0 to the estimate.</p>
+        <p>Totals use 365 days per year. Include coffee, pods and filters only once. No tax is added.</p>
+        <button type="button" className="text-link" onClick={()=>{const next={...entries};products.forEach(m=>delete next[m.id]);saveDraft('costs',next);setEntries(next);routine('2','3')}}>Reset cost inputs</button>
       </div>
     </div>
   </div></section>;
@@ -310,7 +365,7 @@ export function Compare({initialPair,selection,setSelection,savedCompare,saveCom
         <ComparisonTable products={products} offers={offers} differences={diff}/>
         <p className="compare-note">Confirm the exact regional model and leave room to open the lid and remove the carafe or water tank.</p>
       </div></section>
-      <CostComparison products={products}/>
+      <CostComparison products={products} example={isExample}/>
     </>}
     <CompareReading currentPath={currentPath}/>
   </div>;

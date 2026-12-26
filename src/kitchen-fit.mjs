@@ -3,6 +3,18 @@ export const fitDimensions = [
 ];
 
 export const INCH_TO_CM = 2.54;
+export function bodyRange(model,axis){
+ const value=positiveMeasurement(model[axis]);
+ if(value===null)return null;
+ const other=positiveMeasurement(model.alternateFootprint?.[axis])??value;
+ return {min:Math.min(value,other),max:Math.max(value,other)};
+}
+export function bodyLabel(model,axis){
+ const range=bodyRange(model,axis);
+ if(!range)return null;
+ const fmt=n=>Number(n.toFixed(3));
+ return (range.min===range.max?fmt(range.min):fmt(range.min)+'–'+fmt(range.max))+' in';
+}
 export const kitchenFitToolPath = '/tools/kitchen-fit/';
 
 export function positiveMeasurement(value){

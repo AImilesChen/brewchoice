@@ -31,7 +31,6 @@
 .single-serve-buying-page .buying-catalog-card .buying-photo img { height:161px; }
 .single-serve-buying-page .buying-catalog-card .buying-photo figcaption { padding-bottom:8px; }
 .single-serve-buying-page .buying-catalog-copy h3 { min-height:2.2em; font-size:22px; }
-.single-serve-buying-page .buying-catalog-copy>.buying-link { font-size:14px; }
 .single-serve-catalog-tail { display:flex; align-items:baseline; justify-content:flex-end; gap:12px; margin-top:23px; }
 
 .single-serve-cost { background:#f3ebe2; border-block:1px solid var(--buying-line); }
@@ -85,7 +84,8 @@
   .single-serve-buying-page .buying-hero-actions .button { font-size:14px; padding-inline:9px; }
   .single-serve-buying-page .buying-picks { padding-top:27px; }
   .single-serve-buying-page .buying-pick { display:flex; }
-  .single-serve-buying-page .buying-pick .buying-photo { padding:10px; border-right:0; border-bottom:1px solid var(--buying-line); }
+  .single-serve-buying-page .buying-pick .card-media { border-right:0; border-bottom:1px solid var(--buying-line); }
+  .single-serve-buying-page .buying-pick .buying-photo { padding:10px; }
   .single-serve-buying-page .buying-pick .buying-photo img { height:186px; }
   .single-serve-buying-page .buying-pick-copy { padding:15px 17px 17px; }
   .single-serve-buying-page .buying-pick-copy h3 { font-size:23px; min-height:0; }

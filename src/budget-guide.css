@@ -40,7 +40,6 @@
 .budget-card p { font-size:17px; margin-bottom:15px; }
 .budget-card-actions, .budget-list-actions { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:8px; }
 .budget-card-actions { margin-top:auto; }
-.budget-card-actions .budget-view { padding:8px 10px; min-height:44px; font-size:15px; gap:6px; }
 .budget-quote { padding-top:8px; border-top:1px solid var(--budget-line); }
 .budget-quote strong { color:var(--ink); }
 .budget-quote span { display:block; font-size:14px; }

@@ -1,7 +1,7 @@
 import React, {useRef, useState} from 'react';
-import {ArrowDown, ArrowRight, ArrowUpRight, ImageSquare} from '@phosphor-icons/react';
+import {ArrowDown, ArrowRight, ImageSquare} from '@phosphor-icons/react';
 import {A, Button, CompareToggle, Empty} from './ui.jsx';
-import {machinePath} from './cards.jsx';
+import {CardShop, machinePath} from './cards.jsx';
 import {findMachine, machines, merchantOptions} from './catalog.mjs';
 import {comparisonUrl} from './compare.mjs';
 import './buying-category.css';
@@ -13,7 +13,7 @@ export function BuyingLink({to, children, ...props}){
   return <A className="buying-link" to={to} {...props}>{children}<ArrowRight size={17} aria-hidden="true"/></A>;
 }
 
-export function BuyingModelPhoto({item, thumbnail=false, featured=false, href, sponsored, preview, illustration}){
+export function BuyingModelPhoto({item, thumbnail=false, featured=false, href, sponsored, preview, illustration, controls}){
   const [failed,setFailed] = useState([]);
   const listing = merchantOptions(item.id).find(option=>option.image&&!failed.includes(option.image.url))?.image;
   const exact = [listing?.url, item.image, preview].find(src=>src&&!failed.includes(src));
@@ -28,10 +28,11 @@ export function BuyingModelPhoto({item, thumbnail=false, featured=false, href, s
   if(thumbnail)return <span className="buying-table-photo">{image}
     {src&&!exact&&<small>Brewing style illustration</small>}
   </span>;
-  return <figure className="buying-photo">
+  const figure = <figure className="buying-photo">
     {href?<A to={href} rel={sponsored} aria-label={'View '+item.name}>{image}</A>:image}
     {src&&!exact&&<figcaption>Brewing style illustration</figcaption>}
   </figure>;
+  return controls?<div className="card-media">{figure}<div className="card-choices">{controls}</div></div>:figure;
 }
 
 export function CardOffer({merchant}){
@@ -47,23 +48,16 @@ function PickCard({pick,preview,facts,selected,onCompare}){
   const details = machinePath(item.id);
   const sponsored = merchant?.affiliate?'sponsored nofollow':undefined;
   return <article className="buying-card buying-pick">
-    <BuyingModelPhoto item={item} featured href={merchant?.url??details} sponsored={sponsored} preview={preview} illustration={illustration}/>
+    <BuyingModelPhoto item={item} featured href={merchant?.url??details} sponsored={sponsored} preview={preview}
+      illustration={illustration} controls={onCompare&&<CompareToggle item={item} selected={selected} onCompare={onCompare}/>}/>
     <div className="buying-pick-copy">
       <p className="buying-fit">{label}</p>
-      <h3>{item.name}</h3>
+      <h3><A className="card-model-link" to={details}>{item.name}</A></h3>
       <p className="buying-reason">{reason}</p>
       {facts&&<p className="buying-facts">{facts(item)}</p>}
       <p className="buying-note"><strong>Keep in mind</strong> {note??item.tradeoff}</p>
       <CardOffer merchant={merchant}/>
-      <div className="buying-actions">
-        {merchant
-          ? onCompare
-            ? <A className="buying-link" to={merchant.url} rel={sponsored}>View at {merchant.store}<ArrowUpRight size={16} aria-hidden="true"/></A>
-            : <><Button to={merchant.url} rel={sponsored}>View at {merchant.store}<ArrowUpRight size={16} aria-hidden="true"/></Button>
-              <BuyingLink to={details}>Model details</BuyingLink></>
-          : <Button kind="secondary" to={details}>View model details<ArrowRight size={16} aria-hidden="true"/></Button>}
-        {onCompare&&<CompareToggle item={item} selected={selected} onCompare={onCompare}/>}
-      </div>
+      {merchant&&<div className="buying-actions"><CardShop item={item} merchant={merchant}/></div>}
     </div>
   </article>;
 }
@@ -117,19 +111,14 @@ function CatalogCard({item, highlight, selected, onCompare, preview, facts, illu
   const sponsored = merchant?.affiliate?'sponsored nofollow':undefined;
   const [, name, description] = highlight??[];
   return <article className="buying-card buying-catalog-card">
-    <BuyingModelPhoto item={item} href={merchant?.url??details} sponsored={sponsored} preview={preview} illustration={illustration}/>
+    <BuyingModelPhoto item={item} href={merchant?.url??details} sponsored={sponsored} preview={preview} illustration={illustration}
+      controls={<CompareToggle item={item} selected={selected} onCompare={onCompare}/>}/>
     <div className="buying-catalog-copy">
-      <h3>{name??item.name}</h3>
+      <h3><A className="card-model-link" to={details}>{name??item.name}</A></h3>
       <p>{description??item.detail}</p>
       {facts&&<p className="buying-facts">{facts(item)}</p>}
       <CardOffer merchant={merchant}/>
-      <div className="buying-actions">
-        {merchant
-          ? <A className="buying-link" to={merchant.url} rel={sponsored}>View at {merchant.store}<ArrowUpRight size={16} aria-hidden="true"/></A>
-          : <BuyingLink to={details}>View model details</BuyingLink>}
-        <CompareToggle item={item} selected={selected} onCompare={onCompare}/>
-      </div>
-      {merchant&&<BuyingLink to={details}>Model details</BuyingLink>}
+      {merchant&&<div className="buying-actions"><CardShop item={item} merchant={merchant}/></div>}
     </div>
   </article>;
 }

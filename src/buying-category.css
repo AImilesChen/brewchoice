@@ -40,6 +40,8 @@
 .buying-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
 
 .buying-card { display:flex; flex-direction:column; overflow:hidden; min-width:0; background:white; border:1px solid var(--buying-line); border-radius:12px; }
+.buying-card .card-media { background:#f5f1ed; border-bottom:1px solid var(--buying-line); }
+.buying-card .card-media .buying-photo { border:0; }
 .buying-photo { display:grid; align-content:center; min-width:0; margin:0; background:#f5f1ed; border-bottom:1px solid #e8dfd6; }
 .buying-photo a { display:block; }
 .buying-photo a:focus-visible { outline-offset:-4px; }
@@ -128,6 +130,9 @@
   .buying-heading { margin-bottom:19px; }
   .buying-grid { grid-template-columns:1fr; gap:13px; }
   .buying-card { display:grid; grid-template-columns:minmax(86px,31%) minmax(0,1fr); }
+  .buying-card .card-media { border-bottom:0; border-right:1px solid var(--buying-line); }
+  .buying-card .card-choices { justify-content:center; padding-inline:1px; }
+  .buying-card .compare-toggle { gap:4px; padding-inline:2px; }
   .buying-card .buying-photo { padding:5px; border-bottom:0; border-right:1px solid #e8dfd6; }
   .buying-card .buying-photo img { height:144px; padding:0; }
   .buying-photo-missing { min-height:110px; padding:5px 1px; }

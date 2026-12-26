@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS observations (
+ page TEXT PRIMARY KEY, product TEXT NOT NULL, store TEXT NOT NULL, checked TEXT NOT NULL,
+ data TEXT NOT NULL, last_good INTEGER
+);
+CREATE TABLE IF NOT EXISTS price_history (
+ page TEXT NOT NULL, checked TEXT NOT NULL, cents INTEGER NOT NULL, PRIMARY KEY(page,checked)
+);
+CREATE TABLE IF NOT EXISTS scans (
+ host TEXT PRIMARY KEY, scanned TEXT NOT NULL, full_scan TEXT, pages INTEGER NOT NULL, errors TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS locks (job TEXT PRIMARY KEY, until_ms INTEGER NOT NULL, owner TEXT NOT NULL);

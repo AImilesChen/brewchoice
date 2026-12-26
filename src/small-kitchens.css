@@ -63,8 +63,11 @@
 .compact-result-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
 .compact-result-grid:has(> :nth-child(2):last-child),.compact-result-grid:has(> :nth-child(4):last-child) { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .compact-result-grid:has(> :only-child) { grid-template-columns:minmax(0,635px); }
-.compact-result-card { display:grid; grid-template-columns:minmax(84px,30%) minmax(0,1fr); border:1px solid var(--buying-line); border-radius:9px; min-width:0; overflow:hidden; }
-.compact-result-card .buying-photo { align-items:center; border-bottom:0; border-right:1px solid var(--buying-line); padding:8px 4px; }
+.compact-result-card { display:grid; grid-template-columns:minmax(87px,30%) minmax(0,1fr); border:1px solid var(--buying-line); border-radius:9px; min-width:0; overflow:hidden; }
+.compact-result-card .card-media { background:#f5f1ed; border-right:1px solid var(--buying-line); }
+.compact-result-card .buying-photo { align-items:center; border:0; padding:8px 4px; }
+.compact-result-card .card-choices { justify-content:center; padding-inline:1px; }
+.compact-result-card .compare-toggle { font-size:13px; gap:4px; padding-inline:2px; }
 .compact-result-card .buying-photo img { height:116px; padding:0; }
 .compact-result-card .buying-photo figcaption { font-size:11px; padding-inline:2px; line-height:1.25; }
 .compact-result-copy { min-width:0; padding:13px; display:flex; flex-direction:column; gap:6px; }
@@ -76,8 +79,8 @@
 .compact-result-copy .listed { color:#255447; }
 .compact-result-copy .check { color:#68510d; }
 .compact-result-copy .over,.compact-result-copy .compact-shortfall { color:#943c28; }
-.compact-result-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:auto; padding-top:5px; }
-.compact-result-actions .buying-link { font-size:14px; }
+.compact-fit-link { align-self:start; min-height:36px; font-size:14px; }
+.compact-result-copy .buying-actions { padding-top:5px; }
 .compact-empty { margin-top:15px; }
 #compact-kitchen-results { scroll-margin-top:20px; }
 .compact-kitchen-page .buying-swipe { display:none; }
@@ -138,7 +141,8 @@
   .compact-mark-depth { top:74%; }
   .compact-kitchen-page .buying-picks { padding-top:29px; }
   .compact-kitchen-page .buying-pick { display:flex; }
-  .compact-kitchen-page .buying-pick .buying-photo { padding:9px; border-right:0; border-bottom:1px solid var(--buying-line); }
+  .compact-kitchen-page .buying-pick .card-media { border-right:0; border-bottom:1px solid var(--buying-line); }
+  .compact-kitchen-page .buying-pick .buying-photo { padding:9px; }
   .compact-kitchen-page .buying-pick .buying-photo img { height:190px; }
   .compact-kitchen-page .buying-pick-copy { padding:15px 17px 17px; }
   .compact-kitchen-page .buying-pick-copy h3 { font-size:23px; }

@@ -1,0 +1,422 @@
+[
+  {
+    "productId": "breville-bambino",
+    "brand": "Breville",
+    "model": "BES450",
+    "variant": "BES450BSS1BUS1",
+    "pages": [
+      [
+        "Coffee Bros.",
+        "https://coffeebros.com/products/bambino-brushed-stainless-steel"
+      ],
+      [
+        "Cook's Warehouse",
+        "https://cookswarehouse.com/products/bambino-espresso-brv?country=US"
+      ],
+      [
+        "Counter Culture Coffee",
+        "https://counterculturecoffee.com/products/the-bambino%E2%84%A2?country=US"
+      ],
+      [
+        "Espresso Outlet",
+        "https://espressooutlet.com/products/the-bambino%C2%AE-by-breville?country=US"
+      ],
+      [
+        "Home and Kitchen",
+        "https://home-and-kitchent.mybigcommerce.com/breville-bambino-brushed-stainless-steel/"
+      ],
+      [
+        "House of Keacher",
+        "https://houseofkeacher.com/products/breville-bambino-espresso-machine?country=US"
+      ],
+      [
+        "Jumbo Industrial",
+        "https://jumboindustrial.com/products/breville-bambino-espresso-machine-stainless-steel/?country=US"
+      ]
+    ]
+  },
+  {
+    "productId": "breville-bambino-plus",
+    "brand": "Breville",
+    "model": "BES500",
+    "variant": "BES500BSS1BUS1",
+    "pages": [
+      [
+        "Coffee Bros.",
+        "https://coffeebros.com/products/breville-bambino-plus-espresso-machine-54mm-auto-frothing"
+      ],
+      [
+        "Cook's Warehouse",
+        "https://cookswarehouse.com/products/bambino-plus-espresso-brv?country=US"
+      ],
+      [
+        "Espresso Outlet",
+        "https://espressooutlet.com/products/the-bambino%C2%AE-plus?country=US"
+      ],
+      [
+        "House of Keacher",
+        "https://houseofkeacher.com/products/breville-bambino-plus-espresso-machine?country=US"
+      ],
+      [
+        "Kitchen Clique",
+        "https://shopkitchenclique.com/products/breville-bambino-plus-bes500bss1bus1?country=US"
+      ]
+    ]
+  },
+  {
+    "productId": "breville-barista-express",
+    "brand": "Breville",
+    "model": "BES870XL",
+    "variant": "BES870XL",
+    "pages": [
+      [
+        "Coffee Bros.",
+        "https://coffeebros.com/products/breville-barista-express-espresso-machine-bes870xl-54mm-grinder-included"
+      ],
+      [
+        "Dealora Kitchen",
+        "https://dealorakitchen.com/products/breville-barista-express-espresso-machine/?country=US"
+      ],
+      [
+        "Espresso Outlet",
+        "https://espressooutlet.com/products/the-barista-express%E2%84%A2-by-breville?country=US"
+      ],
+      [
+        "Home and Kitchen",
+        "https://home-and-kitchent.mybigcommerce.com/breville-the-barista-express-espresso-machine-with-15-bars-of-pressure-milk-frother-and-integrated-grinder-stainless-steel/"
+      ],
+      [
+        "House of Keacher",
+        "https://houseofkeacher.com/products/breville-barista-express-espresso-machine?country=US"
+      ],
+      [
+        "Kitchen Clique",
+        "https://shopkitchenclique.com/products/breville-barista-express-bes870xl?country=US"
+      ]
+    ]
+  },
+  {
+    "productId": "fellow-aiden",
+    "brand": "Fellow",
+    "model": "Aiden",
+    "variant": "EBRMB-NA",
+    "pages": [
+      [
+        "FreeForm Coffee",
+        "https://freeformcoffee.com/products/fellow-aiden-precision-coffee-maker?country=US"
+      ],
+      [
+        "House of Keacher",
+        "https://houseofkeacher.com/products/fellow-aiden-precision-coffee-maker?country=US"
+      ],
+      [
+        "Prima Coffee",
+        "https://prima-coffee.com/equipment/fellow-products/ebrmb-na-fe-pr-pp"
+      ]
+    ]
+  },
+  {
+    "productId": "oxo-brew-8-cup",
+    "brand": "OXO",
+    "model": "8718800",
+    "variant": "8718800",
+    "pages": [
+      [
+        "Barsonist",
+        "https://barsonist.com/products/oxo-brew-8-cup-coffee-maker-sca-certified-thermal-carafe?country=US"
+      ],
+      [
+        "Gillespie Coffee",
+        "https://gillespie.coffee/products/oxo-8-cup-coffee-maker?country=US"
+      ],
+      [
+        "Kitchen Clique",
+        "https://shopkitchenclique.com/collections/100-499/products/oxo-brew-8-cup-coffee-maker-single-serve-carafe"
+      ],
+      [
+        "Savorista",
+        "https://savorista.com/products/oxo-8-cup-coffee-maker"
+      ]
+    ]
+  },
+  {
+    "productId": "cuisinart-dcc-3200nas",
+    "brand": "Cuisinart",
+    "model": "DCC-3200NAS",
+    "variant": "DCC-3200NAS",
+    "pages": [
+      [
+        "CDA Gourmet",
+        "https://cdagourmet.com/products/14-cup-programmable-coffee-maker?country=US"
+      ],
+      [
+        "House of Keacher",
+        "https://houseofkeacher.com/products/cuisinart-perfectemp-14-cup-programmable-coffee-maker?country=US"
+      ],
+      [
+        "MoaBrew",
+        "https://moabrew.com/products/b00mvwgqx0"
+      ],
+      [
+        "Supply Home Mart",
+        "https://supplyhomemart.mybigcommerce.com/cuisinart-perfectemp-14-cup-programmable-coffee-maker/"
+      ]
+    ]
+  },
+  {
+    "productId": "ninja-pb051",
+    "brand": "Ninja",
+    "model": "PB051",
+    "variant": "PB051",
+    "pages": [
+      [
+        "Factory Hardware Store",
+        "https://factoryhardwarestore.com/products/ninja-24-oz-black-single-serve-coffee-maker"
+      ],
+      [
+        "Home and Kitchen",
+        "https://home-and-kitchent.mybigcommerce.com/ninja-pods-grounds-specialty-single-serve-iced-coffee-maker-k-cup-pod-compatible-with-foldaway-milk-frother-black/"
+      ],
+      [
+        "National Hardware Group",
+        "https://nationalhardwaregroup.com/products/ninja-24-oz-black-single-serve-coffee-maker"
+      ]
+    ]
+  },
+  {
+    "productId": "breville-barista-touch",
+    "brand": "Breville",
+    "model": "BES880",
+    "variant": "BES880BSS1BUS1",
+    "pages": [
+      [
+        "Coffee Bros.",
+        "https://coffeebros.com/products/barista-touch-brushed-stainless-steel?country=US"
+      ],
+      [
+        "Cook's Warehouse",
+        "https://cookswarehouse.com/products/880-barista-touch-brv?country=US"
+      ],
+      [
+        "House of Keacher",
+        "https://houseofkeacher.com/products/breville-barista-touch-espresso-machine"
+      ],
+      [
+        "Kitchen Clique",
+        "https://shopkitchenclique.com/products/breville-barista-touch-bes880bss1bus1?country=US"
+      ]
+    ]
+  },
+  {
+    "productId": "breville-barista-pro",
+    "brand": "Breville",
+    "model": "BES878",
+    "variant": "BES878BSS1BUS1",
+    "pages": [
+      [
+        "Dealora Kitchen",
+        "https://dealorakitchen.com/products/breville-barista-pro-espresso-machine-brushed-stainless-steel-bes878/"
+      ],
+      [
+        "Espresso Outlet",
+        "https://espressooutlet.com/products/the-barista-pro%E2%84%A2-by-breville?country=US"
+      ],
+      [
+        "LiveLux Home",
+        "https://liveluxhome.com/product/breville-barista-pro-espresso-machines/"
+      ]
+    ]
+  },
+  {
+    "productId": "breville-barista-express-impress",
+    "brand": "Breville",
+    "model": "BES876",
+    "variant": "BES876BSS1BNA1",
+    "pages": [
+      [
+        "Coffee Bros.",
+        "https://coffeebros.com/products/breville-barista-express-impress-espresso-machine?country=US"
+      ],
+      [
+        "Espresso Outlet",
+        "https://espressooutlet.com/products/the-barista-express-impress%E2%84%A2-by-breville?country=US"
+      ],
+      [
+        "Home and Kitchen",
+        "https://home-and-kitchent.mybigcommerce.com/breville-the-barista-express-impress-espresso-machine-brushed-stainless-steel/"
+      ]
+    ]
+  },
+  {
+    "productId": "breville-barista-touch-impress",
+    "brand": "Breville",
+    "model": "BES881",
+    "variant": "BES881BSS1BNA1",
+    "pages": [
+      [
+        "Coffee Bros.",
+        "https://coffeebros.com/products/barista-touch-impress-bss?country=US"
+      ],
+      [
+        "Espresso Outlet",
+        "https://espressooutlet.com/products/the-barista-touch%E2%84%A2-impress-by-breville?country=US"
+      ],
+      [
+        "Home and Kitchen",
+        "https://home-and-kitchent.mybigcommerce.com/breville-barista-touch-impress-espresso-machine-brushed-stainless-steel/"
+      ],
+      [
+        "House of Keacher",
+        "https://houseofkeacher.com/products/breville-barista-touch-impress-espresso-machine"
+      ]
+    ]
+  },
+  {
+    "productId": "oxo-compact-cold-brew",
+    "brand": "OXO",
+    "model": "11237500",
+    "variant": "11237500",
+    "pages": [
+      [
+        "Common Housefly",
+        "https://commonhousefly.com/products/oxo-compact-cold-brew-coffee-maker-1?country=US"
+      ],
+      [
+        "Kitchen Clique",
+        "https://shopkitchenclique.com/products/oxo-compact-cold-brew-coffee-maker?country=US"
+      ],
+      [
+        "Southern Season",
+        "https://southernseason.com/products/oxo-good-grips-cold-brew-compact-coffeemaker?country=US"
+      ]
+    ]
+  },
+  {
+    "productId": "breville-oracle-jet",
+    "brand": "Breville",
+    "model": "BES985",
+    "variant": "BES985BSS1BNA1",
+    "pages": [
+      [
+        "Espresso Outlet",
+        "https://espressooutlet.com/products/the-oracle-jet-by-breville-brushed-stainless?country=US"
+      ],
+      [
+        "House of Keacher",
+        "https://houseofkeacher.com/products/breville-oracle-jet-automatic-espresso-machine?country=US"
+      ],
+      [
+        "Kitchen Clique",
+        "https://shopkitchenclique.com/products/breville-the-oracle%C2%AE-jet-espresso-machine?country=US"
+      ]
+    ]
+  },
+  {
+    "productId": "breville-grind-control",
+    "brand": "Breville",
+    "model": "BDC650",
+    "variant": "BDC650BSS",
+    "pages": [
+      [
+        "Cook's Warehouse",
+        "https://cookswarehouse.com/products/breville-the-grind-control-coffee-maker?country=US"
+      ],
+      [
+        "Espresso Outlet",
+        "https://espressooutlet.com/products/the-grind-control-drip-by-breville-brushed-stainless-steel?country=US"
+      ],
+      [
+        "House of Keacher",
+        "https://houseofkeacher.com/products/breville-grind-control-12-cup-coffee-maker-in-brushed-stainless-steel?country=US"
+      ]
+    ]
+  },
+  {
+    "productId": "breville-luxe-brewer-glass",
+    "variant": "BDC415BSS1BNA1",
+    "brand": "Breville",
+    "model": "BDC415",
+    "pages": [
+      [
+        "Cook's Warehouse",
+        "https://cookswarehouse.com/products/luxe-brew-glass-coffee-brv?country=US"
+      ],
+      [
+        "House of Keacher",
+        "https://houseofkeacher.com/products/breville-luxe-brewer-12-cup-drip-coffee-maker?country=US"
+      ],
+      [
+        "Espresso Outlet",
+        "https://espressooutlet.com/products/the-luxe-precision-brewer-glass-by-breville-brushed-stainless?country=US"
+      ],
+      [
+        "Cupper's Choice Coffee",
+        "https://cupperschoicecoffee.com/products/breville-luxe-brewer-glass?country=US"
+      ]
+    ]
+  },
+  {
+    "productId": "breville-luxe-brewer-thermal",
+    "variant": "BDC465BSS1BNA1",
+    "brand": "Breville",
+    "model": "BDC465",
+    "pages": [
+      [
+        "Cook's Warehouse",
+        "https://cookswarehouse.com/products/luxe-brew-therm-coffee-brv?country=US"
+      ],
+      [
+        "Espresso Outlet",
+        "https://espressooutlet.com/products/the-luxe-precision-brewer-by-breville-with-thermal-carafe-brushed-stainless?country=US"
+      ],
+      [
+        "Cupper's Choice Coffee",
+        "https://cupperschoicecoffee.com/products/breville-luxe-brewer-thermal?country=US"
+      ]
+    ]
+  },
+  {
+    "productId": "aeropress-original",
+    "variant": "085276000824",
+    "brand": "AeroPress",
+    "model": "Original",
+    "pages": [
+      [
+        "Espresso Outlet",
+        "https://espressooutlet.com/products/aeropress-original-coffee-maker?country=US"
+      ],
+      [
+        "Gillespie Coffee",
+        "https://gillespie.coffee/products/aeropress-coffee-maker-the-original-3-in-1-coffee-brewer-for-home-travel-adventure?country=US"
+      ],
+      [
+        "Savorista",
+        "https://savorista.com/products/aeropress-original-coffee-maker?country=US"
+      ]
+    ]
+  },
+  {
+    "productId": "chemex-classic-6",
+    "variant": "CM-6A",
+    "brand": "Chemex",
+    "model": "CM-6A",
+    "pages": [
+      [
+        "FreeForm Coffee",
+        "https://freeformcoffee.com/products/chemex-classic-6-cup?country=US"
+      ],
+      [
+        "Common Housefly",
+        "https://commonhousefly.com/products/chemex-classic-coffeemaker-multiple-sizes?country=US"
+      ],
+      [
+        "Southern Season",
+        "https://southernseason.com/products/chemex-coffee-maker-6-cup?country=US"
+      ],
+      [
+        "Truista Coffee",
+        "https://truistacoffee.com/products/chemex-six-cup-classic-series-coffeemaker?country=US"
+      ]
+    ]
+  }
+]

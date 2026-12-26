@@ -42,6 +42,7 @@ export const searchPages = new Map([
   [budgetGuidePath, ['Best Coffee Makers by Budget', 'Find the best coffee maker for your budget. Compare U.S. price ranges, brewing styles, model features, and the cost of coffee, filters, and pods.']],
   ['/machines/', ['Coffee Maker Catalog', 'Browse coffee machine specifications by brand and brewing style, and choose models to compare side by side.']],
   ['/finder/', ['Coffee Maker Finder', 'Get a coffee maker shortlist based on your drinks, budget, serving size, counter space and daily routine.']],
+  ['/deals/', ['Compare Coffee Maker Prices Across US Stores', 'Compare recent US prices for coffee makers by model, brewing style and retailer. Check the price range, store count and price history before buying.']],
   ['/compare/', ['Compare Coffee Makers Side by Side', 'Compare up to four coffee makers by capacity, coffee format, dimensions, care and ownership cost.']],
   ...comparisonGuides.map(guide=>[pairPath(guide.ids),[guide.title,guide.description]]),
   [compactKitchenPath, ['Best Coffee Makers for Small Kitchens', 'Compare compact coffee makers by width, depth, and lid clearance. Filter by your counter measurements and see which machines fit before you buy.']],
@@ -54,7 +55,7 @@ export const searchPages = new Map([
   [espressoGuidePath, ['Best Home Espresso Machines Compared', 'Compare home espresso machines by grinder, tamping, milk steaming, and setup costs. See three Breville picks and what each does for you.']],
   [singleServeGuidePath, ['Best Single-Serve Coffee Makers: Pods & Grounds', 'Compare single-serve coffee makers for K-Cups, ground coffee, or both. Check cup sizes, counter space, and cost per cup before you buy.']],
   ...brandSummaries.map(([brand, description]) => ['/brands/' + slug(brand) + '/', [brand + ' Coffee Makers', description]]),
-  ...featured.map(machine => ['/machines/' + machine.id + '/', [machine.name + ' Specs and Buying Guide', machine.detail + ' ' + machine.tradeoff]]),
+  ...[...featured,...['breville-barista-express','breville-luxe-brewer-glass','breville-luxe-brewer-thermal','aeropress-original','chemex-classic-6','breville-bambino'].map(findMachine)].map(machine => ['/machines/' + machine.id + '/', [machine.name + ' Specs and Buying Guide', machine.detail + ' ' + machine.tradeoff]]),
   ...buyingGuides.map(([name, , description]) => ['/guides/' + slug(name) + '/', [name, description]]),
   ...homepageTools.map(id => ['/tools/' + id + '/', [toolName(id), toolConfigs[id]?.desc ??
     'Enter your coffee maker dimensions and available counter space. Check width, depth and clearance to open the lid.']]),

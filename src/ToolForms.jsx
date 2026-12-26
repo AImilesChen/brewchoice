@@ -1,3 +1,5 @@
+import {findMachine} from './catalog.mjs';
+import {saveDraft,readDraft} from './price-notes.mjs';
 import React,{useEffect,useState} from 'react';
 import {ArrowRight,WarningCircle,Timer} from '@phosphor-icons/react';
 import {A,Button,Label,StandardHead} from './ui.jsx';
@@ -15,6 +17,8 @@ export function CalculatorPage({id,name,config=toolConfigs[id]}){
  const [mode,setMode]=useState(0);
  const fields=mode&&config.alternate?config.alternate:config.fields;
  const [values,setValues]=useState([]);
+ const [costModel,setCostModel]=useState(null);
+ useEffect(()=>{if(id==='coffee-cost-calculator')setCostModel(findMachine(new URLSearchParams(location.search).get('model')))},[id]);
  const [result,setResult]=useState(null);
  const [error,setError]=useState('');
  const [savedRecipe,setSavedRecipe]=useState('');
@@ -55,6 +59,13 @@ export function CalculatorPage({id,name,config=toolConfigs[id]}){
  {fields.map(([label,unit,example],i)=><label key={label}>{label}<span className="input-unit"><input type="number" inputMode="decimal" step="any" placeholder={example==null?undefined:'e.g. '+example} value={values[i]??''} onChange={e=>{const updated=[...values];updated[i]=e.target.value;setValues(updated);setResult(null);setError('');clearSavedStatus()}}/>{unit&&<span>{unit}</span>}</span></label>)}
  {error&&<p className="error-text" role="alert"><WarningCircle size={18}/>{error}</p>}<div className="actions"><button className="button primary" type="submit">Calculate <ArrowRight size={17}/></button><Button kind="secondary" onClick={()=>reset()}>Clear inputs</Button></div></form>
  <section className="result-panel panel" aria-live="polite"><Label>Result</Label><h2>{config.labels[mode]||config.labels[0]}</h2>{result===null?<p>Enter your values to see a result.</p>:<p className="result-number">{fmt(result)} <span>{config.units?.[mode]||config.unit}</span></p>}<p className="result-note">{config.note}</p>
+ {costModel&&result!==null&&<Button kind="secondary" onClick={()=>{
+   const draft=readDraft('costs');
+   draft[costModel.id]={...draft[costModel.id],supplies:result.toFixed(2)};
+   if(!saveDraft('costs',draft)){setError('Storage unavailable. Copy the cost per cup manually.');return;}
+   if(document.referrer.startsWith(location.origin+'/compare/')||document.referrer.startsWith(location.origin+'/machines/'+costModel.id+'/'))history.back();
+   else location.assign('/machines/'+costModel.id+'/#ownership');
+ }}>Use for {costModel.name}</Button>}
  {canSave&&result!==null&&<div className="actions">{savedRecipe?<Button kind="secondary" to="/saved/#recipes">View saved recipes <ArrowRight size={17}/></Button>:<Button kind="secondary" onClick={saveResult}>Save recipe</Button>}</div>}
  {saveMessage&&<p className="small">{saveMessage}</p>}</section></div>
  <section className="tool-help"><h2>How to use this tool</h2><p>Enter the amounts you want to compare and check the units. Change an input and calculate again to see how the result changes.</p><A className="text-link" to="/tools/">Explore related tools <ArrowRight size={17}/></A></section></div>;

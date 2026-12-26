@@ -1,17 +1,18 @@
+import {ModelSearch,PriceBoard} from './MarketSearch.jsx';
 import React from 'react';
 import {ArrowRight} from '@phosphor-icons/react';
-import {brandSummaries, categories, featured, findMachine, slug} from './catalog.mjs';
+import {activeOffers,brandSummaries, categories, featured, findMachine, slug} from './catalog.mjs';
 import {FeaturedMachine, guidePath, machinePath, pairPath, toolPath} from './cards.jsx';
 import {A, Button, SectionHead} from './ui.jsx';
 import {budgetGuidePath, budgets, useCases} from './shopping.mjs';
 import './home.css';
 
-const highlights = ['Brew a cup or a carafe', 'Make milk drinks', 'Save counter space'];
+const highlights = ['Brew a cup or a carafe', 'Make milk drinks', 'Brew pods or grounds'];
 const comparison = [featured[0], featured[2]];
 const compareRows = [
   ['Coffee format', ...comparison.map(machine => machine.grind)],
   ['Serves', ...comparison.map(machine => machine.capacity)],
-  ['Supplies', 'Ground coffee and paper filters', 'K-Cup pods'],
+  ['Supplies', 'Ground coffee and paper filters', 'K-Cup pods or grounds'],
   ['Good for', 'Brewing a mug or sharing a pot', 'Making one cup quickly'],
 ];
 const toolLinks = [
@@ -63,15 +64,24 @@ export function Home({selection, onCompare}) {
     <section className="home-hero">
       <img className="home-hero-photo" src="/assets/home-hero.webp" alt="Drip coffee maker with a glass carafe on a kitchen counter" width="1951" height="806" fetchPriority="high"/>
       <div className="shell home-hero-inner">
-        <h1>Find the Best<br/>Coffee Maker<br/>for You.</h1>
-        <p>Compare brewing styles and capacity, then check current prices with retailers.</p>
+        <h1>Find your next<br/>coffee maker.</h1>
+        <p>Compare prices across stores, check price history and find a machine that fits your routine.</p>
+        <ModelSearch home/>
         <div className="actions">
           <Button to="/finder/">Find my coffee maker <ArrowRight size={20} aria-hidden="true"/></Button>
-          <Button to="/best/" kind="secondary">Explore best picks</Button>
+          <Button to="/compare/" kind="secondary">Compare models</Button>
         </div>
       </div>
     </section>
 
+    <nav aria-label="Shop by routine" className="routine-links shell">
+      <strong>Shop by routine</strong>
+      <A to="/best/small-kitchens/">Small kitchens</A>
+      <A to="/best/single-serve-coffee-makers/">One cup</A>
+      <A to="/best/sharing-a-pot/">Family pots</A>
+      <A to="/machines/?q=latte">Lattes</A>
+    </nav>
+    <PriceBoard active={activeOffers()} short/>
     <section className="home-section shell" id="by-type">
       <SectionHead title="Browse Coffee Makers by Type" action="View all coffee makers" to="/machines/"/>
       <p className="home-selection-intro">Choose drip if you regularly brew a pot to share, single-serve if you make one cup at a time, or espresso if you want shots and milk drinks. Then compare capacity, counter space and what you’ll spend on coffee, pods or filters.</p>
@@ -133,7 +143,7 @@ export function Home({selection, onCompare}) {
       </table>
       <div className="home-compare-notes">
         <p><strong>Choose OXO</strong> if you switch between a mug and a carafe and prefer ground coffee. Use the basket that matches the batch.</p>
-        <p><strong>Choose Keurig</strong> if you usually brew one mug and prefer pods. Check the price per pod if you make several cups a day.</p>
+        <p><strong>Choose Ninja</strong> if you usually brew one mug and prefer pods. Check the price per pod if you make several cups a day.</p>
       </div>
       <div className="actions home-compare-actions">
         <Button to={pairPath(comparison.map(item => item.id))}>See the full comparison <ArrowRight size={18} aria-hidden="true"/></Button>

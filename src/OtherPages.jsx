@@ -1,9 +1,13 @@
-import React,{useState} from 'react';
+import snapshotPrices from './approved-quotes.mjs';
+import {ModelSearch,PriceBoard,searchStore} from './MarketSearch.jsx';
+import {searchMachines} from './discovery.mjs';
+import {journey} from './journey.mjs';
+import React,{useState,useEffect} from 'react';
 import {ArrowRight,BookOpen,Heart,Info,MagnifyingGlass,Tag,WarningCircle,X} from '@phosphor-icons/react';
 import {A,Button,Empty,Label,StandardHead} from './ui.jsx';
 import {GuideRows,ProductCard,guidePath,machinePath,toolPath} from './cards.jsx';
 import {activeOffers,machines,slug} from './catalog.mjs';
-import {guides,guideGroups,policyContent} from './content.mjs';
+import {guides,guideGroups,policyContent,temuOfferTitle} from './content.mjs';
 import {activeToolGroups,toolConfigs,toolName} from './tools.mjs';
 import {CalculatorPage,TimerPage} from './ToolForms.jsx';
 import {KitchenFit} from './KitchenFit.jsx';
@@ -56,17 +60,21 @@ export function Search({selection,onCompare}){
  const [searched,setSearched]=useState('');
  const key=searched.toLowerCase();
  const hasMatch=str=>key&&str.toLowerCase().includes(key);
- const products=machines.filter(m=>hasMatch([m.name,m.model,m.type,m.detail].join(' ')));
+ const products=searchMachines(searched);
+ const store=searchStore(searched);
+ useEffect(()=>{
+   const q=new URLSearchParams(location.search).get('q')?.trim().slice(0,120)||'';
+   setQuery(q);setSearched(q);
+ },[]);
+ useEffect(()=>{if(searched)journey('search',{count:products.length})},[searched]);
  const tools=activeToolGroups.flatMap(([,list])=>list).filter(([,name])=>hasMatch(name));
  const results=guides.filter(([title,,desc])=>hasMatch(title+' '+desc));
  return <div className="shell page"><StandardHead eyebrow="Search" title="Search BrewChoice" body="Find a coffee maker, tool or guide."/>
-  <form className="search-form" onSubmit={e=>{e.preventDefault();setSearched(query.trim())}}>
-   <label>Search coffee makers, tools and guides<input type="search" placeholder="Try a brand, model or coffee question" maxLength={120} value={query} onChange={e=>setQuery(e.target.value)}/></label>
-   <button className="button primary" type="submit"><MagnifyingGlass size={18}/> Search</button>
-  </form>
+  <ModelSearch value={query} onChange={setQuery} onSearch={q=>{setSearched(q);history.replaceState(null,'',q?'?q='+encodeURIComponent(q):location.pathname)}}/>
   {!key?<p className="muted">Enter a brand, model, tool or topic to start.</p>:<><h2 className="search-results-title">Results for “{searched}”</h2>
    {!products.length&&!tools.length&&!results.length&&<Empty icon={MagnifyingGlass} title="No results found" body="Try a shorter phrase, check the spelling, or browse the catalog." action="Browse coffee makers" to="/machines/"/>}
-   {products.length>0&&<div className="three-grid">{products.map(item=><ProductCard key={item.id} item={item} selected={selection.includes(item.id)} onCompare={onCompare}/>)}</div>}
+   {products.length>0&&<p className="search-filter-link"><A className="text-link" to={store?'/machines/?store='+encodeURIComponent(store):'/machines/?q='+encodeURIComponent(searched)}>Filter {products.length} matching {products.length===1?'machine':'machines'} →</A></p>}
+   {products.length>0&&<div className="three-grid">{products.map(item=><ProductCard store={store} key={item.id} item={item} selected={selection.includes(item.id)} onCompare={onCompare}/>)}</div>}
    {tools.length>0&&<div className="tool-list">{tools.map(([id,name])=><A key={id} to={toolPath(id)} className="tool-list-item">{name}<ArrowRight size={17}/></A>)}</div>}
    {results.length>0&&<GuideRows items={results}/>}
   </>}
@@ -86,15 +94,30 @@ export function Policy({path,config}){
   {config.effectiveDate&&['/privacy/','/terms/','/cookies/'].includes(path)&&<p className="small">Effective date: <time dateTime={config.effectiveDate}>{config.effectiveDate}</time></p>}
   {paragraphs.map(p=><p key={p}>{p}</p>)}
   {path==='/privacy/'&&<p><a className="text-link" href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy <ArrowRight size={16}/></a> · <A className="text-link" to="/cookies/">Cookie and local storage notice</A></p>}
+  {['/privacy/','/cookies/'].includes(path)&&<p><a className="text-link" href="https://skimlinks.com/privacy-policies/">Skimlinks privacy policy <ArrowRight size={16}/></a></p>}
   {['/contact/','/privacy/'].includes(path)&&config.contactEmail&&<p><a className="text-link" href={'mailto:'+config.contactEmail}>{config.contactEmail}</a></p>}
+ </article>;
+}
+export function TemuOffer(){
+ return <article className="shell page reading">
+  <StandardHead eyebrow="Retailer offer" title={temuOfferTitle} body="Check whether this referral offer applies to your order in the Temu app."/>
+  <section className="panel" aria-labelledby="temu-promo-title">
+   <h2 id="temu-promo-title">Temu promo code</h2>
+   <p><strong><code>rfc246210</code></strong></p>
+   <p>BrewChoice may earn a commission if you use this code and complete a qualifying purchase.</p>
+   <p>Enter the code at checkout in the Temu app. Eligible shoppers may receive 30% off a qualifying order. Check whether Temu applies the discount and review the order total before paying. Eligibility and offer terms apply.</p>
+  </section>
  </article>;
 }
 export function Offers({path}){
  const event=path.includes('black-friday')?'Black Friday':path.includes('cyber-monday')?'Cyber Monday':null;
  const active=activeOffers().filter(offer=>!event||offer.event===event);
- return <div className="shell page"><StandardHead eyebrow="Merchant offers" title={event?event+' coffee maker deals':'Coffee maker deals'} body="Compare current verified offers, then confirm purchase details with the merchant."/>
-  {!active.length?<Empty icon={Tag} title="No verified offers to show" body="You can still compare coffee makers and check the current price at the manufacturer." action="Browse coffee makers" to="/machines/"/>:
-   <div className="three-grid">{active.map(item=>{const model=machines.find(m=>m.id===item.productId);return <article key={item.url} className="simple-card"><Label>{item.store}</Label><h3><A to={machinePath(model.id)}>{model.name}</A></h3><p>{new Intl.NumberFormat('en-US',{style:'currency',currency:item.currency}).format(item.price)}{item.stock?' · '+item.stock:''}</p><p className="small">Checked {item.checkedAt.slice(0,10)}</p>{item.affiliate&&<p className="small">We may earn a commission through this link.</p>}<Button to={item.url} rel={item.affiliate?'sponsored nofollow':undefined}>View at {item.store} <ArrowRight size={16}/></Button></article>})}</div>}
+ const preview=active.some(x=>x.pilot);
+ return <div className="shell page"><StandardHead eyebrow={preview?'Local preview':'Merchant offers'} title={event?event+' coffee maker deals':'Coffee maker prices'} body={preview?'Automatically collected US prices exclude shipping and tax. Confirm details with each store.':'Compare models with at least three stores reporting stock. Confirm the latest price and availability at checkout.'}/>
+  {!active.length&&!event?<section><h2>Models we track</h2><p>Prices appear only while three or more stores have recent in-stock listings. Open a model to check individual stores.</p>
+   <ul>{machines.filter(m=>snapshotPrices.some(x=>x.productId===m.id)).map(m=><li key={m.id}><A to={machinePath(m.id)+'#stores'}>{m.name}</A></li>)}</ul>
+  </section>:!active.length?<Empty icon={Tag} title="No verified offers to show" body="Browse the catalog to compare features while retail prices are being checked." action="Browse coffee makers" to="/machines/"/>:
+   <PriceBoard active={active}/>}
  </div>;
 }
 export function NotFound(){return <div className="shell page"><Empty icon={WarningCircle} title="We could not find that page" body="The address may have changed. Explore the catalog or return home." action="Go home" to="/"/></div>}

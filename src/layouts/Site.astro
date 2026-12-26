@@ -1,6 +1,7 @@
 ---
 import App from '../App.jsx';
 import { findMachine } from '../catalog.mjs';
+import { temuOfferPath, temuOfferTitle } from '../content.mjs';
 import { toolName } from '../tools.mjs';
 import { productionOrigin, searchPages, structuredDataByPath } from '../seo.mjs';
 
@@ -9,7 +10,7 @@ const model = path.startsWith('/machines/') && findMachine(path.split('/')[2]);
 const tool = path.startsWith('/tools/') && toolName(path.split('/')[2]);
 const metadata = searchPages.get(path);
 const structuredData = structuredDataByPath.get(path);
-const heading = metadata?.[0] ?? (model ? model.name : tool);
+const heading = metadata?.[0] ?? (path === temuOfferPath ? temuOfferTitle : model ? model.name : tool);
 const title = heading ? heading + ' | BrewChoice' : 'BrewChoice';
 const config = {
   ownerName: import.meta.env.PUBLIC_OPERATOR_NAME?.trim() || '',
@@ -33,6 +34,8 @@ const config = {
     <link rel="icon" href="/assets/favicon.png" type="image/png" sizes="32x32"/>
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180"/>
     <title>{title}</title>
+    {(path === '/' || path === '/machines/keurig-k-slim/') &&
+      <script is:inline id="skimlinks-install" type="text/plain" src="https://s.skimresources.com/js/314617X1803428.skimlinks.js"></script>}
   </head>
   <body><App path={path} config={config} client:load /></body>
 </html>

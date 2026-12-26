@@ -1,9 +1,9 @@
 import React, {useRef, useState} from 'react';
-import {ArrowDown, ArrowRight, ArrowUpRight} from '@phosphor-icons/react';
+import {ArrowDown, ArrowRight} from '@phosphor-icons/react';
 import {BuyingLink, BuyingModelPhoto, CardOffer, Comparison} from './BuyingCategory.jsx';
 import {A, Button, CompareToggle} from './ui.jsx';
 import {compactKitchenOrder, findMachine, merchantOptions} from './catalog.mjs';
-import {guidePath, machinePath} from './cards.jsx';
+import {CardShop, guidePath, machinePath} from './cards.jsx';
 import {pairPath} from './compare.mjs';
 import {catalogClearance, counterFitLink, fitDimensions, formatDimension, INCH_TO_CM, positiveMeasurement} from './kitchen-fit.mjs';
 import './small-kitchens.css';
@@ -12,7 +12,7 @@ const reviewPhotos = import.meta.env.DEV
   ? import.meta.glob('../docs/ui/previews/small-kitchens-v1/photos/*.webp',{eager:true,query:'?inline',import:'default'})
   : {};
 const reviewPhotoNames = {
-  'keurig-k-slim':'k-slim','oxo-brew-8-cup':'oxo-8','breville-bambino-plus':'bambino-plus',
+  'oxo-brew-8-cup':'oxo-8','breville-bambino-plus':'bambino-plus',
   'fellow-aiden':'fellow','cuisinart-dcc-3200nas':'cuisinart-14','cuisinart-dcc-3400nas':'cuisinart',
 };
 const reviewPhoto = import.meta.env.DEV
@@ -21,13 +21,13 @@ const reviewPhoto = import.meta.env.DEV
 const photo = id=>reviewPhoto(reviewPhotoNames[id]);
 const models = compactKitchenOrder.map(findMachine).filter(Boolean);
 const illustrations = {
-  'keurig-k-slim':'single.webp','oxo-brew-8-cup':'budget-thermal-drip.webp',
+  'ninja-pb051':'single.webp','oxo-brew-8-cup':'budget-thermal-drip.webp',
   'breville-bambino-plus':'budget-compact-espresso.webp','cuisinart-dcc-3200nas':'budget-basic-drip.webp',
   'fellow-aiden':'budget-thermal-drip.webp','cuisinart-dcc-3400nas':'budget-thermal-drip.webp',
 };
 const illustration = item=>'/assets/'+illustrations[item.id];
 const modelNotes = {
-  'keurig-k-slim':'Raise the handle and lift out the rear water tank.',
+  'ninja-pb051':'Allow room to lift the lid and remove the water tank.',
   'oxo-brew-8-cup':'Leave room to open the lid and slide the carafe forward.',
   'breville-bambino-plus':'Leave room to lift the rear tank and turn the portafilter.',
   'fellow-aiden':'The product page and manual list different footprints. Confirm the dimensions of your exact model.',
@@ -35,7 +35,7 @@ const modelNotes = {
   'cuisinart-dcc-3400nas':'Check clearance above the lid and in front of the thermal carafe.',
 };
 const picks = [
-  ['keurig-k-slim','For a narrow counter','A slim K-Cup brewer for one mug at a time.'],
+  ['ninja-pb051','For a single mug','Brew pods or grounds on a 7.36 in wide base.'],
   ['oxo-brew-8-cup','For a shallow counter','Make a mug or a pot of filter coffee from a 10.5 in deep brewer.'],
   ['breville-bambino-plus','For espresso on a small counter','A compact portafilter machine with automatic milk steaming.'],
 ].map(([id,label,reason])=>({item:findMachine(id),label,reason,shortName:findMachine(id).name}));
@@ -50,8 +50,8 @@ const comparison = {
     ['What it brews',item=>item.capacity],
   ],
   verdictLabel:'Narrow counter or shallow counter?',
-  verdict:'The K-Slim saves width. The OXO needs less depth.',
-  action:['Compare K-Slim vs. OXO',pairPath(['keurig-k-slim','oxo-brew-8-cup'])],
+  verdict:'The Ninja accepts pods. The OXO takes up less space and brews a full pot.',
+  action:['Compare Ninja PB051 vs. OXO',pairPath(['ninja-pb051','oxo-brew-8-cup'])],
 };
 const axisOptions = {
   width:['Counter width',[6,8,9,10,12,14,16,18]],
@@ -168,9 +168,10 @@ function CompactPick({pick,selected,onCompare}){
   const sponsored = merchant?.affiliate?'sponsored nofollow':undefined;
   return <article className="buying-card buying-pick">
     <BuyingModelPhoto featured item={item} preview={photo(item.id)} illustration={illustration(item)}
-      href={merchant?.url??details} sponsored={sponsored}/>
+      href={merchant?.url??details} sponsored={sponsored}
+      controls={<CompareToggle item={item} selected={selected} onCompare={onCompare}/>}/>
     <div className="buying-pick-copy">
-      <p className="buying-fit">{label}</p><h3>{item.name}</h3><p className="buying-reason">{reason}</p>
+      <p className="buying-fit">{label}</p><h3><A className="card-model-link" to={details}>{item.name}</A></h3><p className="buying-reason">{reason}</p>
       <dl className="compact-dimensions">{fitDimensions.map(([axis,text])=><div key={axis}>
         <dt>{text}</dt><dd>{item[axis]} in</dd>
       </div>)}</dl>
@@ -178,11 +179,7 @@ function CompactPick({pick,selected,onCompare}){
         ? 'The handle reaches '+item.openHeight+' in when open. Check depth and room to refill the rear tank.'
         : modelNotes[item.id]}</p>
       <CardOffer merchant={merchant}/>
-      <div className="buying-actions">
-        {merchant?<A className="buying-link" rel={sponsored} to={merchant.url}>View at {merchant.store}
-          <ArrowUpRight size={16} aria-hidden="true"/></A>:<BuyingLink to={details}>View model details</BuyingLink>}
-        <CompareToggle item={item} selected={selected} onCompare={onCompare}/>
-      </div>
+      {merchant&&<div className="buying-actions"><CardShop item={item} merchant={merchant}/></div>}
     </div>
   </article>;
 }
@@ -213,23 +210,19 @@ function ResultCard({item,fit,space,unit,selected,onCompare}){
   const sponsored = merchant?.affiliate?'sponsored nofollow':undefined;
   return <article className="compact-result-card">
     <BuyingModelPhoto item={item} preview={photo(item.id)} illustration={illustration(item)}
-      href={merchant?.url??details} sponsored={sponsored}/>
+      href={merchant?.url??details} sponsored={sponsored}
+      controls={<CompareToggle item={item} selected={selected} onCompare={onCompare}/>}/>
     <div className="compact-result-copy">
-      <h4><A to={details}>{item.name}</A></h4>
+      <h4><A className="card-model-link" to={details}>{item.name}</A></h4>
       <p className="compact-model-size">{fitDimensions.map(([axis])=>{
         const base = measurement(item[axis],unit);
         const second = item.alternateFootprint?.[axis];
         return second==null?base:base+'–'+measurement(second,unit);
       }).join(' × ')} {unit} W × D × H</p>
       {fit?<FitDetails fit={fit} item={item} unit={unit}/>:<p>{item.type} · {item.capacity}</p>}
+      <BuyingLink className="buying-link compact-fit-link" to={counterFitLink(item.id,space,unit)}>Check fit</BuyingLink>
       <CardOffer merchant={merchant}/>
-      <div className="compact-result-actions">
-        <BuyingLink to={counterFitLink(item.id,space,unit)}>Check fit</BuyingLink>
-        {merchant&&<A className="buying-link" rel={sponsored} to={merchant.url}>
-          View at {merchant.store}<ArrowUpRight size={14} aria-hidden="true"/>
-        </A>}
-        <CompareToggle item={item} selected={selected} onCompare={onCompare}/>
-      </div>
+      {merchant&&<div className="buying-actions"><CardShop item={item} merchant={merchant}/></div>}
     </div>
   </article>;
 }
@@ -292,7 +285,7 @@ const alternatives = [
   ['Refrigerator cold brew','Use fridge shelf space. Measure room to lift out a pitcher’s filter.','Browse cold brew makers','/best/cold-brew-makers/','mizudashi','cold-brew'],
 ];
 const answers = [
-  ['Does a narrow coffee maker take up less space?','Check width and depth together. The K-Slim is under 5 in wide and 15.2 in deep. The OXO Brew 8-Cup is 7 in wide and 10.5 in deep, so it can suit a shallower counter.'],
+  ['Does a narrow coffee maker take up less space?','Check width and depth together. The Ninja PB051 is 7.36 in wide and 15.08 in deep. The OXO Brew 8-Cup is 7 in wide and 10.5 in deep, so it can suit a shallower counter.'],
   ['Can I use a coffee maker under a low cabinet?','Compare the height from the counter to the cabinet with the brewer’s height in use. If the lid opens upward, check its fully open height and allow room to handle the basket or tank.'],
   ['How much space should I leave around the water tank?','Check the instructions for your exact model. A lift-out tank needs room above it. A side-mounted tank may need space next to the brewer so you can remove it without moving the machine.'],
   ['What if I have almost no counter space?','Put a pour-over cone or French press back in the cupboard after brewing. A cold brew pitcher can live in the fridge. Check where your kettle and other accessories will go.'],

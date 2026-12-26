@@ -126,3 +126,33 @@ body:has(.finder-compare-selected) { padding-bottom:0; }
   .finder-fields { grid-template-columns:minmax(0,1fr); }
   .finder-result-table th:first-child { min-width:110px; width:110px; }
 }
+
+.finder-unit,.finder-strict {display:flex;align-items:center;gap:10px;font-weight:650;margin:12px 0}
+.finder-unit select {max-width:220px}
+.finder-strict input {width:18px;height:18px;accent-color:var(--accent);flex-shrink:0}
+.finder-verdict,.finder-extra {padding:clamp(16px,3vw,30px);border-radius:16px;margin:0 0 22px;background:#fff;border:1px solid #e4d7cb}
+.finder-verdict {background:#f1f5ee;border-color:#ceddc7;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.finder-verdict > div {flex:1 1 470px}
+.finder-verdict h2 {font-size:clamp(24px,3vw,34px);margin:4px 0 8px}
+.finder-verdict p {margin:5px 0}
+.finder-verdict .finder-kicker {font-size:14px;letter-spacing:.07em;text-transform:uppercase;font-weight:800;color:#365538}
+.finder-extra {margin-top:20px}
+.finder-extra summary,.finder-rule-out summary {cursor:pointer;font-weight:750}
+.finder-extra summary {font-size:20px}
+.finder-extra .finder-alternatives {margin-top:18px}
+.finder-pending,.finder-checks {background:#fbf1e1;border-color:#ead9bd}
+.finder-checks {padding:10px 14px;border-radius:8px;margin-top:10px}
+.finder-checks p,.finder-model .finder-spec-line {font-size:15px;margin:4px 0;font-weight:600}
+.finder-rule-out {margin:18px 0}
+.finder-rule-out ul {padding-left:22px}
+.finder-model:has(.card-choices):not(:has(figure)) .card-media {min-height:54px;background:none}
+.finder-model:not(:has(figure)) .card-choices {position:static;padding:14px 18px 0;display:flex;gap:8px;flex-wrap:wrap}
+.finder-model:not(:has(figure)) .finder-model-copy {padding-top:10px}
+.finder-model-actions {padding-top:12px}
+.finder-alternatives .finder-model {min-width:0;overflow-wrap:anywhere}
+.finder-verdict .button {white-space:normal;text-align:center}
+.finder-verdict.finder-none {background:#fffefa;border-color:#e4d7cb}
+.finder-none .finder-kicker {color:var(--accent)}
+.finder-summary .button {max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left;min-height:42px;height:auto}
+.finder-model .card-shop {max-width:100%;white-space:normal;height:auto;min-height:44px}
+.finder-panel .finder-budget-notice {margin:16px 0 0;font-size:16px}

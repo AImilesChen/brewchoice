@@ -11,7 +11,7 @@ const categoryPath = title => '/best/' + slug(title) + '/';
 
 const recommendations = [
   ['oxo-brew-8-cup', 'For a mug or a full pot', 'budget-thermal-drip.webp'],
-  ['keurig-k-slim', 'For a quick single cup', 'single.webp'],
+  ['ninja-pb051', 'For a quick single cup', 'single.webp'],
   ['breville-bambino-plus', 'For espresso at home', 'budget-compact-espresso.webp'],
 ];
 
@@ -34,12 +34,12 @@ const buyingFacts = [
 
 const comparisons = [
   {
-    title: 'OXO Brew 8-Cup vs Keurig K-Slim',
-    answer: 'Choose OXO if you switch between a mug and a pot. Choose Keurig for one pod-brewed cup at a time.',
-    action: 'See OXO vs Keurig',
+    title: 'OXO Brew 8-Cup vs Ninja PB051',
+    answer: 'Choose OXO if you switch between a mug and a pot. Choose Ninja to brew a single mug from pods or grounds.',
+    action: 'See OXO vs Ninja',
     models: [
       ['oxo-brew-8-cup', 'budget-thermal-drip.webp', 'Drip coffee maker', [['Coffee', 'Ground coffee'], ['Serving', 'One mug or a thermal carafe']]],
-      ['keurig-k-slim', 'single.webp', 'Single-serve coffee maker', [['Coffee', 'K-Cup pods'], ['Serving', 'One 8, 10 or 12 fl oz cup']]],
+      ['ninja-pb051', 'single.webp', 'Single-serve coffee maker', [['Coffee', 'K-Cup pods or grounds'], ['Serving', 'Up to 24 fl oz with grounds']]],
     ],
   },
   {

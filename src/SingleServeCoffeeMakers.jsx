@@ -9,28 +9,26 @@ import './single-serve-coffee-makers.css';
 
 // Reference photography is for local review. Published exact images resolve through approved merchant assets.
 const previewPhotos = import.meta.env.DEV
-  ? import.meta.glob('../docs/ui/previews/single-serve-picks-v1/photos/{k-slim,ninja,cup-one,k-elite}.webp',{eager:true,query:'?inline',import:'default'})
+  ? import.meta.glob('../docs/ui/previews/single-serve-picks-v1/photos/{ninja,cup-one}.webp',{eager:true,query:'?inline',import:'default'})
   : {};
 const photoNames = {
-  'keurig-k-slim':'k-slim',
   'ninja-pb051gn2':'ninja',
   'moccamaster-cup-one':'cup-one',
-  'keurig-k-elite':'k-elite',
 };
 const photo = id=>previewPhotos['../docs/ui/previews/single-serve-picks-v1/photos/'+photoNames[id]+'.webp'];
 
 function illustration(item){
   const brew = item.singleBrew;
   if(brew?.groundsSizes&&!brew.podSizes)return '/assets/single-cup-filter-brewer.webp';
-  return item.id==='keurig-k-slim'?'/assets/single.webp':'/assets/scene-one-cup.webp';
+  return item.id==='ninja-pb051'?'/assets/single.webp':'/assets/scene-one-cup.webp';
 }
 
 const picks = [
-  ['keurig-k-slim','Keurig K-Slim','Compact K-Cup brewer','For a narrow counter',
-    'A body under 5 inches wide with three one-cup settings.',
-    'Brewing with your own grounds requires a compatible reusable filter.'],
-  ['ninja-pb051gn2','Ninja Pods & Grounds','Two brewing formats','For pods and grounds',
-    'Switch between the included pod adapter and grounds filter.',
+  ['aeropress-original','AeroPress Original','Manual press','For brewing by hand',
+    'Use ground coffee and a filter to press one cup directly into a mug.',
+    'You need a kettle and a sturdy mug.'],
+  ['ninja-pb051','Ninja Pods & Grounds','Two brewing formats','For pods and grounds',
+    'Switch between a pod and a basket of ground coffee.',
     'The larger presets are available when you brew with grounds.'],
   ['moccamaster-cup-one','Moccamaster Cup-One','Ground coffee','For filter coffee without pods',
     'Brew a single mug from your own coffee and a paper filter.',
@@ -49,7 +47,7 @@ function facts({singleBrew:brew}){
   if(!brew)return null;
   if(brew.podSizes&&brew.groundsSizes)return 'Pods up to '+Math.max(...brew.podSizes)+' fl oz · Grounds up to '+Math.max(...brew.groundsSizes)+' fl oz';
   if(brew.podSizes)return sizes(brew.podSizes)+' · '+brew.tankOz+' fl oz tank';
-  return 'One '+sizes(brew.groundsSizes)+' cup · Grounds only';
+  return (brew.manual?'Up to ':'One ')+sizes(brew.groundsSizes)+' cup · Grounds only';
 }
 
 function brewFormat({singleBrew:brew}){
@@ -62,10 +60,11 @@ function brewFormat({singleBrew:brew}){
 function servingSizes({singleBrew:brew}){
   if(!brew)return null;
   if(brew.podSizes&&brew.groundsSizes)return <>Pods: {sizes(brew.podSizes)}<br/>Grounds: {brew.groundsSizes[0]}–{Math.max(...brew.groundsSizes)} fl oz presets</>;
-  return brew.podSizes?sizes(brew.podSizes):'One '+sizes(brew.groundsSizes)+' cup';
+  return brew.podSizes?sizes(brew.podSizes):(brew.manual?'Up to ':'One ')+sizes(brew.groundsSizes)+' cup';
 }
 
 function water({singleBrew:brew}){
+  if(brew?.manual)return 'Heat water separately';
   if(brew?.fillEachTime)return 'Add fresh water for each brew';
   return brew?.tankOz?brew.tankOz+' fl oz removable tank':null;
 }
@@ -82,6 +81,7 @@ function matchesServing({singleBrew:brew},value,{format}){
   if(!brew)return false;
   const options = format==='pods'||format==='optional' ? brew.podSizes??[]
     : format==='grounds' ? brew.groundsSizes??[] : [...brew.podSizes??[], ...brew.groundsSizes??[]];
+  if(brew.manual)return value==='small'||Number(value)<=Math.max(...options);
   if(value==='small')return options.some(amount=>amount<=6);
   if(value==='10')return options.includes(10);
   return options.some(amount=>amount>=Number(value));
@@ -113,17 +113,17 @@ const config = {
       ['Coffee format',brewFormat],
       ['Brew sizes',servingSizes],
       ['Water and refills',water],
-      ['Travel mug clearance',item=>item.singleBrew?.mugClearance??'Check fit with your mug'],
+      ['Travel mug clearance',item=>item.singleBrew?.manual?'Press over a sturdy mug':item.singleBrew?.mugClearance??'Check fit with your mug'],
       ['After brewing',item=>item.care],
     ],
     verdictLabel:'Already buying K-Cups?',
-    verdict:'Compare the slim K-Slim with the larger 75 fl oz tank and wider range of cup sizes on the K-Elite.',
-    action:['Compare K-Slim vs. K-Elite',pairPath(['keurig-k-slim','keurig-k-elite'])],
+    verdict:'The Ninja PB051 takes pods or ground coffee. The AeroPress uses ground coffee and hot water from a kettle.',
+    action:['Compare AeroPress vs. Ninja PB051',pairPath(['aeropress-original','ninja-pb051'])],
   },
   catalog:{
     type:'Single serve',plural:'single-serve coffee makers',title:'Browse All Single-Serve Coffee Makers',
     intro:'Filter by your coffee and the amount you usually brew.',
-    example:'Keurig, Ninja, Cup-One',pageSize:4,illustration,facts,
+    example:'AeroPress, Ninja, Cup-One',pageSize:4,illustration,facts,
     highlights:singleServeOrder.map(id=>{
       const item = findMachine(id);
       return [id,item.name,item.grind];
@@ -131,7 +131,7 @@ const config = {
     filterOptions:[
       ['format','Coffee format','All formats',[
         ['pods','Accepts K-Cup pods'],['grounds','Grounds without extra adapter'],
-        ['both','Pods and grounds included'],['optional','Optional reusable filter'],
+        ['both','Pods and grounds included'],
       ],matchesFormat],
       ['volume','Serving size','Any serving size',[
         ['small','Offers 6 fl oz or less'],['10','Offers 10 fl oz'],

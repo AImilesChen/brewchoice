@@ -4,6 +4,8 @@ import '@fontsource-variable/manrope';
 import '@fontsource-variable/dm-sans';
 import './brewchoice.css';
 import './site.css';
+import './shopping.css';
+import './market.css';
 import {Home} from './Home.jsx';
 import {BestPicks} from './BestPicks.jsx';
 import {BudgetGuide} from './BudgetGuide.jsx';
@@ -17,19 +19,20 @@ import {A,Brand,Button,IconButton,Label} from './ui.jsx';
 import {Catalog,Product} from './Browse.jsx';
 import {Compare} from './Compare.jsx';
 import {Finder} from './Finder.jsx';
-import {Guides,NotFound,Offers,Policy,Saved,Search,Tools} from './OtherPages.jsx';
-import {activeOffers,compactKitchenPath,dripGuidePath,espressoGuidePath,findMachine,singleServeGuidePath} from './catalog.mjs';
+import {Guides,NotFound,Offers,Policy,Saved,Search,TemuOffer,Tools} from './OtherPages.jsx';
+import {activeOffers,compactKitchenPath,dripGuidePath,espressoGuidePath,findMachine,singleServeGuidePath,offers,priceExpiry,activateQuotes,isPilotPreview,replacePilotQuotes} from './catalog.mjs';
 import {parsePair} from './cards.jsx';
-import {policyRoutes} from './content.mjs';
+import {policyRoutes,temuOfferPath} from './content.mjs';
 import {normalizeSelection} from './finder.mjs';
 import {budgetGuidePath} from './shopping.mjs';
 import {parseComparisonHash} from './compare.mjs';
+import {AffiliatePreferences, affiliatePilotPath} from './AffiliatePreferences.jsx';
 
-const nav=[['Best Picks','/best/'],['By Budget',budgetGuidePath],['Finder','/finder/'],['Compare','/compare/'],['Deals','/deals/'],['Tools','/tools/'],['Guides','/guides/']];
+const nav=[['Best Picks','/best/'],['All Machines','/machines/'],['Finder','/finder/'],['Compare','/compare/'],['Prices','/deals/'],['Tools','/tools/'],['Guides','/guides/']];
 function Header({path,saved}){
  const [open,setOpen]=useState(false);
  const current=path===budgetGuidePath||path.startsWith('/best/coffee-makers-under-')?budgetGuidePath:nav.find(([,to])=>path.startsWith(to))?.[1];
- const links=nav.filter(([,url])=>url!=='/deals/'||activeOffers().length>0).map(([label,to])=><A key={to} to={to} aria-current={current===to?'page':undefined}>{label}</A>);
+ const links=nav.map(([label,to])=><A key={to} to={to} aria-current={current===to?'page':undefined}>{label}</A>);
  return <header className="header"><div className="shell masthead">
   <Brand/><nav className="desktop-nav" aria-label="Main navigation">{links}</nav>
   <div className="header-actions"><IconButton label="Search BrewChoice" to="/search/"><MagnifyingGlass size={25}/></IconButton><IconButton label={saved?saved+' saved coffee maker'+(saved===1?'':'s'):'Saved coffee makers'} to="/saved/"><Heart size={25} weight={saved?'fill':'regular'}/>{saved>0&&<span className="count">{saved}</span>}</IconButton>
@@ -39,7 +42,7 @@ function Header({path,saved}){
 function Footer(){
  return <footer className="footer"><div className="shell footer-grid">
   <div><Brand/><p>Coffee maker information, comparisons and free tools for your next decision.</p></div>
-  <div><strong>Explore</strong><A to="/best/">Best Picks</A><A to="/finder/">Finder</A><A to="/compare/">Compare</A><A to="/tools/">Free tools</A></div>
+  <div><strong>Explore</strong><A to="/best/">Best Picks</A><A to="/finder/">Finder</A><A to="/compare/">Compare</A><A to={budgetGuidePath}>By Budget</A><A to="/tools/">Free tools</A></div>
   <div><strong>About</strong><A to="/about/">About BrewChoice</A><A to="/methodology/">How we choose</A><A to="/contact/">Contact</A><A to="/guides/">Guides</A></div>
   <div><strong>Policies</strong><A to="/affiliate-disclosure/">Affiliate Disclosure</A><A to="/privacy/">Privacy Policy</A><A to="/terms/">Terms of Use</A><A to="/cookies/">Cookie Notice</A><A to="/purchasing-and-returns/">Buying and Returns</A></div>
  </div><div className="shell footer-end"><span>BrewChoice</span><span>Written in English with an initial focus on US-market products.</span></div></footer>;
@@ -59,6 +62,43 @@ function storeIds(key,ids){
 }
 
 export default function App({path,config}){
+ // Re-evaluate quotes at expiry and on browser history restores without resetting the form.
+ const [,refreshOffers]=useState(0);
+ useEffect(()=>{
+  activateQuotes();
+  const pilot=isPilotPreview();
+  if(!offers.length&&!pilot)return;
+  let timer,poll,stopped=false;
+  async function sync(){
+   let rows=[];
+   try{
+    const res=await fetch('/__pilot/prices.json',{cache:'no-store',signal:AbortSignal.timeout(8000)});
+    if(res.ok)rows=(await res.json()).prices;
+   }catch{/* An unavailable local feed must not leave old prices visible. */}
+   if(stopped)return;
+   replacePilotQuotes(rows);
+   refresh();
+   poll=setTimeout(sync,60000);
+  }
+  function refresh(){
+   clearTimeout(timer);
+   const now=Date.now();
+   const next=Math.min(...offers.flatMap(q=>[Date.parse(q.checkedAt),priceExpiry(q)]).filter(t=>t>now));
+   if(Number.isFinite(next))timer=setTimeout(refresh,Math.min(next-now+5,2147483647));
+   refreshOffers(n=>n+1);
+  }
+  refresh();
+  if(pilot)sync();
+  window.addEventListener('pageshow',refresh);
+  document.addEventListener('visibilitychange',refresh);
+  return ()=>{
+   stopped=true;
+   clearTimeout(poll);
+   clearTimeout(timer);
+   window.removeEventListener('pageshow',refresh);
+   document.removeEventListener('visibilitychange',refresh);
+  };
+ },[]);
  const [selection,setSelected]=useState([]);
  const [saved,setSaved]=useState([]);
  const [savedCompare,setSavedCompare]=useState([]);
@@ -133,6 +173,7 @@ export default function App({path,config}){
  else if(path==='/finder/')content=<Finder selection={selection} saved={saved} onCompare={onCompare} onSave={onSave}/>;
  else if(path==='/compare/'||pair.length===2)content=<Compare initialPair={pair} selection={selection} setSelection={setSelection} savedCompare={savedCompare} saveCompare={saveCompare}/>;
  else if(path.startsWith('/tools/'))content=<Tools id={segment}/>;
+ else if(path===temuOfferPath)content=<TemuOffer/>;
  else if(path.startsWith('/deals/'))content=<Offers path={path}/>;
  else if(path.startsWith('/guides/'))content=<Guides id={segment}/>;
  else if(path==='/search/')content=<Search selection={selection} onCompare={onCompare}/>;
@@ -141,12 +182,14 @@ export default function App({path,config}){
  else content=<NotFound/>;
  return <>
   <a className="skip-link" href="#main">Skip to main content</a><Header path={path} saved={saved.length}/>
-  <main id="main" tabIndex="-1">{message&&<p className="shell notice" role="status">{message}</p>}{content}</main><Footer/>
+  <main id="main" tabIndex="-1">{message&&<p className="shell notice" role="status">{message}</p>}{content}
+   {(path===affiliatePilotPath||path==='/cookies/')&&<AffiliatePreferences path={path}/>}
+  </main><Footer/>
   {selection.length>0&&path!==budgetGuidePath&&!path.startsWith('/compare/')&&<aside className="compare-tray" aria-label="Comparison shortlist">
     <ArrowsLeftRight className="compare-tray-icon" size={18} aria-hidden="true"/>
     <div className="compare-tray-status" role="status"><strong>{selection.length} selected</strong>
       {selection.length<2&&<span>Add one more to compare</span>}</div>
-    {selection.length>=2&&<Button to="/compare/">Compare <ArrowRight size={15} aria-hidden="true"/></Button>}
+    {selection.length>=2&&<Button to="/compare/">Compare {selection.length} models<ArrowRight size={15} aria-hidden="true"/></Button>}
     <IconButton label="Clear comparison" onClick={()=>setSelection([])}><X size={17} aria-hidden="true"/></IconButton>
   </aside>}
   <dialog ref={modal} aria-labelledby="dialog-title" onClose={()=>setDialog(false)}><div className="dialog-top"><Label>Saved items</Label><IconButton label="Close dialog" onClick={()=>setDialog(false)}><X size={21}/></IconButton></div>

@@ -1,9 +1,9 @@
 import React, {useRef, useState} from 'react';
-import {ArrowRight, ArrowUpRight} from '@phosphor-icons/react';
+import {ArrowRight} from '@phosphor-icons/react';
 import {BuyingLink, BuyingModelPhoto, CardOffer, Comparison} from './BuyingCategory.jsx';
 import {A, Button, CompareToggle} from './ui.jsx';
 import {findMachine, merchantOptions} from './catalog.mjs';
-import {machinePath} from './cards.jsx';
+import {CardShop, machinePath} from './cards.jsx';
 import {comparisonUrl} from './compare.mjs';
 import {kitchenFitToolPath} from './kitchen-fit.mjs';
 import {assessBatch, batchModels, batchModelOrder, defaultServings, planBatch, servingLimits} from './batch-capacity.mjs';
@@ -118,31 +118,24 @@ function BatchCard({item,pick,match,selected,onCompare}){
   const merchant = merchantOptions(item.id)[0];
   const sponsored = merchant?.affiliate?'sponsored nofollow':undefined;
   const details = machinePath(item.id);
-  const actions = <div className="buying-actions">
-    {merchant?<A className="buying-link" to={merchant.url} rel={sponsored}
-      aria-label={pick?undefined:'Shop '+item.name+' at '+merchant.store}>
-      {pick?(merchant.price==null?'Check price at ':'View at '):'Shop '}{merchant.store}<ArrowUpRight size={16} aria-hidden="true"/>
-    </A>:<BuyingLink to={details}>Model details</BuyingLink>}
-    <CompareToggle item={item} selected={selected} onCompare={onCompare}/>
-  </div>;
   return <article className={pick?'buying-card buying-pick share-pick':'share-result-card'}>
     <BuyingModelPhoto item={item} featured={Boolean(pick)} preview={photo(item.id)} illustration={illustration(item)}
-      href={merchant?.url??details} sponsored={sponsored}/>
+      href={merchant?.url??details} sponsored={sponsored}
+      controls={<CompareToggle item={item} selected={selected} onCompare={onCompare}/>}/>
     <div className={pick?'buying-pick-copy':'share-result-copy'}>
-      {pick?<><p className="buying-fit">{pick[0]}</p><h3>{item.name}</h3><p className="buying-reason">{pick[1]}</p>
+      {pick?<><p className="buying-fit">{pick[0]}</p><h3><A className="card-model-link" to={details}>{item.name}</A></h3><p className="buying-reason">{pick[1]}</p>
         <dl className="share-pick-specs"><div><dt>Rated batch</dt><dd>{makerCups(item)}</dd><small>{ratedVolume(item)}</small></div>
           <div><dt>Carafe</dt><dd>{item.carafe}</dd></div></dl>
         <p className="buying-note"><strong>Keep in mind</strong> {pick[2]}</p></>:<>
-        <h4><A to={details}>{item.name}</A></h4>
+        <h4><A className="card-model-link" to={details}>{item.name}</A></h4>
         <p className="share-model-facts">{item.carafe} · {makerCups(item)}
           {batchModels[item.id].ounces!=null&&' · '+ratedVolume(item)}</p>
         <p>{smallBatch(item)}</p>
         {match&&<BatchMatch item={item} match={match}/>}
       </>}
       <CardOffer merchant={merchant}/>
-      {pick&&actions}
+      {merchant&&<div className="buying-actions"><CardShop item={item} merchant={merchant}/></div>}
     </div>
-    {!pick&&actions}
   </article>;
 }
 

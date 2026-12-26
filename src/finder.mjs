@@ -1,5 +1,7 @@
 import {machines,activeOffers} from './catalog.mjs';
-export const weights={drink:25,budget:20,workflow:15,features:15,capacity:10,cost:5,cleaning:5,space:5};
+import {catalogClearance} from './kitchen-fit.mjs';
+import {lowestQuotes} from './budget-results.mjs';
+export const weights={workflow:4,capacity:3,secondDrink:2,cleaning:2,cost:1};
 export const questions=[
  ['What would you like to make?','Choose the drink you want to make most often.',['Brewed coffee','Espresso','Milk-based espresso drinks','Cold brew','Not sure yet']],
  ['What is your budget for the coffee maker?','Prices are in USD. If there is no current verified price, we will ask you to check it with the store.',['Under $50','Under $100','Under $200','Under $300','Under $500','I have not decided']],
@@ -13,44 +15,92 @@ export const questions=[
  ['How important are ongoing costs?','Capsules, ground coffee and filters can have different costs.',['A high priority','Worth considering','Not a deciding factor']],
 ];
 
-export function findMatches(answers,{catalog=machines,live=activeOffers(),limit=5,dimensions={},secondDrink}={}){
+// Only explicitly selected requirements can move a model out of the main list.
+export function matchGroups(answers, {
+ catalog=machines, live=activeOffers(), dimensions={}, secondDrink,
+ requireServing=false, requireAutomatic=false, podSystem='', market='US'
+}={}) {
  const [drink,budget,servings,people,workflow,grinder,milk,cleaning,space,cost]=answers;
- const budgetUsd=Number(budget?.match(/\d+(?:\.\d+)?/)?.[0])||null;
- const maxWidth=Number(space?.match(/\d+/)?.[0])||null;
- const desiredDrink=questions[0][2].slice(0,4).includes(drink)?drink:null;
- const preferredDrink=questions[0][2].slice(0,4).includes(secondDrink)&&secondDrink!==desiredDrink?secondDrink:null;
- const sizeLimits=Object.entries({width:maxWidth,depth:null,height:null,...dimensions})
-  .filter(([,max])=>Number.isFinite(max)&&max>0);
- const requiredMilk=milk==='A steam wand'?'Steam wand':milk==='Automatic milk preparation'?milk:null;
- return catalog.flatMap(item=>{
-  const needsPods=item.grind==='K-Cup pods';
-  if(desiredDrink&&!item.drinks.includes(desiredDrink))return [];
-  if(sizeLimits.some(([axis,max])=>!item[axis]||item[axis]>max))return [];
-  if(requiredMilk&&item.milk!==requiredMilk)return [];
-  if(grinder==='I want a built-in grinder'&&item.grind!=='Built-in grinder')return [];
-  if(grinder==='I use capsules'&&!needsPods&&!item.pod)return [];
-  if(grinder==='I use ground coffee'&&needsPods)return [];
-  const prices=live.filter(x=>x.productId===item.id).map(x=>x.price);
-  const verifiedPrice=prices.length?Math.min(...prices):null;
-  if(budgetUsd&&verifiedPrice!==null&&verifiedPrice>=budgetUsd)return [];
-  const reasons=[],checks=[];
+ const ceiling=Number(budget?.match(/\d+(?:\.\d+)?/)?.[0])||null;
+ const primary=questions[0][2].slice(0,4).includes(drink)?drink:null;
+ const limits={width:Number(space?.match(/\d+/)?.[0]),...dimensions};
+ const axes=['width','depth','height'].filter(k=>Number.isFinite(limits[k])&&limits[k]>0);
+ const milkType=milk==='A steam wand'?'Steam wand':milk==='Automatic milk preparation'?milk:null;
+ const espresso=primary==='Espresso'||primary==='Milk-based espresso drinks';
+ const quotes=lowestQuotes(live.filter(q=>(q.market??'US')===market));
+ const matched=[],pending=[],excluded=[];
+ for(const item of catalog){
+  const reasons=[],checks=[],failures=[];
   let score=0;
-  const add=(criterion,reason)=>{score+=weights[criterion];reasons.push(reason)};
-  if(desiredDrink)add('drink','Supports '+desiredDrink.toLowerCase()+'.');
-  if(preferredDrink&&item.drinks.includes(preferredDrink)){
-   score+=weights.drink/5;
-   reasons.push('Also supports '+preferredDrink.toLowerCase()+'.');
+  function requireFact(value,description){
+   if(value==null)checks.push(description+' needs verification.');
+   else if(!value)failures.push('Missing requirement — '+description);
+   else reasons.push(description);
   }
-  if(budgetUsd&&verifiedPrice!==null)add('budget','A current offer fits your USD budget.');
-  if(budgetUsd&&verifiedPrice===null)checks.push('Budget match unverified. Check the current store price.');
-  if(workflow===item.workflow)add('workflow','Matches your preferred brewing workflow.');
-  if(requiredMilk||grinder==='I use capsules'||grinder==='I want a built-in grinder'||(grinder==='I have a separate grinder'&&!needsPods&&item.grind!=='Built-in grinder'))add('features','Matches your equipment or milk preference.');
-  const wantsBatch=servings==='A pot to share'||(servings==='No preference'&&people==='Three or more');
-  if((wantsBatch&&item.batch)||(servings==='One serving'&&item.single)||(servings==='Two servings'&&(item.double||item.batch))||(servings==='A mug or a pot'&&item.single&&item.batch))add('capacity','Fits how much you want to make.');
-  if(cleaning==='Prefer fewer daily tasks'&&item.simpleCare)add('cleaning','Uses a straightforward brewing and cleaning routine.');
-  if(sizeLimits.length)add('space','Published '+sizeLimits.map(([axis])=>axis).join(', ')+' fits your limits. Confirm opening and refill clearance before buying.');
-  if(cost==='A high priority'&&!needsPods)add('cost','Uses ground coffee or beans without requiring capsules.');
-  return [{...item,score,reasons,checks,verifiedPrice}];
- }).sort((a,b)=>b.score-a.score || a.name.localeCompare(b.name,'en')).slice(0,limit);
+  function prefer(key,label){score+=weights[key];reasons.push(label)}
+  if(primary)requireFact(item.drinks?.includes(primary),'Supports '+primary.toLowerCase());
+  if(requireAutomatic){
+   if(espresso)requireFact(item.type==='Super-automatic','Automatic bean-to-cup espresso');
+   else requireFact(item.workflow==='Mostly automatic','Automatic brewing');
+  }
+  if(milkType)requireFact(item.milk===milkType,milkType);
+  const podsOnly=item.grind==='K-Cup pods';
+  if(grinder==='I want a built-in grinder')requireFact(item.grind==='Built-in grinder','Built-in grinder');
+  if(grinder==='I use ground coffee'){
+   const acceptsGround=item.grind?.includes('Ground coffee')||item.groundCompatible;
+   requireFact(podsOnly?false:acceptsGround,'Ground coffee compatibility');
+  }
+  if(grinder==='I use capsules'){
+   const compatible=podsOnly||item.pod===true;
+   const system=podsOnly?'K-Cup':item.podSystem;
+   const matchesSystem=!podSystem?true:system?system===podSystem:null;
+   requireFact(compatible?matchesSystem:false,podSystem?podSystem+' compatibility':'Pods or capsules');
+  }
+  const portion=servings==='No preference'&&people==='Three or more'?'A pot to share':servings;
+  const capacity={
+   'A pot to share':item.batch,
+   'One serving':item.single,
+   'Two servings':item.batch||item.double,
+   'A mug or a pot':item.single===false||item.batch===false?false:item.single&&item.batch
+  };
+  if(requireServing&&servings!=='No preference')requireFact(capacity[portion],'Serving size');
+  else if(capacity[portion])prefer('capacity','Fits your usual serving size.');
+  if(!requireAutomatic&&workflow&&workflow===item.workflow)prefer('workflow','Matches your preferred brewing workflow.');
+  if(secondDrink&&secondDrink!==primary&&item.drinks.includes(secondDrink))prefer('secondDrink','Also supports '+secondDrink.toLowerCase()+'.');
+  if(cleaning==='Prefer fewer daily tasks'&&item.simpleCare)prefer('cleaning','Simple everyday care.');
+  // No per-cup cost bonus without comparable cost evidence.
+  if(cost==='A high priority'&&item.verifiedLowCost===true)prefer('cost','Lower verified cost per serving.');
+  if(axes.length){
+   const fit=catalogClearance(limits,item);
+   if(item.alternateFootprint){
+    const fits=body=>axes.every(axis=>body[axis]==null || body[axis]<=limits[axis]+1e-8);
+    if(!fits(item)&&!fits({...item,...item.alternateFootprint})&&!fit.shortfalls.length)
+     failures.push('Neither listed configuration fits');
+   }
+   for(const row of fit.limits){
+    if(!axes.includes(row.axis))continue;
+    if(row.best<0)failures.push(row.label+' exceeds your limit');
+    else if(row.best==null||row.worst<0)checks.push(row.label+(row.varies?' depends on configuration.':' not verified.'));
+    else reasons.push(row.label+' fits your limit.');
+   }
+  }
+  const quote=quotes.get(item.id);
+  if(ceiling){
+   if(!quote)checks.push('Budget match unverified. Check the current store price.');
+   else if(quote.price>=ceiling)failures.push('At or above budget');
+   else reasons.push('Verified price below your limit.');
+  }
+  const completeness=['width','depth','height','capacity','care'].filter(key=>item[key]!=null).length;
+  const result={...item,score,completeness,reasons,checks,failures,quote,verifiedPrice:quote?.price??null};
+  if(failures.length)excluded.push(result);
+  else if(checks.length)pending.push(result);
+  else matched.push(result);
+ }
+ const rank=(a,b)=>b.score-a.score||b.completeness-a.completeness||a.id.localeCompare(b.id,'en');
+ return {matched:matched.sort(rank),pending:pending.sort(rank),excluded};
+}
+
+export function findMatches(answers,options={}){
+ return matchGroups(answers,options).matched.slice(0,options.limit??3);
 }
 export const normalizeSelection=(ids,allowed)=>Array.from(new Set(Array.isArray(ids)?ids:[])).filter(id=>typeof id==='string'&&allowed(id)).slice(0,4);

@@ -5,16 +5,19 @@ export function readBudgetRange({min, max}) {
   return {floor, ceiling};
 }
 
-export function groupBudgetResults(models, quotes, {floor, ceiling}) {
-  const pricedIds = new Set();
+export function lowestQuotes(quotes, {floor=0, ceiling=Infinity}={}) {
   const matches = new Map();
   for (const quote of quotes) {
-    pricedIds.add(quote.productId);
-    if (quote.price < floor || quote.price >= ceiling) continue;
+    if (!Number.isFinite(quote.price) || quote.price <= 0 || quote.price < floor || quote.price >= ceiling) continue;
     const current = matches.get(quote.productId);
     if (!current || quote.price < current.price) matches.set(quote.productId, quote);
   }
+  return matches;
+}
 
+export function groupBudgetResults(models, quotes, range) {
+  const pricedIds = lowestQuotes(quotes);
+  const matches = lowestQuotes(quotes, range);
   const verified = [];
   const examples = [];
   for (const item of models) {
