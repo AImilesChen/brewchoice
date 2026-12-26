@@ -1,5 +1,6 @@
 // A delisted model can still have historical observations. Never reassign them to a replacement.
-const retired=new Set(['delonghi-eletta-explore','keurig-k-elite']);
+const retired=new Set(['delonghi-eletta-explore','keurig-k-elite',
+ 'cuisinart-dgb-400nas','keurig-k-slim','ninja-ce251','ninja-cfp101']);
 export const inCatalog=id=>!retired.has(id);
 export const minimumStores=3;
 export const sellerKey=row=>(row.sellerId||row.store).trim().toLowerCase().replace(/[’']/g,'');

@@ -1,8 +1,8 @@
-name: BrewChoice price and stock pilot
+name: BrewChoice release verification
 on:
   # GitHub runs schedules only from the default branch. Only the trial push runs here.
   push:
-    branches: [price-pilot/three-day-trial]
+    branches: [price-pilot/release-check]
     paths: [.github/workflows/price-pilot.yml]
   schedule:
     - cron: '17 3 * * *'

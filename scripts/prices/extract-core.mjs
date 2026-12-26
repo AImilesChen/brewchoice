@@ -32,6 +32,35 @@ export {upcs};
 function match(item,product,offer,model){
   const name=product.name||'';
   const brand=product.brand?.name??product.brand;
+  // US drop-ship listings sometimes put the distributor in the brand field.
+  // Require both the exact consumer barcode and matching product description.
+  const barcode=upcs[item.variant];
+  const ids=[product,offer].flatMap(p=>[p.gtin,p.gtin12,p.gtin13,p.gtin14]).filter(Boolean);
+  if(item.variant==='085276000824'){
+    return ['Espresso Outlet','Gillespie Coffee','Savorista'].includes(item.store)&&
+      brand==='Espresso Parts'&&product.sku==='AEROPRESS'&&(!offer.sku||offer.sku===product.sku)&&
+      /^AeroPress\b.*\bOriginal\b/i.test(name)&&!/(?:\bXL\b|\bGo\b|Clear|Premium)/i.test(name)&&
+      ids.length>0&&ids.every(x=>x===barcode)&&!product.mpn;
+  }
+  if(item.variant==='CM-6A'){
+    if(ids.some(x=>x!==barcode)||product.mpn&&product.mpn!==barcode&&product.mpn!==item.variant)return false;
+    if(item.store==='Common Housefly')return brand==='Chemex'&&product.sku===item.variant&&
+      offer.sku===item.variant&&offer.gtin===barcode&&offer.mpn===barcode;
+    if(!/chemex.*(?:6|six)[ -]cup/i.test(name)||!/classic/i.test(name))return false;
+    if(item.store==='Southern Season')return brand==='Chemex'&&product.mpn===barcode&&product.sku==='24826';
+    if(item.store==='Truista Coffee')return brand==='Espresso Parts'&&product.sku==='CHEMEX_6CUP'&&ids.includes(barcode);
+  }
+  // Two stores use the short stainless steel US SKU. Check the carafe independently.
+  const carafe={BDC415BSS1BNA1:'glass',BDC465BSS1BNA1:'thermal'}[item.variant];
+  if(carafe){
+    if(ids.some(x=>x!==barcode)||name.toLowerCase().includes(carafe==='glass'?'thermal':'glass'))return false;
+    if(['Espresso Outlet',"Cupper's Choice Coffee"].includes(item.store)){
+      const sku=item.variant.slice(0,9);
+      return brand==='Breville'&&product.sku===sku&&(!offer.sku||offer.sku===sku)&&
+        (!product.mpn||product.mpn===item.variant||product.mpn===sku)&&
+        /luxe.*brew/i.test(name)&&name.toLowerCase().includes(carafe);
+    }
+  }
   // These merchants put their supplier in brand. Require the manufacturer's UPC and SKU
   // alongside the OXO title. https://device.report/oxo/8718800
   const oxo=item.variant==='8718800' && ['Savorista','Gillespie Coffee','Barsonist'].includes(item.store) &&
@@ -80,7 +109,11 @@ function deadlines(r,offer){
   let expires=Math.min(asOf+86400000,checked+6*3600000);
   if(validUntil)expires=Math.min(expires,Date.parse(validUntil.length===10?validUntil+'T23:59:59Z':validUntil));
   if(!Number.isFinite(expires)||!Number.isFinite(age)||age<0||expires<=checked||asOf>checked)return null;
-  return {asOf:new Date(asOf).toISOString(),expiresAt:new Date(expires).toISOString()};
+  // A dated comparison snapshot can outlive the local six-hour refresh window.
+  // Never extend a merchant deadline or a stale cache entry.
+  const deadline=validUntil?Date.parse(validUntil.length===10?validUntil+'T23:59:59Z':validUntil):Infinity;
+  const snapshotUntil=new Date(Math.min(asOf+74*3600000,deadline)).toISOString();
+  return {asOf:new Date(asOf).toISOString(),expiresAt:new Date(expires).toISOString(),snapshotUntil};
 }
 export function extractProduct(item,r,model){
   if(r.error)return {status:'unreachable',reason:r.error};
@@ -225,6 +258,7 @@ export function extractProduct(item,r,model){
   if(stated&&Number(display)!==price)return {status:'review',reason:'price conflict'};
   if(!time||hits.some(x=>!x.time))return {status:'stale',reason:'expired or invalid time',price};
   const expiresAt=hits.map(x=>x.time.expiresAt).sort()[0];
+  const snapshotUntil=hits.map(x=>x.time.snapshotUntil).sort()[0];
   return {status:'matched',price,url,stock:'In stock',model:model.model,market:'US',currency:'USD',
-    condition:'new',bundle:false,affiliate:false,approved:false,shipping:null,...time,expiresAt};
+    condition:'new',bundle:false,affiliate:false,approved:false,shipping:null,...time,expiresAt,snapshotUntil};
 }

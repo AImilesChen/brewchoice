@@ -96,46 +96,6 @@
     ]
   },
   {
-    "productId": "keurig-k-slim",
-    "brand": "Keurig",
-    "model": "K-Slim",
-    "variant": "5000363760",
-    "pages": [
-      [
-        "Goods Store",
-        "https://goodsstores.com/products/k-slim-singe-serve-coffee-maker-5000363760?country=US"
-      ],
-      [
-        "Mega Mart Center",
-        "https://megamartcenter.com/products/keurig-k-slim-single-serve-k-cup-pod-coffee-maker-multistream-technology-black?country=US"
-      ],
-      [
-        "Staples",
-        "https://www.staples.com/keurig-k-slim-single-serve-coffee-maker-black-kslim/product_24433122"
-      ]
-    ]
-  },
-  {
-    "productId": "ninja-cfp101",
-    "brand": "Ninja",
-    "model": "CFP101",
-    "variant": "CFP101",
-    "pages": [
-      [
-        "Home and Kitchen",
-        "https://home-and-kitchent.mybigcommerce.com/ninja-dualbrew-hot-iced-coffee-maker-single-serve-compatible-with-k-cups-12-cup-drip-coffee-maker-stainless-steel/"
-      ],
-      [
-        "National Hardware Group",
-        "https://nationalhardwaregroup.com/products/ninja-12-cups-black-silver-cold-brew-hot-coffee-maker"
-      ],
-      [
-        "Zoro",
-        "https://www.zoro.com/ninja-12-cups-blacksilver-cold-brewhot-coffee-maker-cfp101/i/G921730403/"
-      ]
-    ]
-  },
-  {
     "productId": "fellow-aiden",
     "brand": "Fellow",
     "model": "Aiden",
@@ -198,32 +158,8 @@
         "https://moabrew.com/products/b00mvwgqx0"
       ],
       [
-        "Staples",
-        "https://www.staples.com/cuisinart-14-cups-automatic-coffee-maker-silver-dcc3200nas/product_24657928"
-      ],
-      [
         "Supply Home Mart",
         "https://supplyhomemart.mybigcommerce.com/cuisinart-perfectemp-14-cup-programmable-coffee-maker/"
-      ]
-    ]
-  },
-  {
-    "productId": "ninja-ce251",
-    "brand": "Ninja",
-    "model": "CE251",
-    "variant": "CE251",
-    "pages": [
-      [
-        "Da Vecca",
-        "https://davecca.com/products/ninja-12-cup-programmable-coffee-brewer-2-brew-styles-adjustable-warm-plate-60oz-water-reservoir-delay-brew-black-stainless-steel?country=US"
-      ],
-      [
-        "National Hardware Group",
-        "https://nationalhardwaregroup.com/products/ninja-12-cups-black-coffee-maker"
-      ],
-      [
-        "Zoro",
-        "https://www.zoro.com/ninja-12-cups-black-coffee-maker-ce251/i/G410516464/"
       ]
     ]
   },
@@ -336,26 +272,6 @@
     ]
   },
   {
-    "productId": "cuisinart-dgb-400nas",
-    "brand": "Cuisinart",
-    "model": "DGB-400NAS",
-    "variant": "DGB-400NAS",
-    "pages": [
-      [
-        "Factory Hardware Store",
-        "https://factoryhardwarestore.com/products/cuisinart-12-cups-black-grind-and-brew-coffee-maker?country=US"
-      ],
-      [
-        "National Hardware Group",
-        "https://nationalhardwaregroup.com/products/cuisinart-12-cups-black-grind-and-brew-coffee-maker?country=US"
-      ],
-      [
-        "Staples",
-        "https://www.staples.com/cuisinart-12-cups-automatic-coffee-maker-black-dgb400nas/product_24746066"
-      ]
-    ]
-  },
-  {
     "productId": "oxo-compact-cold-brew",
     "brand": "OXO",
     "model": "11237500",
@@ -412,6 +328,94 @@
       [
         "House of Keacher",
         "https://houseofkeacher.com/products/breville-grind-control-12-cup-coffee-maker-in-brushed-stainless-steel?country=US"
+      ]
+    ]
+  },
+  {
+    "productId": "breville-luxe-brewer-glass",
+    "variant": "BDC415BSS1BNA1",
+    "brand": "Breville",
+    "model": "BDC415",
+    "pages": [
+      [
+        "Cook's Warehouse",
+        "https://cookswarehouse.com/products/luxe-brew-glass-coffee-brv?country=US"
+      ],
+      [
+        "House of Keacher",
+        "https://houseofkeacher.com/products/breville-luxe-brewer-12-cup-drip-coffee-maker?country=US"
+      ],
+      [
+        "Espresso Outlet",
+        "https://espressooutlet.com/products/the-luxe-precision-brewer-glass-by-breville-brushed-stainless?country=US"
+      ],
+      [
+        "Cupper's Choice Coffee",
+        "https://cupperschoicecoffee.com/products/breville-luxe-brewer-glass?country=US"
+      ]
+    ]
+  },
+  {
+    "productId": "breville-luxe-brewer-thermal",
+    "variant": "BDC465BSS1BNA1",
+    "brand": "Breville",
+    "model": "BDC465",
+    "pages": [
+      [
+        "Cook's Warehouse",
+        "https://cookswarehouse.com/products/luxe-brew-therm-coffee-brv?country=US"
+      ],
+      [
+        "Espresso Outlet",
+        "https://espressooutlet.com/products/the-luxe-precision-brewer-by-breville-with-thermal-carafe-brushed-stainless?country=US"
+      ],
+      [
+        "Cupper's Choice Coffee",
+        "https://cupperschoicecoffee.com/products/breville-luxe-brewer-thermal?country=US"
+      ]
+    ]
+  },
+  {
+    "productId": "aeropress-original",
+    "variant": "085276000824",
+    "brand": "AeroPress",
+    "model": "Original",
+    "pages": [
+      [
+        "Espresso Outlet",
+        "https://espressooutlet.com/products/aeropress-original-coffee-maker?country=US"
+      ],
+      [
+        "Gillespie Coffee",
+        "https://gillespie.coffee/products/aeropress-coffee-maker-the-original-3-in-1-coffee-brewer-for-home-travel-adventure?country=US"
+      ],
+      [
+        "Savorista",
+        "https://savorista.com/products/aeropress-original-coffee-maker?country=US"
+      ]
+    ]
+  },
+  {
+    "productId": "chemex-classic-6",
+    "variant": "CM-6A",
+    "brand": "Chemex",
+    "model": "CM-6A",
+    "pages": [
+      [
+        "FreeForm Coffee",
+        "https://freeformcoffee.com/products/chemex-classic-6-cup?country=US"
+      ],
+      [
+        "Common Housefly",
+        "https://commonhousefly.com/products/chemex-classic-coffeemaker-multiple-sizes?country=US"
+      ],
+      [
+        "Southern Season",
+        "https://southernseason.com/products/chemex-coffee-maker-6-cup?country=US"
+      ],
+      [
+        "Truista Coffee",
+        "https://truistacoffee.com/products/chemex-six-cup-classic-series-coffeemaker?country=US"
       ]
     ]
   }

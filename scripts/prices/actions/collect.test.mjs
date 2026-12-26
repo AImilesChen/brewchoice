@@ -12,11 +12,11 @@ test('UTC collection slots remain 72 hours apart across leap years and month end
   }
 });
 
-test('the pilot covers 18 active models across 27 stores and 68 unique pages',()=>{
+test('the pilot covers 18 active models across 24 stores and 69 unique pages',()=>{
   const pages=targets();
-  assert.equal(pages.length,68);
-  assert.equal(new Set(pages.map(p=>p.url)).size,68);
-  assert.equal(new Set(pages.map(p=>p.store)).size,27);
+  assert.equal(pages.length,69);
+  assert.equal(new Set(pages.map(p=>p.url)).size,69);
+  assert.equal(new Set(pages.map(p=>p.store)).size,24);
   const groups=Object.values(Object.groupBy(pages,p=>p.productId));
   assert.equal(groups.length,18);
   for(const group of groups)assert.ok(new Set(group.map(p=>p.store)).size>=3);
@@ -54,4 +54,25 @@ test('incomplete fetches, conflicting variants, old data and non-USD offers fail
   const result=await simulated([fixture({priceCurrency:'CAD'}),fixture({sku:'BES985ALM1BNA1'}),fixture({priceValidUntil:'2021-01-01'})]);
   assert.equal(result.summary.inStock,0);
   assert.equal(result.summary.unknown,3);
+});
+
+test('rotation never accepts the wrong carafe, AeroPress package or Chemex size',async()=>{
+  const check=async(variant,store,product,offer={})=>{
+    const item=targets().find(x=>x.variant===variant&&x.store===store);
+    assert.ok(item);
+    const json={'@type':'Product',...product,offers:{'@type':'Offer',availability:'InStock',priceCurrency:'USD',price:'49.95',...offer}};
+    const result=await run([item],async([entry],consume)=>consume(entry,{checkedAt:new Date().toISOString(),body:'<script type="application/ld+json">'+JSON.stringify(json)+'</script>'}));
+    return result.summary.inStock;
+  };
+  const glass={brand:'Breville',name:'Breville Luxe Brewer Glass',sku:'BDC415BSS'};
+  assert.equal(await check('BDC415BSS1BNA1','Espresso Outlet',glass),1);
+  assert.equal(await check('BDC465BSS1BNA1','Espresso Outlet',glass),0);
+  assert.equal(await check('BDC415BSS1BNA1','Espresso Outlet',{...glass,gtin:'021614814579'}),0);
+  const press={brand:'Espresso Parts',name:'AeroPress Original Coffee Maker',sku:'AEROPRESS',gtin:'085276000824'};
+  assert.equal(await check('085276000824','Savorista',press),1);
+  assert.equal(await check('085276000824','Savorista',{...press,gtin:'085276000855'}),0);
+  assert.equal(await check('085276000824','Savorista',{...press,name:'AeroPress Original XL'}),0);
+  const chemex={brand:'Chemex',name:'Chemex Classic Coffeemaker, Multiple Sizes',sku:'CM-6A',gtin:'028068001012'};
+  assert.equal(await check('CM-6A','Common Housefly',chemex,{sku:'CM-6A',mpn:chemex.gtin,gtin:chemex.gtin}),1);
+  assert.equal(await check('CM-6A','Common Housefly',chemex,{sku:'CM-8A',mpn:'028068001029',gtin:'028068001029'}),0);
 });

@@ -19,10 +19,16 @@ export const models = [
   ['cuisinart-dgb-400nas','DGB-400NAS'],
   ['oxo-compact-cold-brew','11237500'],
   ['breville-oracle-jet','BES985BSS1BNA1'],
-  ['breville-grind-control','BDC650BSS']
+  ['breville-grind-control','BDC650BSS'],
+  ['breville-luxe-brewer-glass','BDC415BSS1BNA1'],
+  ['breville-luxe-brewer-thermal','BDC465BSS1BNA1'],
+  ['aeropress-original','085276000824'],
+  ['chemex-classic-6','CM-6A']
 ].map(([productId,variant])=>({productId,variant}));
 
 export const upcs={
+ BDC415BSS1BNA1:'021614814654',BDC465BSS1BNA1:'021614814579',
+ '085276000824':'085276000824','CM-6A':'028068001012',
  BES985BSS1BNA1:'021614812995',BDC650BSS:'021614054982',
  'DGB-400NAS':'086279244505',
  BES450BSS1BUS1:'021614803269',BES500BSS1BUS1:'021614800145',BES870XL:'021614055514',
