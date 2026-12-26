@@ -43,7 +43,7 @@ export function ProductCard({item,selected,onCompare,reason,store='',minPrice=''
    <h3><A className="card-model-link" to={machinePath(item.id)}>{item.name}</A></h3>
    <div className="model-facts"><span>{item.model}</span>{item.width&&<span>{bodyLabel(item,'width')} wide</span>}</div>
    <p>{item.detail}</p>
-   {merchant&&<p className="small card-stores">{options.map(x=>x.store).join(' · ')}</p>}
+   {merchant&&<p className="small card-stores">{merchant.price!=null?'Lowest at '+merchant.store:options.map(x=>x.store).join(' · ')}</p>}
    {reason&&<p className="small"><strong>Why it matches</strong> {reason}</p>}
    {item.checks?.map(check=><p key={check} className="small">{check}</p>)}
    {merchant?.affiliate&&<p className="small">Affiliate link. We may earn a commission.</p>}
@@ -99,9 +99,15 @@ export function MerchantLinks({item}){
  const [sort,setSort]=React.useState('item');
  const timeline=useTimeline(item,active);
  const live=active.filter(x=>x.price!=null);
- const availableTotal=live.some(x=>x.shipping!=null);
+ const [channel,setChannel]=React.useState('');
+ const amazon=live.filter(x=>x.platform==='Amazon');
+ const source=amazon.length?channel:'';
+ const visible=live.filter(x=>!source||(source==='amazon'?x.platform==='Amazon':x.platform!=='Amazon'));
+ const availableTotal=visible.some(x=>x.shipping!=null);
  const order=availableTotal?sort:sort==='total'?'item':sort;
- const {prices,low,high}=orderOffers(live,order);
+ const {prices,low,high}=orderOffers(visible,order);
+ const winners=prices.filter(x=>x.amount===low);
+ const selectSource=value=>{setSort('item');setChannel(value)};
  const median=live.map(x=>x.price).sort((a,b)=>a-b)[Math.floor(live.length/2)];
  const unavailable=timeline.unavailable.filter(x=>!live.some(q=>q.store===x.store));
  const other=active.filter(x=>x.price==null&&!unavailable.some(q=>q.store===x.store));
@@ -118,26 +124,34 @@ export function MerchantLinks({item}){
     <option value="store">Store A–Z</option>{availableTotal&&<option value="total">With shipping</option>}
    </select>}
   </div>
-  <p className="small">US · {variant===upcs[variant]?item.model:variant}{upcs[variant]?' · UPC '+upcs[variant]:''} · New only</p>
-  {prices.length>0?<div className="price-band"><b>{dollars(low)}</b><span>{prices.length} {prices.length===1?'store':'stores'}{high>low?' · '+dollars(high-low)+' price gap':''}</span></div>:
+  <div className="offer-model">{item.image&&<img src={item.image} alt="" width="60" height="60"/>}<div><strong>{item.name}</strong><small>US · {variant===upcs[variant]?item.model:variant}{upcs[variant]?' · UPC '+upcs[variant]:''} · New only</small></div></div>
+  {!!amazon.length&&<div className="source-tabs" role="group" aria-label="Filter sellers">
+    {[['','All',live.length],['amazon','Amazon',amazon.length],['direct','Retailers',live.length-amazon.length]].map(([key,name,n])=>
+      n>0&&<button key={key} type="button" aria-pressed={key===source} onClick={()=>selectSource(key)}>{name} ({n})</button>)}
+  </div>}
+  {prices.length>0?<div className="price-band"><b>{dollars(low)}</b><div><strong>at {winners[0].store}{winners.length>1?' + '+(winners.length-1)+' more':''}</strong>
+     <small>{prices.length} {prices.length===1?'seller':'sellers'}{high>low?' · '+dollars(high-low)+' price gap':''}</small></div></div>:
    <p className="first-sample">No current prices for this version. Check store listings for availability.</p>}
-  {!!live.length&&<p className="small">{live.some(x=>x.pilot)?'Local preview · ':''}{order==='total'?'Before tax. Only stores with known shipping are shown.':'Prices before shipping and tax. Confirm price and stock at the store.'}</p>}
+  {!!live.length&&<p className="small">{order==='total'?'Includes shipping, before tax.':'Before tax and shipping.'}
+   {visible.some(x=>x.pilot)&&(amazon.length?' Amazon preview · ZIP '+amazon[0].zip+' · Select “Other sellers”.':' Local preview.')}</p>}
   {active.some(x=>x.affiliate)&&<p className="disclosure">We may earn a commission if you buy through marked links. <A to="/affiliate-disclosure/">Affiliate disclosure</A></p>}
   {active.some(skimlinksPilot)&&<p className="disclosure">We may earn a commission on eligible Walmart purchases. <A to="#affiliate-preferences">Affiliate tracking preferences</A></p>}
-  <div className="offer-list">{prices.map(x=><div key={x.url} className="offer-line">
-    <div><strong>{x.store}</strong>{x.amount===low&&prices.length>1&&<span className="best-tag">Lowest</span>}
-     <small>{x.snapshot?'In stock when checked':x.stock||'Check availability'} · {x.store==='CDA Gourmet'?'Check pickup terms':x.shipping==null?'Shipping unknown':x.shipping===0?'Free shipping':'Shipping '+dollars(Math.round(x.shipping*100))}</small>
-     {live.length>=3&&x.price<median*.65&&<small>Unusually low price. Check the seller, warranty and return terms before paying.</small>}
-     <small>Checked {new Date(x.checkedAt).toISOString().slice(0,16).replace('T',' ')} UTC{x.affiliate?' · Affiliate':''}</small>
+  <div className="offer-list">{prices.map(x=><div key={x.sellerId||x.store} className="offer-line">
+    <div><strong>{x.platform||x.store}</strong>{x.amount===low&&prices.length>1&&<span className="best-tag">Lowest</span>}
+     {x.affiliate&&<small>Affiliate</small>}
+     {x.platform&&<small className="seller-by">{x.seller}{Number.isFinite(x.positive12m)?' · '+x.positive12m+'% positive (12 mo)':''}</small>}
+     {x.store==='CDA Gourmet'?<small>Check pickup terms</small>:x.shipping!=null&&order!=='total'&&
+      <small>{x.shipping===0?'Free shipping':'Shipping '+dollars(Math.round(x.shipping*100))}</small>}
+     {live.length>=3&&x.price<median*.65&&<small>Unusually low price. Verify seller and warranty.</small>}
     </div>
     <b>{dollars(x.amount)}</b>{visit(x)}
    </div>)}</div>
-  {other.length>0&&<details open={!live.length}><summary>Store links without a current price ({other.length})</summary>
+  {source!=='amazon'&&other.length>0&&<details open={!live.length}><summary>Store links without a current price ({other.length})</summary>
     {other.map(x=><div key={x.store} className="offer-line plain"><strong>{x.store}{x.affiliate?' · Affiliate':''}</strong>{visit(x)}</div>)}
   </details>}
 
   <PriceNotes item={item} stores={active}/>
  </section>
- <PriceHistory data={timeline} offers={live}/>
+ <PriceHistory data={timeline} offers={visible} source={source}/>
  </div>;
 }

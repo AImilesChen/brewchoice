@@ -135,7 +135,7 @@ function ModelCard({item,index,editable,onReplace,onRemove,offer,isExample}){
       <p>{[item.grind,item.capacity].filter(Boolean).join(' · ')}</p>
       <div className="compare-model-actions">
         <A to={machinePath(item.id)} className="text-link">View model details <ArrowRight size={16} aria-hidden="true"/></A>
-        {offer?.price!=null?<><A className="text-link" to={machinePath(item.id)+'#stores'}>From {usd.format(offer.price)} · Compare stores →</A><A className="text-link" to={machinePath(item.id)+'#history'}>Price history →</A></>:merchantOptions(item.id).length>1?<A className="text-link" to={machinePath(item.id)+'#stores'}>Check {merchantOptions(item.id).length} stores →</A>:offer&&<A className="text-link" onClick={()=>journey('store_click',{id:item.id,store:offer.store})} to={offer.url} rel={offer.affiliate?'sponsored nofollow':undefined}>
+        {offer?.price!=null?<><A className="text-link" to={machinePath(item.id)+'#stores'}>From {usd.format(offer.price)} at {offer.store} · Compare stores →</A><A className="text-link" to={machinePath(item.id)+'#history'}>Price history →</A></>:merchantOptions(item.id).length>1?<A className="text-link" to={machinePath(item.id)+'#stores'}>Check {merchantOptions(item.id).length} stores →</A>:offer&&<A className="text-link" onClick={()=>journey('store_click',{id:item.id,store:offer.store})} to={offer.url} rel={offer.affiliate?'sponsored nofollow':undefined}>
           {offer.price!=null?usd.format(offer.price)+' at '+offer.store:'Check price at '+offer.store}
           <ArrowRight size={16} aria-hidden="true"/></A>}
       </div>
@@ -164,7 +164,7 @@ function ComparisonTable({products,offers,differences=false,quick=false}){
           {rows.map(([label,values])=><tr key={label}><th scope="row">{label}</th>{values.map((value,index)=>{
             const item=products[index],offer=offers[item.id];
             return <td key={item.id} className={value==null?'compare-missing':undefined}>{label==='Current U.S. price'?
-              value==null?'Price not verified':<>{usd.format(value)}<small>Checked <time dateTime={offer.checkedAt}>{offer.checkedAt.slice(0,10)}</time></small></>:
+              value==null?'Price not verified':<>{usd.format(value)}<small>{offer.store}</small></>:
               value??'Not verified'}</td>;
           })}</tr>)}
         </tbody>)}

@@ -44,7 +44,7 @@ export function ModelSearch({value,onChange,onSearch,home=false}){
     {suggestions.map((m,i)=>{
      const q=merchantOptions(m.id).find(x=>x.price!=null&&(!store||x.store===store));
      return <A key={m.id} id={id+i} to={target(m)} role="option" aria-selected={i===index} tabIndex={-1}
-      onMouseDown={e=>e.preventDefault()}><span><b>{m.name}</b><small>{m.model}{store?' · '+store:''}</small></span>
+      onMouseDown={e=>e.preventDefault()}>{m.image&&<img className="suggest-photo" src={m.image} alt=""/>}<span><b>{m.name}</b><small>{m.model}{q?' · '+q.store:store?' · '+store:''}</small></span>
       <strong>{q?(store?'':'From ')+'$'+q.price.toFixed(2):'Details →'}</strong></A>
     })}
   </div>
@@ -55,32 +55,43 @@ export function PriceBoard({active,short=false}){
  const [order,setOrder]=useState('price');
  const [min,setMin]=useState('3');
  const [type,setType]=useState('');
+ const [channel,setChannel]=useState('');
+ const available=active.some(x=>x.platform==='Amazon');
+ const source=available?channel:'';
  const rows=machines.map(item=>{
    const {prices,low,high}=orderOffers(merchantOptions(item.id,{quotes:active}));
-   return {item,prices,low,spread:high-low};
+   const best=prices.filter(x=>x.amount===low);
+   const amazon=prices.filter(x=>x.platform==='Amazon');
+   return {item,prices,low,spread:high-low,best,amazon};
  }).filter(x=>x.prices.length>=Number(min));
  rows.sort((a,b)=>(order==='stores'?b.prices.length-a.prices.length:order==='gap'?b.spread-a.spread:0)||a.low-b.low);
  if(!active.length||(short&&!rows.length))return null;
  const types=[...new Set(rows.map(x=>x.item.type))].sort();
  const shown=short?['Drip','Single serve','Espresso'].map(t=>rows.find(x=>x.item.type===t)).filter(Boolean):
-   rows.filter(x=>!type||x.item.type===type);
+   rows.filter(x=>(!type||x.item.type===type)&&(!source||x.amazon.length));
  if(short&&!shown.length)return null;
  return <section className={'price-board'+(short?' shell short-board':'')}>
   <div className="market-head">
    {short?<><h2>Compare recent prices</h2><A className="text-link" to="/deals/">All prices →</A></>:<>
-    <strong role="status">{shown.length} models · {shown.reduce((n,x)=>n+x.prices.length,0)} prices</strong>
+    <strong role="status">{shown.length} models · {shown.reduce((n,x)=>n+x.prices.length,0)} prices{source?' · '+shown.reduce((n,x)=>n+x.amazon.length,0)+' on Amazon':''}</strong>
     <div className="board-controls">
     <select aria-label="Brewing style" value={type} onChange={e=>setType(e.target.value)}><option value="">All brew styles</option>
       {types.map(t=><option key={t}>{t}</option>)}</select>
-    <select aria-label="Minimum stores" value={min} onChange={e=>{setType('');setMin(e.target.value)}}><option value="3">3+ stores</option><option value="4">4+ stores</option><option value="5">5+ stores</option></select>
-    <select aria-label="Rank models" value={order} onChange={e=>setOrder(e.target.value)}><option value="price">Lowest price</option><option value="stores">Most stores</option><option value="gap">Largest price gap</option></select></div></>}
+    {available&&<select aria-label="Platform availability" value={source} onChange={e=>setChannel(e.target.value)}>
+      <option value="">All models</option><option value="amazon">Includes Amazon</option></select>}
+    <select aria-label="Minimum stores" value={min} onChange={e=>{setType('');setMin(e.target.value)}}><option value="3">3+ sellers</option><option value="4">4+ sellers</option><option value="5">5+ sellers</option></select>
+    <select aria-label="Rank models" value={order} onChange={e=>setOrder(e.target.value)}><option value="price">Lowest price</option><option value="stores">Most sellers</option><option value="gap">Largest price gap</option></select></div></>}
   </div>
-  <p className="small">US prices before tax and shipping · Checked {active.map(x=>x.checkedAt).sort().at(-1).slice(0,16).replace('T',' ')} UTC{active.some(x=>x.pilot)?' · Local preview':' · Updated every 3 days'}</p>
-  {!shown.length&&<p>No matching machines. Choose a different brewing style or fewer stores.</p>}
-  {shown.map(({item,prices,low,spread})=><article className="board-row" key={item.id}>
-   <div><A to={machinePath(item.id)}>{item.name}</A><small>{item.model} · {item.type}</small></div>
-   <div><b>{dollars(low)}</b><small>{prices[0].store}{prices.filter(x=>x.amount===low).length>1?' + others':''}</small></div>
-   <div>{prices.length} {prices.length===1?'store':'stores'}<small>{prices.length===1?'Single price':spread?dollars(spread)+' gap':'Same price'}</small></div>
+  <p className="small">US prices before tax and shipping{active.some(x=>x.pilot)?available?' · Amazon preview · ZIP 75201':' · Local preview':''}</p>
+  {!shown.length&&<p>No matching machines. Try changing your filters.</p>}
+  {shown.map(({item,prices,low,spread,best,amazon})=><article className="board-row" key={item.id}>
+   <div><A className="board-model" to={machinePath(item.id)}>
+    {item.image&&<img src={item.image} alt="" width="78" height="78" loading="lazy" decoding="async"/>}
+    <span>{item.name}<small>{item.model} · {item.type}</small></span>
+   </A></div>
+   <div><b>{dollars(low)}</b><small>at {best[0].store}{best.length>1?' + '+(best.length-1)+' more':''}</small>
+    {!!amazon.length&&<small className="board-amazon">{best[0].platform==='Amazon'?amazon.length+' Amazon '+(amazon.length===1?'seller':'sellers'):'Amazon from '+dollars(amazon[0].amount)}</small>}</div>
+   <div>{prices.length} {prices.length===1?'seller':'sellers'}<small>{prices.length===1?'Single price':spread?dollars(spread)+' gap':'Same price'}</small></div>
    <A className="text-link" to={machinePath(item.id)+'#history'}>History</A>
    <A className="button secondary" to={machinePath(item.id)+'#stores'}>View prices →</A>
   </article>)}

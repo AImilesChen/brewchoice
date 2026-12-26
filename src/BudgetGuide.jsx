@@ -83,7 +83,6 @@ function BudgetCard({item, quote, selection, onCompare}) {
       <p>{item.detail}</p>
       {quote && <p className="budget-quote">
         <strong>{dollar.format(quote.price)}</strong>{quote.store ? ' · ' + quote.store : ''}
-        <span>Checked <time dateTime={quote.checkedAt}>{quote.checkedAt.slice(0, 10)}</time></span>
       </p>}
       {merchant?.affiliate&&<p className="small">Affiliate link. We may earn a commission.</p>}
       {merchant&&<div className="budget-card-actions"><CardShop item={item} merchant={merchant}/></div>}

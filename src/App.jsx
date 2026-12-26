@@ -6,6 +6,7 @@ import './brewchoice.css';
 import './site.css';
 import './shopping.css';
 import './market.css';
+import './product-photos.css';
 import {Home} from './Home.jsx';
 import {BestPicks} from './BestPicks.jsx';
 import {BudgetGuide} from './BudgetGuide.jsx';

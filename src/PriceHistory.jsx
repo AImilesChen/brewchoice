@@ -57,11 +57,13 @@ function Chart({points,low,high,hourly}){
  </figure>;
 }
 
-export function PriceHistory({data,offers}){
+export function PriceHistory({data,offers,source}){
  const [days,setDays]=useState(30);
  const hourly=days===1;
  const [store,setStore]=useState('');
- const samples=data.samples;
+ const history=source==='amazon'?[]:data.samples;
+ const samples=[...history,...offers.filter(x=>x.platform==='Amazon'&&x.pilot)
+   .map(x=>({store:x.store,checked:x.checkedAt,cents:Math.round(x.price*100)}))];
  const stores=[...new Set([...samples,...offers].map(x=>x.store))].sort();
  const filter=stores.includes(store)?store:'';
  const {points,low,high}=priceSeries(samples,{days,store:filter});
@@ -74,11 +76,11 @@ export function PriceHistory({data,offers}){
   </div>
   <div className="market-head"><p className="small">{hourly?'Individual store prices':'Daily low'} · USD · UTC · before tax and shipping</p>
    <select aria-label="History store" value={filter} onChange={e=>setStore(e.target.value)}>
-    <option value="">All tracked stores</option>{stores.map(s=><option key={s}>{s}</option>)}
+    <option value="">{source==='amazon'?'All Amazon sellers':source?'All retailers':'All tracked stores'}</option>{stores.map(s=><option key={s}>{s}</option>)}
    </select>
   </div>
   {points.length?<><dl className="price-stats">
-    <div><dt>Latest listed price</dt><dd>{now?'$'+now.price.toFixed(2):'—'}</dd></div>
+    <div><dt>Current low</dt><dd>{now?'$'+now.price.toFixed(2):'—'}</dd>{now&&<dd className="history-source">{now.store}</dd>}</div>
     <div><dt>{hourly?'Lowest price':'Lowest daily price'}</dt><dd>{dollars(low)}</dd></div>
     <div><dt>{hourly?'Highest price':'Highest daily low'}</dt><dd>{dollars(high)}</dd></div>
   </dl>

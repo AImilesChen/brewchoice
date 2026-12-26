@@ -101,6 +101,18 @@ export function Catalog({path,selection,onCompare}){
   </div>
  </div>;
 }
+function DetailPhoto({item}){
+ const dialog=React.useRef(null);
+ return <div className="detail-photo">
+  <button className="open-photo" type="button" aria-label={'Enlarge photo of '+item.name} onClick={()=>dialog.current.showModal()}>
+   <img src={item.image} alt={item.name}/><span>Enlarge +</span>
+  </button>
+  <dialog className="photo-zoom" ref={dialog} aria-label={item.name} onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
+   <form method="dialog"><strong>{item.name}</strong><button type="submit">Close ×</button></form>
+   <img src={item.image} alt={item.name}/>
+  </dialog>
+ </div>;
+}
 export function Product({item,selection,saved,onCompare,onSave}){
  const priced=merchantOptions(item.id).filter(x=>x.price!=null);
  const related=alternativePicks(item,machines,activeOffers());
@@ -112,11 +124,11 @@ export function Product({item,selection,saved,onCompare,onSave}){
  return <div className="shell page">
   <A className="breadcrumb" to="/machines/">Coffee makers</A>
   <div className="product-detail shop-detail">
-   {item.image?<div className="detail-photo"><img src={item.image} alt={item.name}/></div>:<section className="product-spec-panel panel"><Label>Model details</Label><h2>Specifications</h2><p className="small">US market documentation. Confirm the exact model before you buy.</p><dl className="spec-list">{detailRows.filter(([,key])=>item[key]!=null).map(([name,key])=><div key={key}><dt>{name}</dt><dd>{specValue(item,key)}</dd></div>)}</dl></section>}
+   {item.image?<DetailPhoto item={item}/>:<section className="product-spec-panel panel"><Label>Model details</Label><h2>Specifications</h2><p className="small">US market documentation. Confirm the exact model before you buy.</p><dl className="spec-list">{detailRows.filter(([,key])=>item[key]!=null).map(([name,key])=><div key={key}><dt>{name}</dt><dd>{specValue(item,key)}</dd></div>)}</dl></section>}
    <div className="product-summary">
     <div className="meta-row"><Label>{item.type}</Label><span className="status">Research-based overview</span></div>
     <h1>{item.name}</h1>
-    {!!priced.length&&<div className="model-low"><A to="#stores">From ${priced[0].price.toFixed(2)} · {priced.length} {priced.length===1?'store':'stores'} ↓</A><A to="#history">Price history ↓</A></div>}<p className="lead">{item.detail}</p>{!note&&<p className="tradeoff"><strong>What to consider</strong><br/>{item.tradeoff}</p>}
+    {!!priced.length&&<div className="model-low"><A to="#stores">From ${priced[0].price.toFixed(2)} at {priced[0].store} · {priced.length} {priced.length===1?'seller':'sellers'} ↓</A><A to="#history">Price history ↓</A></div>}<p className="lead">{item.detail}</p>{!note&&<p className="tradeoff"><strong>What to consider</strong><br/>{item.tradeoff}</p>}
     {note&&<div className="buy-note"><strong>{note[0]}</strong><p>{note[1]}</p><p>{note[2]}</p>
       <A className="text-link" to={fixedPair?pairPath(pair):comparisonUrl(pair)}>Compare with {findMachine(note[3]).name} →</A></div>}
     <div className="actions"><Button kind="secondary" aria-pressed={selection.includes(item.id)} onClick={()=>onCompare(item.id)}>{selection.includes(item.id)?<Check size={18}/>:<Plus size={18}/>} Compare</Button>
@@ -128,7 +140,7 @@ export function Product({item,selection,saved,onCompare,onSave}){
   </div>
   <MerchantLinks item={item}/>
   <CostComparison products={[item]}/>
-  <div className="detail-lower"><section>{item.image&&<><h2>Specifications</h2><dl className="spec-list">{detailRows.map(([name,key])=><div key={key}><dt>{name}</dt><dd>{specValue(item,key)}</dd></div>)}</dl></>}
+  <div className="detail-lower"><section>{item.image&&<><h2>Specifications</h2><dl className="spec-list">{detailRows.filter(([,key])=>item[key]!=null).map(([name,key])=><div key={key}><dt>{name}</dt><dd>{specValue(item,key)}</dd></div>)}</dl></>}
    <h2 id="sources">Sources and verification</h2>
    <p><A to={item.source} className="text-link">{item.brand} product information <ArrowRight size={16}/></A></p>
    {item.measurementSource && item.measurementSource!==item.source && <p><A className="text-link" to={item.measurementSource}>Body dimensions · {new URL(item.measurementSource).hostname}</A></p>}
