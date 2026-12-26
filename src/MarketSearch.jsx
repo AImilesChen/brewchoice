@@ -4,7 +4,8 @@ import {searchMachines,compact} from './discovery.mjs';
 import {merchantOptions,machines} from './catalog.mjs';
 import {machinePath} from './cards.jsx';
 import {A} from './ui.jsx';
-import {orderOffers,dollars} from './pricing.mjs';
+import {dollars} from './pricing.mjs';
+import {priceSummary} from './product-market.mjs';
 
 export function searchStore(query){
  const key=compact(query);
@@ -60,10 +61,9 @@ export function PriceBoard({active,short=false}){
  const available=active.some(x=>x.platform==='Amazon');
  const source=available?channel:'';
  const rows=machines.map(item=>{
-   const {prices,low,high}=orderOffers(merchantOptions(item.id,{quotes:active}));
-   const best=prices.filter(x=>x.amount===low);
+   const {prices,low,next,ties:best}=priceSummary(merchantOptions(item.id,{quotes:active}));
    const amazon=prices.filter(x=>x.platform==='Amazon');
-   return {item,prices,low,spread:high-low,best,amazon};
+   return {item,prices,low,spread:next??0,best,amazon};
  }).filter(x=>x.prices.length>=Number(min));
  rows.sort((a,b)=>(order==='stores'?b.prices.length-a.prices.length:order==='gap'?b.spread-a.spread:0)||a.low-b.low);
  if(!active.length||(short&&!rows.length))return null;
@@ -81,7 +81,7 @@ export function PriceBoard({active,short=false}){
     {available&&<select aria-label="Platform availability" value={source} onChange={e=>setChannel(e.target.value)}>
       <option value="">All models</option><option value="amazon">Includes Amazon</option></select>}
     <select aria-label="Minimum stores" value={min} onChange={e=>{setType('');setMin(e.target.value)}}><option value="3">3+ sellers</option><option value="4">4+ sellers</option><option value="5">5+ sellers</option></select>
-    <select aria-label="Rank models" value={order} onChange={e=>setOrder(e.target.value)}><option value="price">Lowest price</option><option value="stores">Most sellers</option><option value="gap">Largest price gap</option></select></div></>}
+    <select aria-label="Rank models" value={order} onChange={e=>setOrder(e.target.value)}><option value="price">Lowest price</option><option value="stores">Most sellers</option><option value="gap">Biggest lead over next offer</option></select></div></>}
   </div>
   <p className="small">US prices before tax and shipping{active.some(x=>x.pilot)?available?' · Amazon preview · ZIP 75201':' · Local preview':''}</p>
   {!shown.length&&<p>No matching machines. Try changing your filters.</p>}
@@ -92,7 +92,7 @@ export function PriceBoard({active,short=false}){
    </A></div>
    <div><b>{dollars(low)}</b><small>at {best[0].store}{best.length>1?' + '+(best.length-1)+' more':''}</small>
     {!!amazon.length&&<small className="board-amazon">{best[0].platform==='Amazon'?amazon.length+' Amazon '+(amazon.length===1?'seller':'sellers'):'Amazon from '+dollars(amazon[0].amount)}</small>}</div>
-   <div>{prices.length} {prices.length===1?'seller':'sellers'}<small>{prices.length===1?'Single price':spread?dollars(spread)+' gap':'Same price'}</small></div>
+   <div>{prices.length} {prices.length===1?'seller':'sellers'}<small>{prices.length===1?'Single price':spread?dollars(spread)+' below next':best.length+' tied for lowest'}</small></div>
    <A className="text-link" to={machinePath(item.id)+'#history'}>History</A>
    <A className="button secondary" to={machinePath(item.id)+'#stores'}>View prices →</A>
   </article>)}

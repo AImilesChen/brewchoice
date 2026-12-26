@@ -8,6 +8,7 @@ import './shopping.css';
 import './market.css';
 import './pick-cards.css';
 import './product-photos.css';
+import './product-detail.css';
 import {Home} from './Home.jsx';
 import {BestPicks} from './BestPicks.jsx';
 import {BudgetGuide} from './BudgetGuide.jsx';
@@ -49,7 +50,7 @@ function HomeNav(){
  </>;
 }
 function Header({path,saved}){
- const home=path==='/';
+ const home=path==='/'||path.startsWith('/machines/');
  const [open,setOpen]=useState(false);
  const current=path===budgetGuidePath||path.startsWith('/best/coffee-makers-under-')?budgetGuidePath:nav.find(([,to])=>path.startsWith(to))?.[1];
  const links=nav.map(([label,to])=><A key={to} to={to} aria-current={current===to?'page':undefined}>{label}</A>);
@@ -59,13 +60,13 @@ function Header({path,saved}){
    <div className="mobile-control"><IconButton label={open?'Close menu':'Open menu'} aria-expanded={open} aria-controls="mobile-nav" onClick={()=>setOpen(!open)}>{open?<X size={24}/>:<List size={24}/>}</IconButton></div></div>
  </div>{open&&<nav id="mobile-nav" className="shell mobile-nav" aria-label="Mobile navigation">{links}</nav>}</header>;
 }
-function Footer({home}){
+function Footer({home,year}){
  return <footer className={home?"footer bc-footer":"footer"}><div className="shell footer-grid">
   <div><Brand/><p>{home?<>Find the right coffee maker.<br/>Compare prices across stores.</>:'Coffee maker information, comparisons and free tools for your next decision.'}</p></div>
   <div><strong>Explore</strong>{home&&<A to="/deals/">Compare prices</A>}<A to="/best/">Best Picks</A><A to="/finder/">Finder</A><A to="/compare/">Compare</A><A to={budgetGuidePath}>By Budget</A><A to="/tools/">Free tools</A></div>
   <div><strong>About</strong><A to="/about/">About BrewChoice</A><A to="/methodology/">How we choose</A><A to="/contact/">Contact</A><A to="/guides/">Guides</A></div>
   <div><strong>Policies</strong><A to="/affiliate-disclosure/">Affiliate Disclosure</A><A to="/privacy/">Privacy Policy</A><A to="/terms/">Terms of Use</A><A to="/cookies/">Cookie Notice</A><A to="/purchasing-and-returns/">Buying and Returns</A></div>
- </div><div className="shell footer-end"><span>{home?"© "+new Date().getUTCFullYear()+" BrewChoice":"BrewChoice"}</span><span>Written in English with an initial focus on US-market products.</span></div></footer>;
+ </div><div className="shell footer-end"><span>{home?"© "+year+" BrewChoice":"BrewChoice"}</span><span>Written in English with an initial focus on US-market products.</span></div></footer>;
 }
 const selectionKey='brewchoice-compare';
 const savedKey='brewchoice-saved';
@@ -83,7 +84,7 @@ function storeIds(key,ids){
 
 export default function App({path,config}){
  // Re-evaluate quotes at expiry and on browser history restores without resetting the form.
- const [,refreshOffers]=useState(0);
+ const [refreshCount,refreshOffers]=useState(0);
  useEffect(()=>{
   activateQuotes();
   const pilot=isPilotPreview();
@@ -189,7 +190,7 @@ export default function App({path,config}){
  else if(path===compactKitchenPath)content=<SmallKitchens selection={selection} onCompare={onCompare}/>;
  else if(path===sharingPotPath)content=<SharingPot selection={selection} onCompare={onCompare}/>;
  else if(path.startsWith('/best/')||path==='/machines/'||path.startsWith('/brands/'))content=<Catalog path={path} selection={selection} onCompare={onCompare}/>;
- else if(item)content=<Product item={item} selection={selection} saved={saved} onCompare={onCompare} onSave={onSave}/>;
+ else if(item)content=<Product snapshotAt={refreshCount===0?config.priceSnapshotAt:null} origin={config.origin} item={item} selection={selection} saved={saved} onCompare={onCompare} onSave={onSave}/>;
  else if(path==='/finder/')content=<Finder selection={selection} saved={saved} onCompare={onCompare} onSave={onSave}/>;
  else if(path==='/compare/'||pair.length===2)content=<Compare initialPair={pair} selection={selection} setSelection={setSelection} savedCompare={savedCompare} saveCompare={saveCompare}/>;
  else if(path.startsWith('/tools/'))content=<Tools id={segment}/>;
@@ -204,7 +205,7 @@ export default function App({path,config}){
   <a className="skip-link" href="#main">Skip to main content</a><Header path={path} saved={saved.length}/>
   <main id="main" tabIndex="-1">{message&&<p className="shell notice" role="status">{message}</p>}{content}
    {(path===affiliatePilotPath||path==='/cookies/')&&<AffiliatePreferences path={path}/>}
-  </main><Footer home={path==='/'}/>
+  </main><Footer year={config.year} home={path==='/'||path.startsWith('/machines/')}/>
   {selection.length>0&&path!==budgetGuidePath&&!path.startsWith('/compare/')&&<aside className="compare-tray" aria-label="Comparison shortlist">
     <ArrowsLeftRight className="compare-tray-icon" size={18} aria-hidden="true"/>
     <div className="compare-tray-status" role="status"><strong>{selection.length} selected</strong>

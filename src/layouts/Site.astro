@@ -1,6 +1,7 @@
 ---
+import { buildQuotes } from '../product-market.mjs';
 import App from '../App.jsx';
-import { findMachine } from '../catalog.mjs';
+import { priceExpiry, findMachine } from '../catalog.mjs';
 import { temuOfferPath, temuOfferTitle } from '../content.mjs';
 import { toolName } from '../tools.mjs';
 import { productionOrigin, searchPages, structuredDataByPath } from '../seo.mjs';
@@ -13,10 +14,15 @@ const structuredData = structuredDataByPath.get(path);
 const heading = metadata?.[0] ?? (path === temuOfferPath ? temuOfferTitle : model ? model.name : tool);
 const title = heading ? heading + ' | BrewChoice' : 'BrewChoice';
 const config = {
+  year: new Date().getUTCFullYear(),
+  priceSnapshotAt: model ? Date.now() : null,
+  origin: productionOrigin,
   ownerName: import.meta.env.PUBLIC_OPERATOR_NAME?.trim() || '',
   contactEmail: import.meta.env.PUBLIC_CONTACT_EMAIL?.trim() || '',
   effectiveDate: import.meta.env.PUBLIC_POLICY_EFFECTIVE_DATE || '',
 };
+// Include comparison-table prices when protecting an old static file before hydration.
+const expires = model ? Math.min(...buildQuotes(config.priceSnapshotAt).map(priceExpiry)) : Infinity;
 ---
 <!doctype html>
 <html lang="en">
@@ -27,7 +33,20 @@ const config = {
     {!metadata && <meta name="robots" content="noindex, follow"/>}
     {metadata && <meta name="description" content={metadata[1]}/>}
     {metadata && <link rel="canonical" href={productionOrigin + path}/>}
+    {model && metadata && model.image && <>
+      <meta property="og:title" content={title}/>
+      <meta property="og:description" content={metadata[1]}/>
+      <meta property="og:url" content={productionOrigin + path}/>
+      <meta property="og:image" content={productionOrigin + model.image}/>
+      <meta property="og:image:alt" content={model.name}/>
+      <meta name="twitter:card" content="summary_large_image"/>
+    </>}
     {structuredData && <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
+    {Number.isFinite(expires) && <script is:inline data-expires={expires}>
+      if (Date.now() >= Number(document.currentScript.dataset.expires)) {
+        document.documentElement.classList.add('expired-prices');
+      }
+    </script>}
     <meta name="theme-color" content="#ffffff"/>
     <link rel="icon" href="/favicon.ico" sizes="any"/>
     <link rel="icon" href="/assets/favicon-16.png" type="image/png" sizes="16x16"/>

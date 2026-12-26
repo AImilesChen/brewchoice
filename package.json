@@ -10,7 +10,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node --test tests/site.test.mjs tests/prices.test.mjs tests/discover.test.mjs tests/market.test.mjs scripts/prices/actions/collect.test.mjs scripts/prices/actions/snapshot.test.mjs",
+    "test": "node --test tests/site.test.mjs tests/prices.test.mjs tests/discover.test.mjs tests/market.test.mjs tests/product-detail.test.mjs scripts/prices/actions/collect.test.mjs scripts/prices/actions/snapshot.test.mjs",
     "prices:sample": "node scripts/prices/actions/collect.mjs",
     "prices:refresh": "node scripts/prices/run.mjs",
     "prices:preview": "node scripts/prices/preview.mjs",

@@ -1,13 +1,14 @@
-import {alternativePicks, fitsWidth, searchMachines} from './discovery.mjs';
-import {scopedListings} from './pricing.mjs';
-import {buyingNotes} from './store-directory.mjs';
+import {fitsWidth, searchMachines} from './discovery.mjs';
+import {guidesById} from './product-guides.mjs';
+import {buildQuotes,priceSummary,productGraph,productIdentity} from './product-market.mjs';
+import {dollars,scopedListings} from './pricing.mjs';
 import {merchantOptions} from './catalog.mjs';
 import {pairPath,comparisonUrl,comparisonGuides} from './compare.mjs';
 import {CostComparison} from './Compare.jsx';
 import React,{useState,useEffect} from 'react';
 import {bodyLabel} from './kitchen-fit.mjs';
 import {ArrowRight,Check,Funnel,Heart,Info,Plus} from '@phosphor-icons/react';
-import {A,Button,Empty,Label,SectionHead,StandardHead} from './ui.jsx';
+import {A,Button,Empty,StandardHead} from './ui.jsx';
 import {ProductCard,MerchantLinks,machinePath,toolPath} from './cards.jsx';
 import {activeOffers,brandSummaries,categories,findMachine,machines,offerUnder,slug} from './catalog.mjs';
 import {budgetGuidePath} from './shopping.mjs';
@@ -113,42 +114,154 @@ function DetailPhoto({item}){
   </dialog>
  </div>;
 }
-export function Product({item,selection,saved,onCompare,onSave}){
- const priced=merchantOptions(item.id).filter(x=>x.price!=null);
- const related=alternativePicks(item,machines,activeOffers());
- const note=buyingNotes[item.id];
+function pairLink(first,second){
+ const ids=[first.id,second.id];
+ return comparisonGuides.some(g=>pairPath(g.ids)===pairPath(ids))?pairPath(ids):comparisonUrl(ids);
+}
+
+function Alternatives({item,peers,quotes,now}){
+ const products=[item,...peers];
+ const lows=products.map(m=>priceSummary(merchantOptions(m.id,{now,quotes})).low);
+ const rows=[['Model','model'],['Coffee','grind'],['Milk','milk'],['Tamping','tamping'],
+   ['Capacity','capacity'],['Width','width'],['Workflow','workflow']];
+ return <section className="pd-section" id="alternatives">
+  <h2>How does the {item.name} compare?</h2>
+  <div className="pd-scroll">
+   <table><thead><tr><th scope="col">Coffee maker</th>{products.map(m=><th key={m.id} scope="col">
+     <A to={m===item?'#overview':machinePath(m.id)}><img width="110" height="110" loading="lazy" alt="" src={m.image}/>{m.name}</A>
+   </th>)}</tr></thead>
+   <tbody>
+    <tr className="pd-low-row"><th scope="row">Lowest price</th>{products.map((m,index)=>{
+     const price=lows[index];
+     const diff=price==null||lows[0]==null||!index?null:price-lows[0];
+     return <td key={m.id} data-model={m.name}>{price==null?'—':<A className="pd-value" to={(m===item?'':machinePath(m.id))+'#stores'}>{dollars(price)} →</A>}
+       {diff!=null&&<small>{diff===0?'Same price':dollars(Math.abs(diff))+(diff>0?' more':' less')}</small>}</td>;
+    })}</tr>
+    <tr><th scope="row">Best fit</th>{products.map(m=><td key={m.id} data-model={m.name}>{guidesById[m.id].verdict}</td>)}</tr>
+    {rows.filter(([,key])=>new Set(products.map(m=>m[key])).size>1).map(([name,key])=>
+      <tr key={key}><th scope="row">{name}</th>{products.map(m=><td key={m.id} data-model={m.name}>{m[key]==null?'—':specValue(m,key)}</td>)}</tr>)}
+    <tr><th scope="row">Compare</th><td data-model={item.name}>This model</td>{peers.map(m=><td key={m.id} data-model={m.name}><A className="text-link" to={pairLink(item,m)}>Side by side →</A></td>)}</tr>
+   </tbody></table>
+  </div>
+  <A className="text-link" to={comparisonUrl(products.map(m=>m.id))}>Compare all three models →</A>
+ </section>;
+}
+
+function costAdvice(item){
+ if(item.grind==='Separate grinder')return 'Allow for an espresso grinder if you buy beans. Include a scale and any baskets or milk pitchers missing from the box. For a fair comparison with a machine that grinds for you, add that one-time cost before comparing the totals.';
+ if(item.grind==='Built-in grinder')return 'The grinder is built in. Count beans, cleaning supplies and any replacement filters separately. For a useful cost per cup, divide the price of a bag by the number of drinks you actually make with it, including the beans spent adjusting the grind.';
+ if(item.id==='ninja-pb051')return 'Price a week of pods separately from a week of ground coffee. Divide the cost by the number of mugs you drink, then run both figures through the calculator. A large grounds setting may use more coffee than your usual pod.';
+ if(item.id==='oxo-compact-cold-brew')return 'Work out how many drinks you get after diluting a batch of concentrate. Divide the cost of the grounds by that number, then add the milk or other ingredients you use in each glass.';
+ if(!item.width)return 'Budget for the filters that fit this brewer, a way to heat water and a grinder if you buy whole beans. If you already have a kettle and a scale, leave those out of your setup costs.';
+ return 'Check the filter size and whether a reusable basket is included. Add the cost of paper filters, ground coffee and any descaling supplies. Divide a batch by the mugs you actually pour, especially if part of the pot usually goes to waste.';
+}
+
+function Ownership({item}){
+ const ref=React.useRef(null);
+ const [open,setOpen]=useState(false);
+ useEffect(()=>{
+  function reveal(){
+   if(location.hash==='#ownership'){
+    ref.current.open=true;
+    ref.current.scrollIntoView({block:'start',behavior:'instant'});
+   }
+  }
+  reveal();
+  window.addEventListener('hashchange',reveal);
+  return ()=>window.removeEventListener('hashchange',reveal);
+ },[]);
+ return <details className="pd-cost" id="ownership" ref={ref} onToggle={e=>setOpen(e.currentTarget.open)}>
+  <summary>Estimate the cost per cup <span>Machine, supplies and upkeep</span></summary>
+  {open&&<CostComparison products={[item]}/>}
+ </details>;
+}
+
+function Questions({item,guide,code,upc}){
+ const questions=[...guide.faq,
+  ['How do I check that two offers match?',
+    'Look for '+code+(upc?' or UPC '+upc:'')+' on the retailer’s page. Match the US version, finish and included parts. A refurbished unit or a package with extra accessories can have a similar name and a very different price.'],
+  ['When should I choose the '+findMachine(guide.peers[0]).name+' instead?',
+    guide.choice],
+  ['Which price should I use at checkout?',
+   'Compare the delivered price for your ZIP code. An offer with a higher item price can cost less after delivery. Check whether pickup is required and who handles returns. On a marketplace, confirm the seller as well as the model before placing your order.']];
+ return <section className="pd-section pd-faq" id="faq">
+  <h2>{item.name} FAQ</h2>
+  {questions.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+ </section>;
+}
+
+export function Product({item,snapshotAt,origin,selection,saved,onCompare,onSave}){
+ const now=snapshotAt??Date.now();
+ const quotes=snapshotAt?buildQuotes(now):activeOffers(now);
+ const active=merchantOptions(item.id,{now,quotes});
+ const {prices,low,ties}=priceSummary(active);
+ const guide=guidesById[item.id];
+ const {label,code,upc,category,categoryPath}=productIdentity(item);
+ const peers=guide?.peers.map(id=>findMachine(id));
+ const date=item.reviewedAt??item.checkedAt;
  const retailer=item.retailerSource;
- const pair=note&&[item.id,note[3]];
- const fixedPair=pair&&comparisonGuides.some(g=>pairPath(g.ids)===pairPath(pair));
- const date=item.reviewedAt ?? item.checkedAt;
- return <div className="shell page">
-  <A className="breadcrumb" to="/machines/">Coffee makers</A>
-  <div className="product-detail shop-detail">
-   {item.image?<DetailPhoto item={item}/>:<section className="product-spec-panel panel"><Label>Model details</Label><h2>Specifications</h2><p className="small">US market documentation. Confirm the exact model before you buy.</p><dl className="spec-list">{detailRows.filter(([,key])=>item[key]!=null).map(([name,key])=><div key={key}><dt>{name}</dt><dd>{specValue(item,key)}</dd></div>)}</dl></section>}
-   <div className="product-summary">
-    <div className="meta-row"><Label>{item.type}</Label><span className="status">Research-based overview</span></div>
-    <h1>{item.name}</h1>
-    {!!priced.length&&<div className="model-low"><A to="#stores">From ${priced[0].price.toFixed(2)} at {priced[0].store} · {priced.length} {priced.length===1?'seller':'sellers'} ↓</A><A to="#history">Price history ↓</A></div>}<p className="lead">{item.detail}</p>{!note&&<p className="tradeoff"><strong>What to consider</strong><br/>{item.tradeoff}</p>}
-    {note&&<div className="buy-note"><strong>{note[0]}</strong><p>{note[1]}</p><p>{note[2]}</p>
-      <A className="text-link" to={fixedPair?pairPath(pair):comparisonUrl(pair)}>Compare with {findMachine(note[3]).name} →</A></div>}
-    <div className="actions"><Button kind="secondary" aria-pressed={selection.includes(item.id)} onClick={()=>onCompare(item.id)}>{selection.includes(item.id)?<Check size={18}/>:<Plus size={18}/>} Compare</Button>
-    <Button kind="secondary" aria-pressed={saved.includes(item.id)} onClick={()=>onSave(item.id)}><Heart size={18} weight={saved.includes(item.id)?'fill':'regular'}/>{saved.includes(item.id)?'Saved':'Save'}</Button>
-    {!priced.length&&<A className="text-link" to="#stores">View stores ↓</A>}
-    <A className="text-link" to="#ownership">Estimate costs ↓</A></div>
-    {item.dimensionNote&&<p className="small">{item.dimensionNote}</p>}
+ const selected=selection.includes(item.id);
+ const favorite=saved.includes(item.id);
+ const features=[guide?.variant||item.type,guide?.variant==='Integrated grinder'?null:item.grind,item.milk!=='No milk system'&&item.milk,item.width&&specValue(item,'width')+' wide'].filter(Boolean);
+ const advice=guide&&<section className="market-panel pd-fit"><h2>Is the {item.name} right for you?</h2>
+  <p>{guide.routine}</p><A className="text-link" to={pairLink(item,peers[0])}>Compare with {peers[0].name} →</A></section>;
+ // Publish price markup only after checking expiry against the visitor’s clock.
+ const schema=productGraph(item,snapshotAt?[]:prices,origin,now);
+ return <article className="shell pd-page" data-snapshot={snapshotAt||undefined}>
+  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replaceAll('<','\\u003c')}}/>
+  <nav className="pd-trail" aria-label="Breadcrumb">
+   <A to="/">Home</A><A to="/machines/">Coffee makers</A>
+   {category&&<A to={categoryPath}>{category}</A>}<span aria-current="page">{item.name}</span>
+  </nav>
+  {prices.length>0&&<noscript>Prices are a dated snapshot. Check availability and the total at the store.</noscript>}
+  <div id="overview" className={'pd-hero shop-detail'+(!item.image?' pd-info':'')}>
+   {item.image&&<DetailPhoto item={item}/>}
+   <div>
+    <h1>{label}</h1>
+    <p>{guide?.verdict||item.detail}</p>
+    <ul>{[...new Set(features)].map(f=><li key={f}>{f}</li>)}</ul>
+    {low!=null&&<div className="pd-low"><b>{dollars(low)}</b><strong>{ties.length>1?'at '+ties.length+' sellers':'at '+ties[0].store}</strong></div>}
+    <div className="pd-actions">
+     {low!=null?<Button to="#stores">Compare {prices.length} prices ↓</Button>:<Button to="#specs">See specifications ↓</Button>}
+     <Button kind="secondary" aria-pressed={selected} onClick={()=>onCompare(item.id)}>{selected?<Check size={18}/>:<Plus size={18}/>}{selected?'Added':'Compare models'}</Button>
+     <button className="pd-save" aria-pressed={favorite} onClick={()=>onSave(item.id)}><Heart size={19} weight={favorite?'fill':'regular'}/>{favorite?'Saved':'Save'}</button>
+    </div>
    </div>
   </div>
-  <MerchantLinks item={item}/>
-  <CostComparison products={[item]}/>
-  <div className="detail-lower"><section>{item.image&&<><h2>Specifications</h2><dl className="spec-list">{detailRows.filter(([,key])=>item[key]!=null).map(([name,key])=><div key={key}><dt>{name}</dt><dd>{specValue(item,key)}</dd></div>)}</dl></>}
-   <h2 id="sources">Sources and verification</h2>
-   <p><A to={item.source} className="text-link">{item.brand} product information <ArrowRight size={16}/></A></p>
-   {item.measurementSource && item.measurementSource!==item.source && <p><A className="text-link" to={item.measurementSource}>Body dimensions · {new URL(item.measurementSource).hostname}</A></p>}
-   {item.alternateSource && <p><A className="text-link" to={item.alternateSource}>Other published dimensions</A></p>}
-   {retailer && retailer.url!==item.source && retailer.url!==item.measurementSource && <p><A className="text-link" to={retailer.url}>{retailer.store} listing</A> · {retailer.checkedAt}</p>}
-   <p>Last research update <time dateTime={date}>{date}</time>. Check the exact model, regional variant and included accessories before buying.</p></section>
-   <section><h2>Before you buy</h2><p>Compare the accessories, clearance, care routine and consumables needed for the model you’re considering.</p><div className="detail-actions"><A className="text-link" to={toolPath('kitchen-fit')+'?model='+item.id}>Check the fit in your kitchen <ArrowRight size={16}/></A><A className="text-link" to={toolPath('coffee-cleaning-schedule')+'?model='+item.id}>Plan cleaning for this model <ArrowRight size={16}/></A><A className="text-link" to="/methodology/">How we choose and compare <ArrowRight size={16}/></A></div></section>
-  </div>
-  {related.length>0&&<section className="section related-products"><SectionHead title="Compare alternatives"/><div className="three-grid">{related.map(({item:other,reason})=><ProductCard reason={reason} key={other.id} item={other} selected={selection.includes(other.id)} onCompare={onCompare}/>)}</div></section>}
- </div>;
+  <nav className="pd-jumps" aria-label="On this page">
+   {(active.length>0||guide)&&<A to="#stores">{low!=null?'Compare prices':'Stores'}</A>}
+   <A to="#specs">Specifications</A>{guide&&<A to="#alternatives">Alternatives</A>}
+   <A to="#ownership">Cost per cup</A>{guide&&<A to="#faq">FAQ</A>}
+  </nav>
+  {active.length>0||guide?<MerchantLinks item={item} variant={guide?.variant} active={active} now={now} aside={advice}/>:<div id="stores"/>}
+  <section className="pd-section pd-spec" id="specs">
+   <div><h2>Before you buy</h2><p>{guide?.limit||item.tradeoff}</p>
+    {item.care&&<p>{item.care}</p>}{item.dimensionNote&&<p>{item.dimensionNote}</p>}
+    {item.width&&<A className="text-link" to={toolPath('kitchen-fit')+'?model='+item.id}>Check your counter space →</A>}
+    <A className="text-link" to={toolPath('coffee-cleaning-schedule')+'?model='+item.id}>Plan your cleaning schedule →</A>
+    {guide&&<div className="pd-budget"><h3>What else will you need?</h3><p>{costAdvice(item)}</p><A className="text-link" to="#ownership">Estimate your costs →</A></div>}
+   </div>
+   <div><h2>{item.model||item.name} specifications</h2>
+    <dl>{detailRows.filter(([,key])=>key!=='care'&&item[key]!=null).map(([name,key])=><div key={key}><dt>{name}</dt><dd>{specValue(item,key)}</dd></div>)}
+     {code&&code!==item.model&&<div><dt>US version</dt><dd>{code}</dd></div>}
+     {upc&&<div><dt>UPC</dt><dd>{upc}</dd></div>}
+    </dl>
+   </div>
+  </section>
+  {peers&&<Alternatives item={item} peers={peers} quotes={quotes} now={now}/>}
+  <Ownership item={item}/>
+  {guide&&<Questions item={item} guide={guide} code={code} upc={upc}/>}
+  <section id="sources" className="pd-section pd-sources">
+   <h2>Sources and verification</h2>
+   <p>Specifications reviewed <time dateTime={date}>{date}</time>. Store prices are checked separately.</p>
+   <div><A to={item.source}>{item.brand} product information ↗</A>
+    {item.measurementSource&&item.measurementSource!==item.source&&<A to={item.measurementSource}>Body dimensions ↗</A>}
+    {item.alternateSource&&<A to={item.alternateSource}>Other published dimensions ↗</A>}
+    {retailer&&retailer.url!==item.source&&retailer.url!==item.measurementSource&&<A to={retailer.url}>{retailer.store} listing ↗</A>}
+    <A to="/methodology/">How we compare</A>
+    <A to={categoryPath}>{category?'Explore '+category.toLowerCase():'Browse coffee makers'} →</A>
+    <A to={budgetGuidePath}>Best coffee makers by budget →</A>
+   </div>
+  </section>
+ </article>;
 }

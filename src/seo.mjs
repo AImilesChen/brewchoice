@@ -1,4 +1,6 @@
-import {brandSummaries, categories, compactKitchenOrder, compactKitchenPath, dripGuidePath, espressoGuidePath, featured, findMachine, singleServeGuidePath, singleServeOrder, slug} from './catalog.mjs';
+import {productMetadata} from './product-market.mjs';
+import {guidesById} from './product-guides.mjs';
+import {brandSummaries, categories, compactKitchenOrder, compactKitchenPath, dripGuidePath, espressoGuidePath, findMachine, singleServeGuidePath, singleServeOrder, slug} from './catalog.mjs';
 import {guides} from './content.mjs';
 import {toolConfigs, toolName} from './tools.mjs';
 import {budgetGuidePath} from './shopping.mjs';
@@ -55,7 +57,7 @@ export const searchPages = new Map([
   [espressoGuidePath, ['Best Home Espresso Machines Compared', 'Compare home espresso machines by grinder, tamping, milk steaming, and setup costs. See three Breville picks and what each does for you.']],
   [singleServeGuidePath, ['Best Single-Serve Coffee Makers: Pods & Grounds', 'Compare single-serve coffee makers for K-Cups, ground coffee, or both. Check cup sizes, counter space, and cost per cup before you buy.']],
   ...brandSummaries.map(([brand, description]) => ['/brands/' + slug(brand) + '/', [brand + ' Coffee Makers', description]]),
-  ...[...featured,...['breville-barista-express','breville-luxe-brewer-glass','breville-luxe-brewer-thermal','aeropress-original','chemex-classic-6','breville-bambino'].map(findMachine)].map(machine => ['/machines/' + machine.id + '/', [machine.name + ' Specs and Buying Guide', machine.detail + ' ' + machine.tradeoff]]),
+  ...Object.keys(guidesById).map(id=>['/machines/'+id+'/',productMetadata(findMachine(id))]),
   ...buyingGuides.map(([name, , description]) => ['/guides/' + slug(name) + '/', [name, description]]),
   ...homepageTools.map(id => ['/tools/' + id + '/', [toolName(id), toolConfigs[id]?.desc ??
     'Enter your coffee maker dimensions and available counter space. Check width, depth and clearance to open the lid.']]),

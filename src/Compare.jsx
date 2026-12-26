@@ -118,6 +118,7 @@ function ModelPicker({picker,products,onCancel,onPick}){
 }
 
 function ModelCard({item,index,editable,onReplace,onRemove,offer,isExample}){
+  const tied=merchantOptions(item.id).filter(x=>x.price===offer?.price).length;
   return <article className="compare-model">
     <div className="compare-model-controls"><strong>Model {String.fromCharCode(65+index)}</strong>
       {editable&&<div>
@@ -135,7 +136,7 @@ function ModelCard({item,index,editable,onReplace,onRemove,offer,isExample}){
       <p>{[item.grind,item.capacity].filter(Boolean).join(' · ')}</p>
       <div className="compare-model-actions">
         <A to={machinePath(item.id)} className="text-link">View model details <ArrowRight size={16} aria-hidden="true"/></A>
-        {offer?.price!=null?<><A className="text-link" to={machinePath(item.id)+'#stores'}>From {usd.format(offer.price)} at {offer.store} · Compare stores →</A><A className="text-link" to={machinePath(item.id)+'#history'}>Price history →</A></>:merchantOptions(item.id).length>1?<A className="text-link" to={machinePath(item.id)+'#stores'}>Check {merchantOptions(item.id).length} stores →</A>:offer&&<A className="text-link" onClick={()=>journey('store_click',{id:item.id,store:offer.store})} to={offer.url} rel={offer.affiliate?'sponsored nofollow':undefined}>
+        {offer?.price!=null?<><A className="text-link" to={machinePath(item.id)+'#stores'}>From {usd.format(offer.price)} at {tied>1?tied+' sellers':offer.store} · Compare stores →</A><A className="text-link" to={machinePath(item.id)+'#history'}>Price history →</A></>:merchantOptions(item.id).length>1?<A className="text-link" to={machinePath(item.id)+'#stores'}>Check {merchantOptions(item.id).length} stores →</A>:offer&&<A className="text-link" onClick={()=>journey('store_click',{id:item.id,store:offer.store})} to={offer.url} rel={offer.affiliate?'sponsored nofollow':undefined}>
           {offer.price!=null?usd.format(offer.price)+' at '+offer.store:'Check price at '+offer.store}
           <ArrowRight size={16} aria-hidden="true"/></A>}
       </div>
@@ -224,7 +225,7 @@ export function CostComparison({products,example=false}){
   useEffect(()=>{if(hasCost)journey('cost_result',{count:products.length})},[hasCost,ids]);
   useEffect(()=>{if(!single&&!example)journey('compare',{count:products.length})},[ids,example]);
   const twoTotals=costs.length===2&&costs.every(Boolean);
-  return <section id="ownership" className={'compare-section'+(single?' one-cost compare-page':'')}><div className={single?'compare-panel':'shell compare-panel'}>
+  return <section id={single?undefined:"ownership"} className={'compare-section'+(single?' one-cost compare-page':'')}><div className={single?'compare-panel':'shell compare-panel'}>
     <SectionHead title={single?"What will it cost to own?":"Compare Ownership Costs"} body="Include a grinder or other one-time purchases in setup extras. Leave optional extras and upkeep blank to exclude them."/>
     <div className="compare-calculator">
       <div className="compare-cost-common">

@@ -144,7 +144,7 @@ export const budgetTiers=[50,100,200,300,500];
 // Attach an approved listing image as {url, approved, expiresAt?} to the same product record.
 import {additionalListings} from './store-directory.mjs';
 export const merchantLinks = machines.filter(m=>m.retailerSource).map(m=>({...m.retailerSource, productId:m.id, affiliate:false, approved:true})).concat(additionalListings).filter(x=>isRetail(x.url));
-// Keep volatile prices out of generated HTML. Activate after hydration.
+// Live prices activate after hydration. Product pages also have a dated, validated build snapshot.
 export const offers = [];
 const pilotQuotes=new WeakSet();
 export function isPilotPreview(){
