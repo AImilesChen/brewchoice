@@ -29,6 +29,13 @@ export function productMetadata(item){
 // A dated build snapshot keeps SSR and hydration identical. Subsequent renders use the live clock.
 export const buildQuotes=now=>activeOffers(now,approvedQuotes);
 
+// Same screening rule on the price board and detail page. This is a
+// relative outlier signal, not proof of a price cut or a seller rating.
+export function reviewThreshold(entries){
+  const amounts=entries.map(x=>x.price).filter(p=>p>0).sort((a,b)=>a-b);
+  return amounts.length>=minimumStores?amounts[Math.floor(amounts.length/2)]*.65:0;
+}
+
 export function priceSummary(entries,order='item'){
   const result=orderOffers(entries,order);
   const {prices,low}=result;

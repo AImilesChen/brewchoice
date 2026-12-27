@@ -20,6 +20,7 @@ import {SharingPot} from './SharingPot.jsx';
 import {sharingPotPath} from './batch-capacity.mjs';
 import {A,Brand,Button,IconButton,Label} from './ui.jsx';
 import {MachineDirectory} from './MachineDirectory.jsx';
+import {Deals} from './Deals.jsx';
 import {Catalog,Product} from './Browse.jsx';
 import {Compare} from './Compare.jsx';
 import {Finder} from './Finder.jsx';
@@ -33,7 +34,7 @@ import {parseComparisonHash} from './compare.mjs';
 import {AffiliatePreferences, affiliatePilotPath} from './AffiliatePreferences.jsx';
 
 const nav=[['Best Picks','/best/'],['All Machines','/machines/'],['Finder','/finder/'],['Compare','/compare/'],['Prices','/deals/'],['Tools','/tools/'],['Guides','/guides/']];
-function HomeNav(){
+function HomeNav({path}){
  const menu=useRef(null);
  useEffect(()=>{
   const close=e=>{if(menu.current&&!menu.current.contains(e.target))menu.current.open=false;};
@@ -47,16 +48,16 @@ function HomeNav(){
     <summary>Coffee makers <CaretDown size={16}/></summary>
     <div>{nav.filter(([,to])=>!['/finder/','/guides/','/deals/'].includes(to)).map(([label,to])=><A key={to} to={to}>{label}</A>)}</div>
   </details>
-  <A to="/deals/">Compare prices</A><A to="/finder/">Finder</A><A to="/guides/">Guides</A>
+  <A to="/deals/" aria-current={path==='/deals/'?'page':undefined}>Compare prices</A><A to="/finder/">Finder</A><A to="/guides/">Guides</A>
  </>;
 }
 function Header({path,saved}){
- const home=path==='/'||path.startsWith('/machines/');
+ const home=path==='/'||path.startsWith('/machines/')||path==='/deals/';
  const [open,setOpen]=useState(false);
  const current=path===budgetGuidePath||path.startsWith('/best/coffee-makers-under-')?budgetGuidePath:nav.find(([,to])=>path.startsWith(to))?.[1];
  const links=nav.map(([label,to])=><A key={to} to={to} aria-current={current===to?'page':undefined}>{label}</A>);
  return <header className={home?"header bc-header":"header"}><div className="shell masthead">
-  <Brand/><nav className="desktop-nav" aria-label="Main navigation">{home?<HomeNav/>:links}</nav>
+  <Brand/><nav className="desktop-nav" aria-label="Main navigation">{home?<HomeNav path={path}/>:links}</nav>
   <div className="header-actions"><IconButton label="Search BrewChoice" to="/search/"><MagnifyingGlass size={25}/></IconButton><IconButton label={saved?saved+' saved coffee maker'+(saved===1?'':'s'):'Saved coffee makers'} to="/saved/"><Heart size={25} weight={saved?'fill':'regular'}/>{home&&<span className="bc-saved">Saved</span>}{saved>0&&<span className="count">{saved}</span>}</IconButton>
    <div className="mobile-control"><IconButton label={open?'Close menu':'Open menu'} aria-expanded={open} aria-controls="mobile-nav" onClick={()=>setOpen(!open)}>{open?<X size={24}/>:<List size={24}/>}</IconButton></div></div>
  </div>{open&&<nav id="mobile-nav" className="shell mobile-nav" aria-label="Mobile navigation">{links}</nav>}</header>;
@@ -83,7 +84,7 @@ function storeIds(key,ids){
  catch{return false;}
 }
 
-export default function App({path,config}){
+export default function App({path,config,children}){
  // Re-evaluate quotes at expiry and on browser history restores without resetting the form.
  const [refreshCount,refreshOffers]=useState(0);
  useEffect(()=>{
@@ -197,6 +198,7 @@ export default function App({path,config}){
  else if(path==='/compare/'||pair.length===2)content=<Compare initialPair={pair} selection={selection} setSelection={setSelection} savedCompare={savedCompare} saveCompare={saveCompare}/>;
  else if(path.startsWith('/tools/'))content=<Tools id={segment}/>;
  else if(path===temuOfferPath)content=<TemuOffer/>;
+ else if(path==='/deals/')content=<Deals snapshotAt={refreshCount===0?config.priceSnapshotAt:null} origin={config.origin}>{children}</Deals>;
  else if(path.startsWith('/deals/'))content=<Offers path={path}/>;
  else if(path.startsWith('/guides/'))content=<Guides id={segment}/>;
  else if(path==='/search/')content=<Search selection={selection} onCompare={onCompare}/>;
@@ -207,7 +209,7 @@ export default function App({path,config}){
   <a className="skip-link" href="#main">Skip to main content</a><Header path={path} saved={saved.length}/>
   <main id="main" tabIndex="-1">{message&&<p className="shell notice" role="status">{message}</p>}{content}
    {(path===affiliatePilotPath||path==='/cookies/')&&<AffiliatePreferences path={path}/>}
-  </main><Footer year={config.year} home={path==='/'||path.startsWith('/machines/')}/>
+  </main><Footer year={config.year} home={path==='/'||path.startsWith('/machines/')||path==='/deals/'}/>
   {selection.length>0&&path!==budgetGuidePath&&!path.startsWith('/compare/')&&<aside className="compare-tray" aria-label="Comparison shortlist">
     <ArrowsLeftRight className="compare-tray-icon" size={18} aria-hidden="true"/>
     <div className="compare-tray-status" role="status"><strong>{selection.length} selected</strong>

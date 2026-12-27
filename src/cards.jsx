@@ -1,6 +1,6 @@
 import {dollars,scopedListings} from './pricing.mjs';
 import {PriceHistory,useTimeline} from './PriceHistory.jsx';
-import {priceSummary} from './product-market.mjs';
+import {priceSummary,reviewThreshold} from './product-market.mjs';
 import {bodyLabel} from './kitchen-fit.mjs';
 import {PriceNotes} from './PriceNotes.jsx';
 import {journey} from './journey.mjs';
@@ -107,7 +107,7 @@ export function MerchantLinks({item,active,variant,now,aside}){
  const order=availableTotal?sort:sort==='total'?'item':sort;
  const {prices,low,ties,next,groups}=priceSummary(visible,order);
  const selectSource=value=>{setSort('item');setChannel(value)};
- const median=live.map(x=>x.price).sort((a,b)=>a-b)[Math.floor(live.length/2)];
+ const threshold=reviewThreshold(live);
  const unavailable=timeline.unavailable.filter(x=>!live.some(q=>q.store===x.store));
  const other=active.filter(x=>x.price==null&&!unavailable.some(q=>q.store===x.store));
  const skimlinksPilot=entry=>item.id==='keurig-k-slim'&&entry.store==='Walmart';
@@ -120,7 +120,7 @@ export function MerchantLinks({item,active,variant,now,aside}){
      {x.platform&&<small className="seller-by">{x.seller}{Number.isFinite(x.positive12m)?' · '+x.positive12m+'% positive (12 mo)':''}</small>}
      {x.store==='CDA Gourmet'?<small>Check pickup terms</small>:x.shipping!=null&&order!=='total'&&
       <small>{x.shipping===0?'Free shipping':'Shipping '+dollars(Math.round(x.shipping*100))}</small>}
-     {live.length>=3&&x.price<median*.65&&<small>Unusually low price. Verify seller and warranty.</small>}
+     {x.price<threshold&&<small>Unusually low price. Verify seller and warranty.</small>}
     </div>
     <b>{dollars(x.amount)}</b>{visit(x)}
    </div>;

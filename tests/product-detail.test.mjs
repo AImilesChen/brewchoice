@@ -1,3 +1,4 @@
+import {dealInventory,dealsFor,dealsGraph,readDealFilters} from '../src/deals.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
@@ -92,4 +93,63 @@ test('directory applies seller prices before budget filters and excludes insuffi
  assert.equal(filterDirectory(rows,{q:'BES450',store:'Espresso Outlet',minPrice:'299'})[0].amount,29900);
  assert.equal(filterDirectory(rows,{milk:'yes'})[0].ties,3);
  assert.deepEqual(readDirectoryFilters('?minPrice=50&under=100&coverage=3&width=bad&utm_campaign=x'),{minPrice:'50',under:'100'});
+});
+
+function dealFixtures(){
+ const quotes=(id,values)=>values.map((price,index)=>({
+  productId:id,store:['Alpha Shop','Two Goods','Third Seller','Last Store'][index],price
+ }));
+ return dealInventory([
+  ...quotes('breville-bambino',[269.95,299,315]),
+  ...quotes('breville-bambino-plus',[499,499,499,499]),
+  ...quotes('ninja-pb051',[80,130,135]),
+  ...quotes('oxo-brew-8-cup',[199,202]),
+ ]);
+}
+
+test('deal board compares different stores and counts tied lows without inventing a saving',()=>{
+ const {rows,stores,count}=dealsFor(dealFixtures());
+ assert.equal(rows.length,3);
+ assert.equal(stores,4);
+ assert.equal(count,10);
+ assert.deepEqual(rows.map(r=>r.gap),[5000,2905,0]);
+ assert.equal(rows[2].ties,4);
+ assert.ok(rows.every(r=>r.first.store!==r.other.store));
+ assert.equal(dealsFor(dealFixtures(),{sort:'stores'}).rows[0].prices.length,4);
+});
+
+test('deal board screens exceptional low prices before ranking price gaps',()=>{
+ const {rows}=dealsFor(dealFixtures(),{sort:'gap'});
+ assert.equal(rows[0].item.model,'BES450');
+ assert.equal(rows.at(-1).item.model,'PB051');
+ assert.equal(rows.at(-1).flagged,true);
+ assert.equal(rows[0].flagged,false);
+});
+
+test('deal store filter and search compare the selected offer with its best competitor',()=>{
+ for(const filters of [{store:'Two Goods'},{q:'Two Goods'}]){
+  const scoped=dealsFor(dealFixtures(),{...filters,under:'300',style:'Espresso'});
+  assert.equal(scoped.scoped,true);
+  assert.equal(scoped.rows.length,1);
+  const [r]=scoped.rows;
+  assert.equal(r.first.amount,29900);
+  assert.equal(r.other.amount,26995);
+  assert.equal(r.gap,2905);
+  assert.equal(dealsFor(dealFixtures(),{...filters,under:'299',brand:'Breville'}).rows.length,0);
+ }
+ assert.equal(dealsFor(dealFixtures(),{q:'BES450',store:'Two Goods'}).rows.length,1);
+ assert.equal(dealsFor(dealFixtures(),{q:'Two Goods',store:'Alpha Shop'}).rows.length,0);
+});
+
+test('deal board omits unavailable inventory and keeps its own metadata',()=>{
+ assert.deepEqual(dealInventory([]),[]);
+ assert.equal(dealsGraph([],productionOrigin)['@graph'].length,1);
+ const {rows,page}=dealsFor(dealFixtures(),{page:'9999'});
+ assert.equal(page,0);
+ const [crumbs,list]=dealsGraph(rows,productionOrigin)['@graph'];
+ assert.equal(crumbs.itemListElement.at(-1).item,productionOrigin+'/deals/');
+ assert.equal(list.numberOfItems,3);
+ assert.equal(list.itemListElement[0].url,productionOrigin+'/machines/ninja-pb051/');
+ assert.deepEqual(readDealFilters('?q=PB051&under=NaN&sort=bad&page=-8&utm_campaign=abc'),{q:'PB051'});
+ assert.deepEqual(readDealFilters('?grinder=yes&sort=gap&under=500&page=2'),{grinder:'yes',sort:'gap',under:'500',page:'2'});
 });

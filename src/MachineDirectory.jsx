@@ -118,7 +118,7 @@ function Filters({params,apply,inventory,hasPrices}){
 }
 
 const pageSize=8;
-function PageBar({page,pages,total,go}){
+export function PageBar({page,pages,total,go,pageSize=8}){
  if(pages<2)return null;
  return <nav aria-label="Coffee maker results" className="dir-pagination">
   <span>{page*pageSize+1}–{Math.min(total,(page+1)*pageSize)} of {total}</span>

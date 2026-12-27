@@ -1,0 +1,156 @@
+---
+import {findMachine} from './catalog.mjs';
+
+const groups=[
+ ['Espresso machines','style=Espresso','breville-bambino'],
+ ['Drip coffee makers','style=Drip','oxo-brew-8-cup'],
+ ['Single-serve brewers','style=Single+serve','ninja-pb051'],
+ ['Coffee makers with grinders','grinder=yes','breville-barista-express']
+];
+const limits=[
+ [50,'Manual brewers','Start with a press or pour-over brewer if you already have a kettle. Check how many filters come in the box. A low shelf price can leave little room for a second purchase.'],
+ [100,'One cup at a time','For a quick morning cup, check which pod sizes or reusable baskets the machine accepts. A brewer that takes your usual grounds can leave more of the budget for coffee.'],
+ [200,'Coffee for a household','A large drip brewer can handle breakfast in one batch. Compare the carafe volume in ounces with the mugs you actually fill. A timer is worth more when everyone leaves at the same time.'],
+ [500,'More control at home','Look at adjustable drip brewers and entry espresso setups. Set aside money for a grinder if you need one. For milk drinks, decide whether automatic steaming is worth giving up part of that budget.']
+];
+const faq=[
+ ['Where can I find the cheapest coffee maker for my kitchen?', 'Choose your brewing style and sort by Lowest price. The first result is the cheapest matching item in our tracked US offers before tax and shipping. Check the seller’s delivery options and the accessories you need. A manual brewer and an electric machine can have very different setup costs.'],
+ ['How often do coffee maker prices update?', 'BrewChoice schedules price checks every three days. Stores can change a price or sell out between checks. Follow the offer to the store and confirm the selected model, availability and final total there. A listing that ages past our comparison window drops out.'],
+ ['When do coffee makers go on sale?', 'Timing varies by model and retailer. Check holiday promotions and clearance listings when a new version appears. For a specific brewer, open History and look at the dates of previous low prices. A short record gives little evidence about seasonal patterns.'],
+ ['Are Black Friday coffee maker deals worth waiting for?', 'Set a target price for the exact version you want. Compare any event offer with earlier recorded prices and add the cost of required memberships or accessories. A holiday bundle only adds value when it includes items you would otherwise buy.'],
+ ['Why do stores charge different prices for the same model?', 'Retailers choose their own promotions, shipping charges and inventory policies. Some prices require a coupon, account or local pickup. A store may also send you to a product family where selecting a different finish changes the listed price. Check the cart before deciding.'],
+ ['Does the lowest price include shipping or taxes?', 'The comparison uses the item price in US dollars. Taxes and shipping depend on the store and your destination. When a delivery charge is missing, check it directly. A blank shipping field gives you no evidence that delivery is free.'],
+ ['Can I compare one coffee maker across several stores?', 'Yes. Search by model code or UPC and open the offers on that row. When you select a store, its price appears first, beside the lowest alternative for that model. The budget and price sort then apply to your selected store. Expand the row to see all sellers.'],
+ ['How can I tell if a coffee maker is at its lowest price?', 'Open the model’s price history and compare the current offer with the lowest recorded value for the period shown. A match means we observed that price during that period. A store could have offered a lower price between checks or before tracking began.']
+];
+---
+<div class="deal-guide">
+ <section class="deal-types">
+  <h2>Shop coffee maker deals by type</h2>
+  <div>{groups.map(([label,query,id])=><a href={'/deals/?'+query}>
+   <img src={findMachine(id).image} width="80" height="90" alt="" loading="lazy"/>
+   <span>{label}</span><span aria-hidden="true">→</span>
+  </a>)}</div>
+ </section>
+ <section class="deal-limits">
+  <h2>Coffee makers by budget</h2>
+  <div>{limits.map(([amount,title,copy])=><article>
+   <h3><a href={'/deals/?under='+amount}>Under ${amount} <span aria-hidden="true">→</span></a></h3>
+   <strong>{title}</strong><p>{copy}</p>
+  </article>)}</div>
+ </section>
+ <section class="deal-reading" aria-labelledby="buying-guide">
+  <aside><h2 id="buying-guide">How to find the best coffee maker deals</h2>
+   <nav aria-label="Price guide">
+    <a href="#compare-stores">Compare stores</a>
+    <a href="#checkout">Check the total</a>
+    <a href="#timing">Choose when to buy</a>
+    <a href="#tracking">Read price history</a>
+    <a href="#deals-faq">Common questions</a>
+   </nav>
+  </aside>
+  <div>
+   <article id="compare-stores">
+    <h3>How to compare coffee maker prices across stores</h3>
+    <p>Suppose you’ve chosen a Breville Bambino and found two listings with very similar photos. One store uses the family name in its headline. The other adds a model code. Start with the code. The <a href="/machines/breville-bambino/">Bambino BES450</a> has a manual steam wand, while the <a href="/machines/breville-bambino-plus/">Bambino Plus BES500</a> can texture milk automatically. A lower price on the first machine tells you little about the value of the second.</p>
+    <p>Copy the model number or UPC into the search box above. Open the offers and check the selected version when you arrive at each store. Color, voltage, carafe material and box contents can all distinguish listings that share a product photo. For example, Breville uses BDC415 for the glass Luxe Brewer and BDC465 for its thermal version.</p>
+    <p>Once the codes match, compare the first two sellers. A small gap gives you room to choose a store with better pickup hours or easier returns. If several stores share the lowest price, open the list and look for one that delivers to your address. The order of tied offers carries no recommendation about the sellers.</p>
+   </article>
+   <article id="checkout">
+    <h3>Is the lowest price the best deal?</h3>
+    <p>A useful comparison starts with what you’ll pay to get the machine home. Add shipping and any required fees to each listing. Apply a coupon only after the store accepts it for that model. Check whether a free delivery threshold leaves you buying extras you hadn’t planned to order.</p>
+    <figure>
+     <figcaption>Example checkout totals before tax</figcaption>
+     <table><thead><tr><th scope="col">Store</th><th scope="col">Item</th><th scope="col">Shipping</th><th scope="col">Total</th></tr></thead>
+     <tbody><tr><th scope="row">A</th><td>$119</td><td>$15</td><td>$134</td></tr>
+     <tr><th scope="row">B</th><td>$129</td><td>$0</td><td><strong>$129</strong></td></tr></tbody></table>
+    </figure>
+    <p>In this example, Store B costs five dollars less even though its item price is ten dollars higher. For pickup, check the branch with stock and decide whether the trip is worth the difference. If the coffee maker is a gift, include the cost of getting it to the recipient before the date you need it.</p>
+    <p>Check the return window and who pays to send a heavy machine back. Some retailers have different terms once a machine has been used. For espresso equipment, check who provides warranty service for your region. A large gap between sellers is a reason to look more closely at those terms.</p>
+    <h3>How much is a coffee maker bundle worth?</h3>
+    <p>List the extras you would buy on their own. A bundle with a grinder, milk pitcher and cleaning tablets might look generous, but the grinder may duplicate one you own. Check the manufacturer’s box contents too. Some retailers feature a standard accessory in the main photograph as though it were an extra.</p>
+    <p>For example, suppose a machine costs $300 on its own and $345 with a starter kit. The kit includes $25 worth of supplies you plan to use and a set of cups you already have. Buying the machine and those supplies separately would cost $325. The bundle adds $20 for cups you don’t need, assuming equal delivery charges.</p>
+    <p>For a single-serve coffee maker, check the terms attached to a low introductory price. A subscription may require several boxes of pods at a specific price. Multiply the minimum number of boxes by the cost per box, add the machine price and compare that total with buying the brewer and your usual coffee separately.</p>
+   </article>
+   <article id="timing">
+    <h3>When is the best time to buy a coffee maker?</h3>
+    <p>Start with a deadline and a price you would happily pay. If your current brewer still works, write down the lowest delivered price for the model you want. Check again after the next price update. A better offer from another seller gives you a reason to revisit the purchase even when your usual store hasn’t changed its price.</p>
+    <p>Black Friday and Cyber Monday give you a chance to compare several promotions at once. Before the event, save the exact model code and a list of what comes in the box. When a sale starts, check that the discount covers the same version. A large reduction from a suggested retail price may leave the machine close to its usual selling price.</p>
+    <p>For an urgent replacement, estimate what waiting costs. Buying a $4 coffee on five workdays adds $20 to the week. If you can use a spare brewer at home, waiting is easier. Run your own numbers with the <a href="/tools/coffee-cost-calculator/">coffee cost calculator</a> before putting off a purchase for a small potential saving.</p>
+   </article>
+   <article id="tracking">
+    <h3>How to read coffee maker price history</h3>
+    <p>The price gap in the list compares sellers in the same round of checks. A price drop compares different points in time. For example, two stores charging $270 and $299 today create a $29 gap. Both could have charged the same amounts last week. You need a previous observation to know whether either store reduced its price.</p>
+    <p>Open History to inspect the available records for one machine. Look at the dates and the seller behind each low. The lowest price across stores can change when a seller runs out of stock, even if the remaining sellers leave their prices alone. Select one store to see how its own offers have changed.</p>
+    <p>A model with just one observation has a starting price and no trend yet. If you are comparing two machines with different tracking histories, use the period where their records overlap. An older model has had many more chances to appear in a seasonal sale than a machine we started following last week.</p>
+    <h3>How BrewChoice tracks store offers</h3>
+    <p>We compare new coffee makers with matching model information and recent in-stock listings from at least three sellers. Multiple observations from the same seller count once for that version. We remove expired offers and exclude bundles from this comparison. The list covers the US retailers we track, so other stores may have prices you don’t see here.</p>
+    <p>We flag unusually low prices relative to other offers for the same machine. For example, take three offers and put them in price order. If the middle offer is $200, a price below $130 gets a warning. You can still inspect that offer. Sorting by “Largest gap” puts models with a warning at the end of the list.</p>
+    <p>A price check cannot confirm a seller’s reputation. Check the item condition, seller identity and warranty before you buy. You can read our <a href="/methodology/">comparison method</a> or return to the <a href="/machines/">coffee maker directory</a> to compare specifications.</p>
+   </article>
+  </div>
+ </section>
+ <section class="deal-faq" id="deals-faq">
+  <div><h2>Coffee maker deals FAQ</h2><a href="/best/by-budget/">Explore the budget guide →</a></div>
+  <div>{faq.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}</div>
+ </section>
+</div>
+<style>
+.deal-guide section{margin-top:48px}
+.deal-types>div,.deal-limits>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
+.deal-types a{display:flex;align-items:center;background:white;border:1px solid var(--rule);padding:16px;gap:12px;border-radius:16px;font-size:17px;line-height:1.32}
+.deal-types a:hover{border-color:var(--brown)}
+.deal-types img{width:76px;object-fit:contain}
+.deal-types a span:last-child{margin-left:auto}
+.deal-limits{background:var(--paper);border-radius:20px;padding:30px}
+.deal-limits>div{gap:28px}
+.deal-limits strong{display:block;margin:12px 0 6px}
+.deal-guide p{line-height:1.69;color:#514943}
+.deal-reading,.deal-faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:6%;align-items:start}
+.deal-reading aside{position:sticky;top:108px}
+.deal-reading nav{display:grid;justify-items:start;margin-top:24px;padding-left:18px;border-left:2px solid #e6d9cd}
+.deal-reading nav a{padding:7px 0}
+.deal-reading article,.deal-faq{scroll-margin-top:105px}
+.deal-reading article+article{border-top:1px solid var(--rule);margin-top:26px;padding-top:26px}
+.deal-reading h3{font-size:clamp(21px,2vw,26px);max-width:43ch}
+.deal-reading p{max-width:78ch;margin-top:14px}
+.deal-reading p+h3{margin-top:26px}
+.deal-reading p a{text-decoration:underline;text-underline-offset:3px}
+.deal-reading figure{margin:18px 0;border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+.deal-reading figcaption{background:var(--paper);padding:12px 18px;font-weight:700}
+.deal-reading table{width:100%;table-layout:auto;min-width:0;border-collapse:collapse;font-size:16px}
+.deal-reading :is(td,th){font-size:inherit;background:white;border:none;border-bottom:1px solid var(--rule);text-align:right;padding:10px 18px;min-width:0}
+.deal-reading th:first-child{text-align:left;width:auto;position:static;min-width:0}
+.deal-reading strong{color:var(--green)}
+.deal-faq{border-top:1px solid var(--rule);padding-top:32px}
+.deal-faq h2{margin-bottom:12px}
+.deal-faq details{border-bottom:1px solid var(--rule)}
+.deal-faq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:14px;cursor:pointer;padding:14px 0;font-size:18px;font-weight:700}
+.deal-faq summary:after{content:'+';color:var(--brown);font-size:24px}
+.deal-faq details[open] summary:after{content:'−'}
+.deal-faq p{margin:0 0 18px;max-width:74ch}
+@media(max-width:1140px){
+ .deal-types>div,.deal-limits>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:810px){
+ .deal-reading,.deal-faq{grid-template-columns:1fr;gap:20px}
+ .deal-reading aside{position:static}
+ .deal-reading nav{margin-top:16px}
+ .deal-types a{padding:12px;gap:8px;font-size:15px}
+ .deal-types img{width:64px;height:74px}
+}
+@media(max-width:600px){
+ .deal-guide section{margin-top:32px}
+ .deal-types>div{gap:10px}
+ .deal-types a{display:grid;grid-template-columns:1fr auto;align-content:start;font-size:15px;padding:12px;color:var(--ink)}
+ .deal-types img{grid-column:span 2;margin:0 auto;width:100%;height:86px}
+ .deal-types a span:last-child{color:var(--brown)}
+ .deal-limits{padding:20px}
+ .deal-limits>div{grid-template-columns:1fr;gap:18px}
+ .deal-limits strong{margin-top:7px}
+ .deal-limits article+article{border-top:1px solid #e1d9d2;padding-top:18px}
+ .deal-reading :is(td,th){padding:10px 6px;font-size:14px}
+ .deal-reading figcaption{font-size:14px;padding:12px}
+ .deal-faq summary{font-size:17px}
+}
+</style>

@@ -78,12 +78,12 @@ export function filterDirectory(rows,filters){
  if(sort==='Brand A–Z')results.sort((a,b)=>a.item.name.localeCompare(b.item.name,'en'));
  return results;
 }
-export function directoryGraph(rows,origin){
+export function directoryGraph(rows,origin,{path='/machines/',label='Coffee makers',title='Compare coffee makers'}={}){
  return {'@context':'https://schema.org','@graph':[
   {'@type':'BreadcrumbList',itemListElement:[
     {'@type':'ListItem',position:1,name:'Home',item:origin+'/'},
-    {'@type':'ListItem',position:2,name:'Coffee makers',item:origin+'/machines/'}]},
-  {'@type':'ItemList',name:'Compare coffee makers',numberOfItems:rows.length,
+    {'@type':'ListItem',position:2,name:label,item:origin+path}]},
+  {'@type':'ItemList',name:title,numberOfItems:rows.length,
    itemListElement:rows.map(({item},index)=>({'@type':'ListItem',position:index+1,
     name:item.name,url:origin+'/machines/'+item.id+'/',image:origin+item.image}))}
  ]};

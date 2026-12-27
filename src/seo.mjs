@@ -44,7 +44,7 @@ export const searchPages = new Map([
   [budgetGuidePath, ['Best Coffee Makers by Budget', 'Find the best coffee maker for your budget. Compare U.S. price ranges, brewing styles, model features, and the cost of coffee, filters, and pods.']],
   ['/machines/', ['Compare Coffee Makers by Price, Type & Size', 'Compare coffee makers by price, brewing style and counter space. Check US store offers, compare models side by side and find one that fits your kitchen.']],
   ['/finder/', ['Coffee Maker Finder', 'Get a coffee maker shortlist based on your drinks, budget, serving size, counter space and daily routine.']],
-  ['/deals/', ['Compare Coffee Maker Prices Across US Stores', 'Compare recent US prices for coffee makers by model, brewing style and retailer. Check the price range, store count and price history before buying.']],
+  ['/deals/', ['Coffee Maker Deals & Price Comparison', 'Compare coffee maker prices across US stores. Find the lowest listed prices for espresso, drip and single-serve coffee makers and check price history.']],
   ['/compare/', ['Compare Coffee Makers Side by Side', 'Compare up to four coffee makers by capacity, coffee format, dimensions, care and ownership cost.']],
   ...comparisonGuides.map(guide=>[pairPath(guide.ids),[guide.title,guide.description]]),
   [compactKitchenPath, ['Best Coffee Makers for Small Kitchens', 'Compare compact coffee makers by width, depth, and lid clearance. Filter by your counter measurements and see which machines fit before you buy.']],
