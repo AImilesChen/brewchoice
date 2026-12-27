@@ -3,7 +3,8 @@ import test from 'node:test';
 import {searchMachines, alternativePicks, fitsWidth} from '../src/discovery.mjs';
 import {compareNotes} from '../src/price-notes.mjs';
 import {buyingNotes, additionalListings} from '../src/store-directory.mjs';
-import {searchPages} from '../src/seo.mjs';
+import {searchPages,structuredDataByPath} from '../src/seo.mjs';
+import {readFileSync} from 'node:fs';
 
 test('model, merchant and routine searches use the same catalog without conflating versions',()=>{
  for(const [q,id] of [['PB051','ninja-pb051'],['BES 870 XL','breville-barista-express'],
@@ -66,7 +67,48 @@ test('a comparison never promises savings without prices on both models',()=>{
 });
 import { validOffers, findTrackedMachine, findMachine, machines, merchantOptions } from '../src/catalog.mjs';
 import { matchGroups, findMatches, normalizeSelection } from '../src/finder.mjs';
-import { comparisonUrl, knownDifference, ownershipCost, parseComparisonHash } from '../src/compare.mjs';
+import { comparisonUrl, knownDifference, ownershipCost, parseComparisonHash, comparisonPrice, breakEvenDays, comparisonGuides, pairPath } from '../src/compare.mjs';
+
+test('comparison prices separate outliers and require at least three sellers',()=>{
+ const rows=[{price:135},{price:80.99},{price:129.99},{store:'No price'}];
+ const result=comparisonPrice(rows);
+ assert.equal(result.quote.price,129.99);
+ assert.equal(result.count,3);
+ assert.equal(result.flagged.price,80.99);
+ assert.equal(comparisonPrice(rows.slice(1)).quote,undefined);
+ assert.equal(comparisonPrice([{price:10},{price:10},{price:11}]).flagged,null);
+});
+
+test('cost crossover accounts for setup and upkeep in either comparison order',()=>{
+ const routine={cups:2,years:3};
+ const pods=ownershipCost({...routine,purchase:100,supplies:.65});
+ const drip=ownershipCost({...routine,purchase:170,accessories:20,supplies:.30});
+ assert.equal(drip.upfront,190);
+ assert.equal(drip.yearly,219);
+ assert.equal(breakEvenDays(pods,drip),129);
+ assert.equal(breakEvenDays(drip,pods),129);
+ assert.equal(breakEvenDays(pods,{...drip,yearly:pods.yearly}),null);
+ assert.equal(breakEvenDays(pods,null),null);
+ assert.equal(ownershipCost({...routine,purchase:100,supplies:.3,cups:0}),null);
+ assert.equal(ownershipCost({...routine,purchase:100,supplies:.3,annual:12}).yearly,231);
+});
+
+test('hub and editorial comparisons have distinct guides and matching structured data',()=>{
+ const paths=['/compare/',...comparisonGuides.map(guide=>pairPath(guide.ids))];
+ const articles=new Set();
+ for(const path of paths){
+  const slug=path.split('/')[2]||'index';
+  const copy=readFileSync(new URL('../src/comparison-guides/'+slug+'.md',import.meta.url),'utf8');
+  articles.add(copy);
+  assert.ok(searchPages.has(path));
+  const graph=structuredDataByPath.get(path)['@graph'];
+  assert.ok(graph.find(item=>item['@type']==='WebPage').url.endsWith(path));
+  const list=graph.find(item=>item['@type']==='ItemList');
+  assert.equal(list.itemListElement.length,slug==='index'?comparisonGuides.length:2);
+  assert.ok(copy.includes('<details><summary>'));
+ }
+ assert.equal(articles.size,paths.length);
+});
 import { routes } from '../src/routes.mjs';
 import { toolConfigs } from '../src/tools.mjs';
 import { nextCareDate } from '../src/coffee-care.mjs';

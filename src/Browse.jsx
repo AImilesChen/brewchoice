@@ -4,7 +4,7 @@ import {buildQuotes,priceSummary,productGraph,productIdentity} from './product-m
 import {dollars,scopedListings} from './pricing.mjs';
 import {merchantOptions} from './catalog.mjs';
 import {pairPath,comparisonUrl,comparisonGuides} from './compare.mjs';
-import {CostComparison} from './Compare.jsx';
+import {CostComparison} from './CostComparison.jsx';
 import React,{useState,useEffect} from 'react';
 import {bodyLabel} from './kitchen-fit.mjs';
 import {ArrowRight,Check,Funnel,Heart,Info,Plus} from '@phosphor-icons/react';
@@ -144,6 +144,8 @@ function Alternatives({item,peers,quotes,now}){
    </tbody></table>
   </div>
   <A className="text-link" to={comparisonUrl(products.map(m=>m.id))}>Compare all three models →</A>
+  {comparisonGuides.filter(guide=>guide.ids.includes(item.id)).map(guide=>
+    <p key={guide.title}><A className="text-link" to={pairPath(guide.ids)}>{guide.title} · Buying guide →</A></p>)}
  </section>;
 }
 

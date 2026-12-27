@@ -242,7 +242,9 @@ export default function App({path,config,children}){
  else if(path.startsWith('/best/')||path.startsWith('/brands/'))content=<Catalog path={path} selection={selection} onCompare={onCompare}/>;
  else if(item)content=<Product snapshotAt={refreshCount===0?config.priceSnapshotAt:null} origin={config.origin} item={item} selection={selection} saved={saved} onCompare={onCompare} onSave={onSave}/>;
  else if(path==='/finder/')content=<Finder snapshotAt={refreshCount===0?config.priceSnapshotAt:null} selection={selection} saved={saved} onCompare={onCompare} onSave={onSave}>{children}</Finder>;
- else if(path==='/compare/'||pair.length===2)content=<Compare initialPair={pair} selection={selection} setSelection={setSelection} savedCompare={savedCompare} saveCompare={saveCompare}/>;
+ else if(path==='/compare/'||pair.length===2)content=<Compare initialPair={pair} selection={selection} setSelection={setSelection}
+  saved={saved} onSave={onSave} snapshotAt={refreshCount===0?config.priceSnapshotAt:null}
+  savedCompare={savedCompare} saveCompare={saveCompare}>{children}</Compare>;
  else if(path.startsWith('/tools/'))content=<Tools id={segment}/>;
  else if(path===temuOfferPath)content=<TemuOffer/>;
  else if(path==='/deals/')content=<Deals snapshotAt={refreshCount===0?config.priceSnapshotAt:null} origin={config.origin}>{children}</Deals>;

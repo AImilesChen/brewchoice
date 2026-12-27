@@ -1,0 +1,33 @@
+---
+import {comparisonGuides, pairPath} from './compare.mjs';
+import {findMachine} from './catalog.mjs';
+const {path}=Astro.props;
+const guide=comparisonGuides.find(g=>pairPath(g.ids)===path);
+const articles=import.meta.glob('./comparison-guides/*.md',{eager:true});
+const slug=path.split('/')[2]||'index';
+const {Content,getHeadings}=articles['./comparison-guides/'+slug+'.md'];
+const headings=getHeadings().filter(h=>h.depth===2);
+---
+<section class="shell compare-section comparison-reading" id="buying-guide">
+  <aside>
+    <details open>
+      <summary>In this guide</summary>
+      <nav aria-label="In this guide">
+        {headings.map(heading=><a href={'#'+heading.slug}>{heading.text}</a>)}
+      </nav>
+    </details>
+    <a href="#main">Back to comparison ↑</a>
+  </aside>
+  <article class="comparison-copy">
+    <Content />
+    {guide&&<div class="manufacturer-links">
+      <h3>Manufacturer references</h3>
+      {guide.ids.map(id=>{const model=findMachine(id);return <a href={model.source}>{model.name} ↗</a>})}
+    </div>}
+    <nav class="compare-jumps" aria-label="Continue shopping">
+      <a href="/finder/">Find my coffee maker →</a>
+      <a href="/deals/">Compare store prices →</a>
+      <a href="/machines/">All models →</a>
+    </nav>
+  </article>
+</section>
