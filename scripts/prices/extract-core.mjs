@@ -36,6 +36,30 @@ function match(item,product,offer,model){
   // Require both the exact consumer barcode and matching product description.
   const barcode=upcs[item.variant];
   const ids=[product,offer].flatMap(p=>[p.gtin,p.gtin12,p.gtin13,p.gtin14]).filter(Boolean);
+  // Yama distributors reuse the same product family name across two sizes.
+  // Require the exact retail code, size and consumer barcode together.
+  if(['YAM0292C','YAM0296C'].includes(item.variant)){
+    const small=item.variant==='YAM0292C';
+    if(product.sku!==item.variant||offer.sku&&offer.sku!==product.sku||
+       ids.some(x=>x!==barcode)||product.mpn&&![barcode,item.variant].includes(product.mpn))return false;
+    if(!small&&item.store==='Trade Coffee'&&brand==='Yama'&&offer.sku===product.sku)
+      return name==='Yama Glass 6-Cup French Press'&&item.url==='https://www.drinktrade.com/products/yama-glass-6-cup-coffee-tea-french-press-25oz';
+    const size=small?'2 Cup Coffee/Tea French Press - 8oz':'6 Cup Coffee/Tea French Press - 25oz';
+    return name==='Yama Glass '+size&&
+      (brand==='Yama'||brand==='Espresso Parts'||(item.store==='Mississippi Mud Coffee'&&brand===item.store))&&
+      (ids.length>0||(item.store==='Specialty Food Source'&&product.mpn===barcode));
+  }
+  // Matte black Clara only. Walnut shares the parent product, not its barcode.
+  if(item.variant==='1212MBLA48'){
+    if(brand!=='Fellow'||name!=='Fellow Clara French Press'||ids.some(x=>x!==barcode)||
+       offer.sku&&offer.sku!==item.variant||/walnut/i.test(offer.name||''))return false;
+    if(item.store==='Equator Coffees')return product.sku==='E-Fellow-Clara 24oz French Press Matte Black'&&
+      simple(product.mpn)===barcode&&offer.url===item.url+'?variant=40271446900818';
+    if(product.mpn&&product.mpn!==item.variant)return false;
+    if(item.store==='Seattle Coffee Gear')return product.sku==='ACC111K0260'&&
+      offer.url===item.url+'?variant=47157315043635';
+    return product.sku===item.variant&&offer.sku===item.variant&&ids.length>0;
+  }
   if(item.variant==='085276000824'){
     return ['Espresso Outlet','Gillespie Coffee','Savorista'].includes(item.store)&&
       brand==='Espresso Parts'&&product.sku==='AEROPRESS'&&(!offer.sku||offer.sku===product.sku)&&
@@ -134,6 +158,8 @@ export function extractProduct(item,r,model){
   $('script[type="application/ld+json"]').each((_,tag)=>{
     try {records.push(...products(JSON.parse($(tag).text())))}catch{/* other embedded blocks may be malformed */}
   });
+  if(item.variant==='1212MBLA48'&&/walnut/i.test($('h1').first().text()))
+    return {status:'review',reason:'wrong handle finish'};
   // This storefront supplies its part number and GTIN in the specs instead of JSON-LD.
   if(!records.length && item.store==='Everything Kitchens' && new URL(item.url).hostname==='www.everythingkitchens.com'){
     const meta=k=>$('meta[property="product:price:'+k+'"]').attr('content');

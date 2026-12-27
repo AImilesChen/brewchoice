@@ -12,13 +12,13 @@ test('UTC collection slots remain 72 hours apart across leap years and month end
   }
 });
 
-test('the pilot covers 21 active models across 38 stores and 90 unique pages',()=>{
+test('the pilot covers 24 active models across 43 stores and 109 unique pages',()=>{
   const pages=targets();
-  assert.equal(pages.length,90);
-  assert.equal(new Set(pages.map(p=>p.url)).size,90);
-  assert.equal(new Set(pages.map(p=>p.store)).size,38);
+  assert.equal(pages.length,109);
+  assert.equal(new Set(pages.map(p=>p.url)).size,109);
+  assert.equal(new Set(pages.map(p=>p.store)).size,43);
   const groups=Object.values(Object.groupBy(pages,p=>p.productId));
-  assert.equal(groups.length,21);
+  assert.equal(groups.length,24);
   for(const group of groups)assert.ok(new Set(group.map(p=>p.store)).size>=3);
   const [sample]=pages;
   for(const url of ['http://shop.example.com','https://www.breville.com','https://shop.example.com/?test=1'])
@@ -105,4 +105,28 @@ test('Everything Kitchens requires matching visible USD price, part number, barc
   assert.equal(await check(html),1);
   for(const [a,b] of [['USD','CAD'],['$49.95','$44.95'],['11294500','11294501'],['00719812000893','00719812000894'],['In stock','Out of stock'],['<button','<button disabled']])
     assert.equal(await check(html.replace(a,b)),0);
+});
+
+test('French press sizes and handle finishes cannot inherit another variant’s offer',async()=>{
+  const check=async (variant,store,data,offers,title=data.name)=>{
+    const item=targets().find(t=>t.variant===variant&&t.store===store);
+    const product={'@type':'Product',...data,offers:{'@type':'Offer',price:'99.95',priceCurrency:'USD',availability:'InStock',...offers}};
+    const body='<h1>'+title+'</h1><script type="application/ld+json">'+JSON.stringify(product)+'</script>';
+    const result=await run([item],async([row],consume)=>consume(row,{body,checkedAt:new Date().toISOString()}));
+    return result.summary.inStock;
+  };
+  const yama={name:'Yama Glass 2 Cup Coffee/Tea French Press - 8oz',brand:'Espresso Parts',sku:'YAM0292C',gtin13:'4711467465269'};
+  assert.equal(await check('YAM0292C','Toca Coffee',yama),1);
+  assert.equal(await check('YAM0292C','Toca Coffee',{...yama,gtin13:'4711467465276'}),0);
+  assert.equal(await check('YAM0292C','Toca Coffee',{...yama,name:yama.name.replace('8oz','25oz')}),0);
+  assert.equal(await check('YAM0292C','Toca Coffee',yama,{availability:'OutOfStock'}),0);
+  const clara={brand:'Fellow',name:'Fellow Clara French Press',sku:'1212MBLA48'};
+  const black={sku:clara.sku,gtin12:'850014962135'};
+  assert.equal(await check(clara.sku,'Premium Home Source',clara,black),1);
+  assert.equal(await check(clara.sku,'Premium Home Source',clara,{sku:'1212WALN48',gtin12:'850014962173'}),0);
+  assert.equal(await check(clara.sku,'Premium Home Source',clara,black,'Fellow Clara Walnut'),0);
+  const gear={...clara,sku:'ACC111K0260'};
+  const url='https://www.seattlecoffeegear.com/products/fellow-clara-french-press?variant=47157315043635';
+  assert.equal(await check(clara.sku,'Seattle Coffee Gear',gear,{url}),1);
+  assert.equal(await check(clara.sku,'Seattle Coffee Gear',gear,{url:url+'0'}),0);
 });

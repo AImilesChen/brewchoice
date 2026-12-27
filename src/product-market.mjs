@@ -77,7 +77,7 @@ export function productGraph(item,entries,origin,now=Date.now()){
   }))}];
   if(guidesById[item.id]&&item.image){
     const product={'@type':'Product',name:label,url,image:origin+item.image,
-      description:item.detail,brand:{'@type':'Brand',name:item.brand},sku:code,gtin12:upc};
+      description:item.detail,brand:{'@type':'Brand',name:item.brand},sku:code,[upc?.length===13?'gtin13':'gtin12']:upc};
     const variant=models.find(x=>x.productId===item.id)?.variant;
     const approved=entries.filter(q=>q.productId===item.id&&q.approved===true&&!q.pilot&&q.variant===variant);
     const {prices,low,high}=orderOffers(activeOffers(now,approved));

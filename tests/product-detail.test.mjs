@@ -18,7 +18,10 @@ test('indexed product pages have a complete guide, a photo, a distinct US ID and
   const [title,desc]=searchPages.get(path);
   const {categoryPath,upc}=productIdentity(item);
   assert.ok(searchPages.has(categoryPath));
-  assert.match(upc,/^\d{12}$/);
+  assert.match(upc,/^\d{12,13}$/);
+  const product=productGraph(item,[],productionOrigin)['@graph'].find(n=>n['@type']==='Product');
+  assert.equal(product['gtin'+upc.length],upc);
+  assert.equal(Object.keys(product).filter(k=>k.startsWith('gtin')).length,1);
   assert.ok(existsSync('public'+item.image));
   assert.equal(new Set([item.id,...guide.peers]).size,3);
   assert.ok(guide.peers.every(id=>guidesById[id]&&findMachine(id)?.image));

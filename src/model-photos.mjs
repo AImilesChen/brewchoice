@@ -2,6 +2,9 @@ import {models} from './identifiers.mjs';
 
 // Keep product photos tied to the exact variant even if a catalog ID is reused.
 const photos = [
+  ['yama-glass-2-cup', 'YAM0292C', 'tocacoffee.com'],
+  ['yama-glass-6-cup', 'YAM0296C', 'drinktrade.com'],
+  ['fellow-clara-french-press', '1212MBLA48', 'seattlecoffeegear.com'],
   ['delonghi-ecam29043sb', 'ECAM29043SB', 'abt.com'],
   ['delonghi-ecam29084sb', 'ECAM29084SB', 'abt.com'],
   ['oxo-8-cup-french-press', '11294500', 'everythingkitchens.com'],

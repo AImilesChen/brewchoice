@@ -184,7 +184,7 @@ function Ownership({item}){
 function Questions({item,guide,code,upc}){
  const questions=[...guide.faq,
   ['How do I check that two offers match?',
-    'Look for '+code+(upc?' or UPC '+upc:'')+' on the retailer’s page. Match the US version, finish and included parts. A refurbished unit or a package with extra accessories can have a similar name and a very different price.'],
+    'Look for '+code+(upc?' or '+(upc.length===13?'EAN ':'UPC ')+upc:'')+' on the retailer’s page. Match the US version, finish and included parts. A refurbished unit or a package with extra accessories can have a similar name and a very different price.'],
   ['When should I choose the '+findMachine(guide.peers[0]).name+' instead?',
     guide.choice],
   ['Which price should I use at checkout?',
@@ -251,7 +251,7 @@ export function Product({item,snapshotAt,origin,selection,saved,onCompare,onSave
    <div><h2>{item.model||item.name} specifications</h2>
     <dl>{detailRows.filter(([,key])=>key!=='care'&&item[key]!=null).map(([name,key])=><div key={key}><dt>{name}</dt><dd>{specValue(item,key)}</dd></div>)}
      {code&&code!==item.model&&<div><dt>US version</dt><dd>{code}</dd></div>}
-     {upc&&<div><dt>UPC</dt><dd>{upc}</dd></div>}
+     {upc&&<div><dt>{upc.length===13?'EAN':'UPC'}</dt><dd>{upc}</dd></div>}
     </dl>
    </div>
   </section>

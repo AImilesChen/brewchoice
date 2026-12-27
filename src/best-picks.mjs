@@ -27,6 +27,9 @@ export const profiles=[
  ['delonghi-ecam29043sb','Bean to cup with a wand','Automate espresso and steam your milk by hand.',5,4,4,2],
  ['delonghi-ecam29084sb','One-touch milk drinks','Brew from whole beans and froth milk with the LatteCrema carafe.',5,5,4,2],
  ['oxo-8-cup-french-press','French press for two','Steep a shared batch and lift out the grounds after pouring.',5,3,5,4],
+ ['yama-glass-2-cup','One small cup','Brew a short serving in an 8 oz glass press.',5,3,5,4],
+ ['yama-glass-6-cup','A shared glass pot','Split a batch between two small mugs. US listings specify 25 oz.',5,3,5,3],
+ ['fellow-clara-french-press','Insulated steel','Keep a 24 oz batch warm while it steeps in a double-wall press.',5,3,5,4],
 ].map(([id,label,why,fit,brew,cost,space],index)=>({id,label,why,fit,brew,cost,space,review:index<8}));
 
 export const limits=[50,100,200,300,500,1000];

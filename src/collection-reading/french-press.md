@@ -4,6 +4,12 @@ Fill your favorite mug to the line where you usually stop, then pour that water 
 
 The beaker needs space for water, coffee and the moving filter. Some liquid remains in the spent grounds and you may want to leave the last cloudy pour behind. For two 10 fl oz servings, a press in the 32 to 34 fl oz class is a sensible size to investigate. Confirm its maximum fill line and the amount you can actually pour out. For a single small cup, check how far down the screen travels in a taller beaker.
 
+### Which French press works for a small kitchen?
+
+For a small after-lunch coffee, the Yama Glass 2-Cup lets you steep a short serving in an 8 oz vessel. The tradeoff comes when a friend visits. You will need to discard the grounds and start again for the second mug. The Yama Glass 6-Cup has a similar handle and frame, so check the model number on the listing. The smaller press ends in 2C and the larger in 6C.
+
+Two people who each drink 9 fl oz need about 608 grams of brewing water at a 16 to 1 ratio, allowing 2 grams of retention per gram of coffee. That puts both the 24 oz Fellow Clara and the Yama sold as 25 oz on the shortlist. The glass lets you watch the steep. The insulated Clara keeps its heat and has lines inside the pot to help you fill it. For two 12 oz mugs the same calculation calls for about 811 grams of water, which moves the OXO higher up the list.
+
 ### How much does the OXO 8-Cup French Press make?
 
 For model 11294500, [OXO’s brewing card](https://www.oxo.com/media/wysiwyg/pdf_instructions_manuals/Brew_11294500_8_cup_french_press_coffee_maker_Recipe_Card_M.pdf) pairs 32 fl oz of water with 52 grams of coarse coffee. Using the retention estimate in the calculator, that works out to roughly 28 fl oz in the pot after brewing. Two 12 oz mugs leave a small top-up. Three people with those same mugs would need a second batch.
