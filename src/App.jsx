@@ -37,6 +37,7 @@ import {AffiliatePreferences, affiliatePilotPath} from './AffiliatePreferences.j
 const browseLinks=[
  ['All coffee makers','/machines/'],
  ['Best picks','/best/'],
+ ['Shop by budget',budgetGuidePath],
  ['Tools','/tools/'],
 ];
 const primaryLinks=[
@@ -63,7 +64,7 @@ function Header({path,saved}){
 
  function current(to){
   if(path===to)return 'page';
-  if(path.startsWith(to))return 'location';
+  if(path.startsWith(to)&&!(path===budgetGuidePath&&to==='/best/'))return 'location';
  }
 
  function renderLinks(items,onClick){
@@ -252,7 +253,7 @@ export default function App({path,config,children}){
  let content;
  if(path==='/')content=<Home saved={saved} onSave={onSave}/>;
  else if(path==='/best/')content=<BestPicks snapshotAt={refreshCount===0?config.priceSnapshotAt:null} origin={config.origin} selection={selection} onCompare={onCompare} saved={saved} onSave={onSave}>{children}</BestPicks>;
- else if(path===budgetGuidePath)content=<BudgetGuide selection={selection} onCompare={onCompare}/>;
+ else if(path===budgetGuidePath)content=<BudgetGuide snapshotAt={refreshCount===0?config.priceSnapshotAt:null} origin={config.origin} selection={selection} onCompare={onCompare} saved={saved} onSave={onSave}>{children}</BudgetGuide>;
  else if(path===dripGuidePath)content=<DripCoffeeMakers selection={selection} onCompare={onCompare}/>;
  else if(path===espressoGuidePath)content=<EspressoMachines selection={selection} onCompare={onCompare}/>;
  else if(path===singleServeGuidePath)content=<SingleServeCoffeeMakers selection={selection} onCompare={onCompare}/>;
@@ -278,8 +279,8 @@ export default function App({path,config,children}){
   <a className="skip-link" href="#main">Skip to main content</a><Header path={path} saved={saved.length+bookmarks.length}/>
   <main id="main" tabIndex="-1">{message&&<p className="shell notice" role="status">{message}</p>}{content}
    {(path===affiliatePilotPath||path==='/cookies/')&&<AffiliatePreferences path={path}/>}
-  </main><Footer year={config.year} home={path==='/'||path==='/best/'||path.startsWith('/machines/')||path==='/deals/'||path==='/finder/'}/>
-  {selection.length>0&&path!==budgetGuidePath&&!path.startsWith('/compare/')&&<aside className="compare-tray" aria-label="Comparison shortlist">
+  </main><Footer year={config.year} home={path==='/'||path===budgetGuidePath||path==='/best/'||path.startsWith('/machines/')||path==='/deals/'||path==='/finder/'}/>
+  {selection.length>0&&!path.startsWith('/compare/')&&<aside className="compare-tray" aria-label="Comparison shortlist">
     <ArrowsLeftRight className="compare-tray-icon" size={18} aria-hidden="true"/>
     <div className="compare-tray-status" role="status"><strong>{selection.length} selected</strong>
       {selection.length<2&&<span>Add one more to compare</span>}</div>

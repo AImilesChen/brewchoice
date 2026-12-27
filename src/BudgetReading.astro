@@ -1,0 +1,36 @@
+---
+import {limits} from './best-picks.mjs';
+import {budgetGuidePath} from './shopping.mjs';
+const files=import.meta.glob('./budget-reading/*.md',{eager:true});
+const sections=[
+ ...limits.map(n=>['budget-'+n,'Best coffee makers under $'+n.toLocaleString('en-US'),'Under $'+n.toLocaleString('en-US'),n]),
+ ['types','How much to spend by brewing style','Brewing styles'],
+ ['value','When is a more expensive coffee maker worth it?','Upgrades'],
+ ['matchups','Compare two setups on the same budget','Side by side'],
+ ['ownership','How much does a coffee maker cost to run?','Ownership costs'],
+ ['buying','A budget buyer’s checklist','Buying checklist'],
+ ['faq','Budget coffee maker FAQs','Questions']
+].map(([id,title,label,n])=>({id,title,label,n,Content:files['./budget-reading/'+id+'.md'].Content}));
+---
+<div class="bp-reading bp-part" id="budget-guide">
+ <aside>
+  <details open>
+   <summary>Budget buying guide</summary>
+   <nav aria-label="Budget chapters">{sections.map(s=><a href={'#'+s.id}>{s.label}</a>)}</nav>
+  </details>
+  <a href="#main">Back to budgets ↑</a>
+ </aside>
+ <div class="bp-prose">
+  {sections.map(({id,title,n,Content})=><section id={id}>
+   <h2>{title}</h2>
+   {n&&<div class="bg-quick"><a href={budgetGuidePath+'?budget='+n+'#budget-results'}>Shop under ${n.toLocaleString('en-US')} →</a><a href="#price-levels">All six budgets</a></div>}
+   <Content/>
+   <div class="bg-quick"><a href="#main">Back to budgets ↑</a>{n&&<a href={budgetGuidePath+'?budget='+n+'#budget-results'}>See matching offers →</a>}</div>
+  </section>)}
+  <footer><a href="/best/">Best picks</a><a href="/deals/">Store prices</a><a href="/finder/">Coffee maker finder</a><a href="/tools/">Tools</a><a href="/guides/">Buying guides</a></footer>
+ </div>
+</div>
+<script>
+ const contents=document.querySelector<HTMLDetailsElement>('.bg-page .bp-reading aside details');
+ if(contents && matchMedia('(max-width: 990px)').matches) contents.open=false;
+</script>

@@ -50,7 +50,7 @@ function Price({row}){
   {flagged&&<span className="bp-alert">Verify lower offer · {dollars(low)}</span>}
  </div>;
 }
-function Pick({row,index,selection,onCompare,saved,onSave}){
+export function Pick({row,index,selection,onCompare,saved,onSave,budget}){
  const {item,profile,prices}=row;
  const selected=selection.includes(item.id),kept=saved.includes(item.id);
  const href=path(item);
@@ -65,13 +65,14 @@ function Pick({row,index,selection,onCompare,saved,onSave}){
   </A>
   <p>{profile.why}</p>
   <Price row={row}/>
+  {Number.isFinite(budget)&&<span className="bg-left">{dollars(Math.round(budget*100)-row.price.amount)} below budget</span>}
   <div className="bp-cta">
    <Button to={href+'#stores'}>View {prices.length} prices <ArrowRight size={15}/></Button>
    <Button kind="secondary" aria-label={'Compare '+item.name} aria-pressed={selected} onClick={()=>onCompare(item.id)}>
      {selected?<Check size={16}/>:<Plus size={16}/>} Compare
    </Button>
   </div>
-  <div className="bp-more"><A to={profile.review?'#pick-'+item.id:href}>{profile.review?'Why this pick?':'See details'}</A><A to={href+'#history'}>Price history</A></div>
+  <div className="bp-more"><A to={profile.review?(budget?'/best/':'')+'#pick-'+item.id:href}>{profile.review?'Why this pick?':'See details'}</A><A to={href+'#history'}>Price history</A></div>
  </article>;
 }
 function Budget({ranked}){

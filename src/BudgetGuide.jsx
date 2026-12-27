@@ -1,342 +1,159 @@
-import React, {useEffect, useState} from 'react';
-import {ArrowRight, Funnel, MagnifyingGlass} from '@phosphor-icons/react';
-import {activeOffers, budgetTiers, categories, findMachine, machines, merchantOptions} from './catalog.mjs';
-import {groupBudgetResults, readBudgetRange} from './budget-results.mjs';
-import {CardShop, machinePath, pairPath, toolPath} from './cards.jsx';
-import {budgetGuidePath} from './shopping.mjs';
-import {A, Button, CompareToggle, Empty, SectionHead} from './ui.jsx';
+import React,{useState,useEffect} from 'react';
+import {MagnifyingGlass,Funnel,SlidersHorizontal} from '@phosphor-icons/react';
+import {activeOffers} from './catalog.mjs';
+import {buildQuotes} from './product-market.mjs';
+import {shortlist,limits,budgetOrder} from './best-picks.mjs';
+import {Pick} from './BestPicks.jsx';
+import {initial,budgetState,budgetSearch,budgetRows,budgetGraph,features,sizes,sorts,styleKey} from './budget-shop.mjs';
+import {readBudgetRange} from './budget-results.mjs';
+import {dollars} from './pricing.mjs';
+import {A,Button} from './ui.jsx';
+import {BudgetComparison,BudgetUpgrades} from './BudgetComparison.jsx';
 import './budget-guide.css';
 
-const featuredIds = [
-  'hamilton-beach-frontfill-5-cup', 'cuisinart-dcc-3200nas', 'ninja-pb051',
-  'hario-v60-ceramic-02', 'bodum-chambord-34', 'oxo-compact-cold-brew',
-];
-const dripPair = featuredIds.slice(0, 2).map(findMachine);
-const modelOrder = [...featuredIds.map(findMachine), ...machines.filter(item => !featuredIds.includes(item.id))];
-const pageSize = 6;
-const dollar = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD'});
-const examplePhoto = {
-  'Drip':'budget-basic-drip.webp',
-  'Single serve':'single.webp',
-  'Espresso':'budget-compact-espresso.webp',
-  'Super-automatic':'budget-bean-to-cup.webp',
-  'Cold brew':'cold',
-  'Pour-over':'pour',
-  'French press':'press',
-};
-const artPositions = {pour:'0% 0%', press:'100% 0%', cold:'0% 100%', grinder:'100% 100%'};
-
-const programmable = new Set(['hamilton-beach-frontfill-5-cup','cuisinart-dcc-3200nas','cuisinart-dcc-3400nas','ninja-ce451']);
-const features = [
-  ['Programmable start', item => programmable.has(item.id)],
-  ['Thermal carafe', item => item.carafe === 'Thermal'],
-  ['Built-in grinder', item => item.grind === 'Built-in grinder'],
-];
-const sizes = [
-  ['One cup', item => item.single === true],
-  ['A full pot or batch', item => item.batch === true],
-];
-const styleName = name => name === 'Single serve' ? 'Single-serve' : name;
-
-const tierCards = [
-  [50, 'pour', 'Start with a manual setup', 'Check whether you need filters, a kettle, or a separate carafe.'],
-  [100, 'budget-basic-drip.webp', 'Pick an everyday brewer', 'Decide between a pot of drip coffee and one cup at a time.'],
-  [200, 'budget-thermal-drip.webp', 'Decide what to upgrade', 'Look for an insulated carafe or a brew size that fits your routine.'],
-  [300, 'budget-compact-espresso.webp', 'Plan an espresso setup', 'Check whether your budget also needs to cover a grinder.'],
-  [500, 'grinder', 'Compare espresso workflows', 'Decide if a built-in grinder is worth the extra counter space.'],
-];
-const faq = [
-  ['What is the best coffee maker under $100?', 'For several cups a day, look for a drip brewer with the capacity and timer you’ll use. For one cup, compare a compact drip brewer with a pod machine on serving size, counter space, and cost per cup.'],
-  ['Can I get a good coffee maker under $50?', 'If you already have a kettle, a French press or pour-over setup is a place to start. Check whether the brewer includes a carafe, and add the cost of any filters or accessories you need.'],
-  ['Is it worth spending $200 on a coffee maker?', 'Spend more if it solves a specific problem, such as keeping a pot warm without a hot plate or brewing both small and large batches. Compare the exact model’s features and current price before upgrading.'],
-  ['Should my espresso budget include a grinder?', 'If you plan to use whole beans and the machine has no built-in grinder, include an espresso-capable grinder in your budget. Check what the machine includes, such as the filter baskets and tamper, before buying accessories.'],
-];
-
-function BudgetPhoto({illustration, image, name}) {
-  return <figure className="budget-photo">
-    {image ? <img src={image} alt={name} width="900" height="600" loading="lazy" decoding="async"/> :
-      artPositions[illustration] ? <div className="budget-photo-art" style={{backgroundPosition:artPositions[illustration]}} aria-hidden="true"/> :
-      <img src={'/assets/' + illustration} alt="" width="900" height="600" loading="lazy" decoding="async"/>}
-    {!image && <figcaption>Brewer illustration</figcaption>}
-  </figure>;
+const unique=values=>[...new Set(values)].sort();
+const money=n=>Number.isInteger(n)?'$'+n.toLocaleString('en-US'):dollars(Math.round(n*100));
+function Range({state,change}){
+ const [min,setMin]=useState(state.min),[max,setMax]=useState(state.max);
+ const [error,setError]=useState(false);
+ function apply(event){
+  event.preventDefault();
+  if(!readBudgetRange({min,max})){setError(true);return;}
+  change({min:min?String(+min):'',max:max?String(+max):''});
+  setError(false);
+ }
+ return <form className="bg-range" onSubmit={apply}>
+  <label>Minimum (USD)<input type="number" min="0" max="9999999" step="0.01" placeholder="0" value={min} onChange={e=>setMin(e.target.value)}/></label>
+  <label>Below (USD)<input type="number" min="0.01" max="9999999" step="0.01" placeholder="Any" value={max} onChange={e=>setMax(e.target.value)}/></label>
+  <Button type="submit">Apply range</Button>
+  {error&&<p role="alert">Enter an upper limit greater than your minimum.</p>}
+ </form>;
 }
 
-function ModelPhoto({item}) {
-  const illustration = item.id === 'cuisinart-dcc-3200nas' ? 'scene-share-a-pot.webp' :
-    item.carafe === 'Thermal' ? 'budget-thermal-drip.webp' : examplePhoto[item.type];
-  return <BudgetPhoto image={item.image} name={item.name} illustration={illustration}/>;
+function Filters({state,change,ranked}){
+ function select(key,label,choices){
+  return <label>{label}<select value={state[key]} onChange={e=>change({[key]:e.target.value})}>
+   <option value="">Any</option>
+   {state[key]&&!Object.hasOwn(choices,state[key])&&<option value={state[key]}>{state[key]} (unavailable)</option>}
+   {Object.entries(choices).map(([k,v])=><option key={k} value={k}>{v}</option>)}
+  </select></label>;
+ }
+ function checks(key,label,choices){
+  const chosen=state[key];
+  return <fieldset><legend>{label}</legend>{Object.entries(choices).map(([k,v])=>
+   <label key={k}><input type="checkbox" checked={chosen.includes(k)} onChange={e=>change({[key]:e.target.checked?[...chosen,k]:chosen.filter(x=>x!==k)})}/>{v}</label>)}</fieldset>;
+ }
+ const options=values=>Object.fromEntries(unique(values).map(v=>[v,v]));
+ return <div className="bg-filters">
+  {select('brand','Brand',options(ranked.map(r=>r.item.brand)))}
+  {select('store','Store price',options(ranked.flatMap(r=>r.prices.filter(o=>o.price>=r.threshold).map(o=>o.store))))}
+  {select('coverage','Seller count',{3:'3 or more',5:'5 or more'})}
+  {select('width','Maximum width',{8:'8 inches',10:'10 inches',12:'12 inches'})}
+  {checks('style','Brew style',Object.fromEntries(unique(ranked.map(r=>r.item.type)).map(t=>[styleKey(t),t])))}
+  {checks('size','Servings',sizes)}
+  {checks('feature','Features',Object.fromEntries(Object.entries(features).map(([k,[label]])=>[k,label])))}
+ </div>;
 }
 
-function BudgetCard({item, quote, selection, onCompare}) {
-  const selected = selection.includes(item.id);
-  const merchant = merchantOptions(item.id).find(option=>!quote||option.url===quote.url);
-  return <article className="budget-card">
-    <div className="card-media">
-      <ModelPhoto item={item}/>
-      <div className="card-choices">
-        <CompareToggle item={item} selected={selected} disabled={!selected && selection.length >= 4} onCompare={onCompare}/>
+function BudgetBands({ranked}){
+ return <section className="bp-part" id="price-levels">
+  <h2>What each budget can buy</h2>
+  <p>See what a higher limit adds across all styles and stores. Open a guide for the full setup cost.</p>
+  <div className="bp-grid bp-three">
+   {limits.map((n,index)=>{
+    const floor=limits[index-1]||0;
+    const all=budgetOrder(ranked,n);
+    const added=all.filter(r=>r.price.amount>=floor*100);
+    const row=added[0]||all.find(r=>r.item.id!==all[0]?.item.id)||all[0];
+    return <article key={n} className="bp-mini">
+     {row&&<img className="bp-live" loading="lazy" src={row.item.image} alt={row.item.name} width="104" height="112"/>}
+     <div><h3>Under {money(n)}</h3>
+      <div className="bp-live">
+       <small>{all.length} {all.length===1?'model':'models'}{index>0&&all.length?' · '+added.length+' new in this tier':''}</small>
+       {row&&<A to={'/machines/'+row.item.id+'/#stores'}>{row.item.name}<strong>{dollars(row.price.amount)}</strong>{row.prices.length} sellers</A>}
       </div>
-    </div>
-    <div className="budget-card-body">
-      <span className="budget-card-type">{styleName(item.type)}</span>
-      <h3><A className="card-model-link" to={machinePath(item.id)}>{item.name}</A></h3>
-      <p>{item.detail}</p>
-      {quote && <p className="budget-quote">
-        <strong>{dollar.format(quote.price)}</strong>{quote.store ? ' · ' + quote.store : ''}
-      </p>}
-      {merchant?.affiliate&&<p className="small">Affiliate link. We may earn a commission.</p>}
-      {merchant&&<div className="budget-card-actions"><CardShop item={item} merchant={merchant}/></div>}
-    </div>
-  </article>;
+      <A className="bp-link" to={'#budget-'+n}>Read the guide →</A></div>
+    </article>;
+   })}
+  </div>
+ </section>;
 }
 
-function BudgetMatchup() {
-  const choices = ['For smaller batches and easy front refills.', 'For households that want a full pot ready on a schedule.'];
-  const rows = [
-    ['Carafe capacity', ...dripPair.map(item => item.capacity)],
-    ['Best fit', 'Small batches', 'Brewing for several people'],
-    ['Carafe material', ...dripPair.map(item => item.carafe)],
-    ['Programmable start', 'Yes', 'Yes'],
-  ];
-  return <section className="shell budget-section budget-matchup" aria-label="Drip coffee maker comparison">
-    <SectionHead title="Two Drip Coffee Makers, Two Routines" body="Choose the capacity and setup that fit how you actually brew."/>
-    <div className="budget-matchup-scroll">
-      <table className="budget-matrix">
-        <thead><tr><th scope="col">Model comparison</th>
-          {dripPair.map((item, index) => <th key={item.id} scope="col">
-            <ModelPhoto item={item}/>
-            <h3><A to={machinePath(item.id)}>{item.name}</A></h3>
-            <p>{choices[index]}</p>
-          </th>)}
-        </tr></thead>
-        <tbody>{rows.map(([label, ...values]) => <tr key={label}>
-          <th scope="row">{label}</th>{values.map((value, index) => <td key={dripPair[index].id}>{value}</td>)}
-        </tr>)}</tbody>
-      </table>
-    </div>
-    <div className="budget-matchup-foot">
-      <p>Cup counts are manufacturer ratings. Compare model dimensions before buying.</p>
-      <Button to={pairPath(dripPair.map(item => item.id))}>See full comparison <ArrowRight size={18} aria-hidden="true"/></Button>
-    </div>
-  </section>;
-}
-
-function BudgetBuyingContent() {
-  return <>
-    <section className="budget-section budget-tier-section" aria-label="Budget guides">
-      <div className="shell">
-        <SectionHead title="What Your Budget Can Buy" body="See the types of setups to consider at each U.S. price ceiling."/>
-        <div className="budget-tier-grid">
-          {tierCards.map(([amount, illustration, title, hint]) => <article className="budget-card budget-tier-card" id={'budget-' + amount} key={amount}>
-            <BudgetPhoto illustration={illustration}/>
-            <div className="budget-card-body">
-              <h3>Under ${amount}</h3><strong>{title}</strong><p>{hint}</p>
-              <A className="text-link" to={budgetGuidePath + '?budget=' + amount + '#budget-results'} aria-label={'Explore coffee makers under $' + amount}>
-                Explore this budget <ArrowRight size={16} aria-hidden="true"/>
-              </A>
-            </div>
-          </article>)}
-        </div>
-      </div>
-    </section>
-    <section className="shell budget-section budget-buying">
-      <div>
-        <SectionHead title="How to Choose the Best Coffee Maker for Your Budget" body="Start with what you drink and how much you brew. Then compare the features that would change your morning."/>
-        <article><h3>A single mug or a full pot?</h3>
-          <p>For one mug, check the smallest serving and whether you have to refill the tank after each brew. For a household, compare usable carafe capacity and the minimum batch size.</p>
-          <A className="text-link" to="/best/">Compare coffee makers by brew style <ArrowRight size={17} aria-hidden="true"/></A>
-        </article>
-        <article><h3>Which upgrades are worth paying for?</h3>
-          <p>A timer helps if you want coffee ready when you wake up. An insulated carafe is worth comparing if you pour several cups over the morning. For espresso, price the grinder and machine together.</p>
-        </article>
-        <article><h3>Will it fit under your cabinets?</h3>
-          <p>Measure width, depth, and the height with the lid open. Check whether the reservoir lifts out and how much room you need to slide out the carafe.</p>
-          <A className="text-link" to={toolPath('kitchen-fit')}>Check your counter space <ArrowRight size={17} aria-hidden="true"/></A>
-        </article>
-      </div>
-      <figure className="budget-buying-photo">
-        <img src="/assets/scene-share-a-pot.webp" alt="Drip coffee maker and glass carafe on a kitchen counter" width="900" height="600" loading="lazy" decoding="async"/>
-        <figcaption>Leave room to open the lid and remove the carafe when measuring your counter.</figcaption>
-      </figure>
-    </section>
-    <section className="budget-section budget-cost-section"><div className="shell">
-      <SectionHead title="Count the Full Cost" body="Compare what you’ll spend to get started and what you’ll pay per cup."/>
-      <div className="budget-cost-grid">
-        <article><h3>Machine</h3><p>Choose a brewer that fits your capacity needs and kitchen counter.</p></article>
-        <article><h3>Setup</h3><p>Budget for a grinder, kettle, or carafe if your setup calls for one.</p></article>
-        <article><h3>Cost per cup</h3><p>Compare grounds, filters, or pods using the same number of daily cups.</p></article>
-      </div>
-      <div className="budget-cost-example">
-        <div><h3>What does one cup a day cost?</h3><p>Example based on 365 cups. Add the machine and any startup gear separately.</p></div>
-        <div><strong>$128 / year</strong><p>Ground coffee + filter at $0.35 per cup</p></div>
-        <div><strong>$256 / year</strong><p>Pods at $0.70 per cup</p></div>
-      </div>
-      <Button to={toolPath('coffee-cost-calculator')}>Estimate cost per cup <ArrowRight size={18} aria-hidden="true"/></Button>
-    </div></section>
-    <section className="shell budget-section budget-faq">
-      <SectionHead title="Coffee Maker Budget FAQs" body="What to check before you pick a machine or raise your budget."/>
-      <div>{faq.map(([question, answer]) => <article key={question}><h3>{question}</h3><p>{answer}</p></article>)}</div>
-    </section>
-  </>;
-}
-
-export function BudgetGuide({selection, onCompare}) {
-  const [fields, setFields] = useState({min:'', max:'100'});
-  const [range, setRange] = useState({floor:0, ceiling:100});
-  const [query, setQuery] = useState('');
-  const [brewStyles, setBrewStyles] = useState([]);
-  const [servings, setServings] = useState([]);
-  const [featureFilters, setFeatureFilters] = useState([]);
-  const [sort, setSort] = useState('recommended');
-  const [limit, setLimit] = useState(pageSize);
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    const preset = Number(new URLSearchParams(window.location.search).get('budget'));
-    if (budgetTiers.includes(preset)) {
-      setFields({min:'', max:String(preset)});
-      setRange({floor:0, ceiling:preset});
-    }
-  }, []);
-
-  const appliedPreset = range.floor === 0 && budgetTiers.includes(range.ceiling) ? range.ceiling : null;
-  const finder = appliedPreset ? '/finder/?budget=' + appliedPreset : '/finder/';
-  const keywords = query.trim().toLowerCase().split(/\s+/);
-  const matching = modelOrder.filter(item => {
-    const searchable = [item.brand, item.name, item.model, item.type, styleName(item.type)].join(' ').toLowerCase();
-    return keywords.every(word => searchable.includes(word)) &&
-      (!brewStyles.length || brewStyles.includes(item.type)) &&
-      (!servings.length || sizes.some(([label, test]) => servings.includes(label) && test(item))) &&
-      features.every(([label, test]) => !featureFilters.includes(label) || test(item));
-  });
-  const {verified, examples} = groupBudgetResults(matching, activeOffers(), range);
-  const results = verified.length ? verified : examples;
-  const visibleSort = !verified.length && sort === 'price' ? 'recommended' : sort;
-  if (visibleSort === 'name') results.sort((a, b) => a.item.name.localeCompare(b.item.name, 'en'));
-  if (visibleSort === 'price') results.sort((a, b) => a.quote.price - b.quote.price);
-
-  const chooseBudget = amount => {
-    setFields({min:'', max:String(amount)});
-    setRange({floor:0, ceiling:amount});
-    setError('');
-    setLimit(pageSize);
-  };
-  const applyRange = event => {
-    event.preventDefault();
-    const next = readBudgetRange(fields);
-    if (!next) {
-      setError('Enter a maximum price greater than the minimum.');
-      return;
-    }
-    setRange(next);
-    setError('');
-    setLimit(pageSize);
-  };
-  const toggle = (set, value) => {
-    set(current => current.includes(value) ? current.filter(entry => entry !== value) : [...current, value]);
-    setLimit(pageSize);
-  };
-  const clearFilters = () => {
-    setBrewStyles([]);
-    setServings([]);
-    setFeatureFilters([]);
-    setQuery('');
-    setLimit(pageSize);
-  };
-  const clearBudget = () => {
-    setFields({min:'', max:''});
-    setRange({floor:0, ceiling:Infinity});
-    setError('');
-    setLimit(pageSize);
-  };
-  const filterActive = Boolean(query.trim() || brewStyles.length || servings.length || featureFilters.length);
-  const priceActive = range.floor > 0 || Number.isFinite(range.ceiling);
-  const rangeLabel = range.floor > 0
-    ? Number.isFinite(range.ceiling) ? dollar.format(range.floor) + ' to below ' + dollar.format(range.ceiling) : 'From ' + dollar.format(range.floor)
-    : Number.isFinite(range.ceiling) ? 'Under ' + dollar.format(range.ceiling) : 'Any price';
-
-  return <div className="budget-page">
-    <header className="shell best-intro budget-intro">
-      <nav className="best-breadcrumb" aria-label="Breadcrumb">
-        <A to="/">Home</A><span aria-hidden="true">/</span><A to="/best/">Best Picks</A>
-        <span aria-hidden="true">/</span><span aria-current="page">By Budget</span>
-      </nav>
-      <h1>Best Coffee Makers by Budget</h1>
-      <p className="lead">Find the best coffee maker for your routine. Compare U.S. prices, brew styles, and costs.</p>
-      <div className="chip-row budget-presets" role="group" aria-label="Budget presets">
-        {budgetTiers.map(amount => <button type="button" className="chip" key={amount} aria-pressed={appliedPreset === amount} onClick={() => chooseBudget(amount)}>Under ${amount}</button>)}
-      </div>
-      <form className="budget-form" onSubmit={applyRange}>
-        <label className="budget-search">Search coffee makers <span><MagnifyingGlass size={20} aria-hidden="true"/>
-          <input type="search" placeholder="Search by brand or model" value={query} onChange={event => {setQuery(event.target.value); setLimit(pageSize);}}/>
-        </span></label>
-        {['min','max'].map(key => <label key={key}>{key === 'min' ? 'Min price (USD)' : 'Max price (USD)'}
-          <input type="number" min="0" step="0.01" placeholder={key === 'min' ? '0' : 'Any'} value={fields[key]} aria-invalid={Boolean(error)}
-            aria-describedby={error ? 'budget-range-error' : undefined} onChange={event => {setFields({...fields, [key]:event.target.value}); setError('');}}/>
-        </label>)}
-        <Button type="submit">Apply</Button>
-      </form>
-      {error && <p className="budget-form-error" id="budget-range-error" role="alert">{error}</p>}
-    </header>
-    <section className="budget-section budget-catalog" id="budget-results">
-      <div className="shell">
-        <SectionHead title="Explore Coffee Makers" body={verified.length
-          ? 'Browse current verified U.S. prices within your range. Check the final price at the retailer.'
-          : 'No verified U.S. price matches these filters. Browse model examples with unverified prices.'}/>
-        <Button className="budget-filter-toggle" kind="secondary" aria-expanded={filtersOpen} aria-controls="budget-filters" onClick={() => setFiltersOpen(!filtersOpen)}>
-          <Funnel size={18} aria-hidden="true"/> {filtersOpen ? 'Hide filters' : 'Show filters'}
-        </Button>
-        <div className="budget-catalog-layout">
-          <aside className={'budget-filters' + (filtersOpen ? ' open' : '')} id="budget-filters" aria-label="Filters">
-            <h3>Filter models</h3>
-            <fieldset><legend>Brew style</legend>
-              {categories.map(([, , , type]) => <label className="option" key={type}>
-                <input type="checkbox" checked={brewStyles.includes(type)} onChange={() => toggle(setBrewStyles, type)}/>{styleName(type)}
-              </label>)}
-            </fieldset>
-            <fieldset><legend>Serving size</legend>
-              {sizes.map(([label]) => <label className="option" key={label}>
-                <input type="checkbox" checked={servings.includes(label)} onChange={() => toggle(setServings, label)}/>{label}
-              </label>)}
-            </fieldset>
-            <fieldset><legend>Features</legend>
-              {features.map(([label]) => <label className="option" key={label}>
-                <input type="checkbox" checked={featureFilters.includes(label)} onChange={() => toggle(setFeatureFilters, label)}/>{label}
-              </label>)}
-            </fieldset>
-            {filterActive && <Button kind="compact" onClick={clearFilters}>Clear filters</Button>}
-          </aside>
-          <div className="budget-results">
-            <div className="budget-results-tools">
-              <div><strong role="status">{limit < results.length ? limit + ' of ' : ''}{results.length} {verified.length ? 'verified' : 'example'} {results.length === 1 ? 'model' : 'models'}</strong>
-                <p>{rangeLabel}{priceActive && <> · <button type="button" className="text-link text-button" onClick={clearBudget}>Clear budget</button></>}</p>
-              </div>
-              <label className="budget-sort">Sort by <select value={visibleSort} onChange={event => {setSort(event.target.value); setLimit(pageSize);}}>
-                <option value="recommended">Guide order</option><option value="name">Name A–Z</option>
-                {verified.length > 0 && <option value="price">Price, low to high</option>}
-              </select></label>
-            </div>
-            {results.length > 0 ? <div className="budget-product-grid">
-              {results.slice(0, limit).map(({item, quote}) => <BudgetCard item={item} quote={quote} selection={selection} onCompare={onCompare} key={item.id}/>)}
-            </div> : <Empty title="No matching models" body="Try a different model name, fewer filters, or a wider budget."
-              action={filterActive ? 'Clear filters' : 'Clear budget'} onClick={filterActive ? clearFilters : clearBudget}/>}
-            <div className="budget-list-actions">
-              {limit < results.length && <Button kind="secondary" onClick={() => setLimit(limit + pageSize)}>Show more models</Button>}
-              <A className="text-link" to={finder}>Use the Coffee Maker Finder <ArrowRight size={17} aria-hidden="true"/></A>
-            </div>
-            {selection.length > 0 && <div className="budget-shortlist">
-              <div><strong role="status">{selection.length} {selection.length === 1 ? 'model' : 'models'} selected</strong>
-                {selection.length === 1 && <p>Add one more to compare.</p>}
-                <ul>{selection.map(id => <li key={id}><button type="button" className="text-link text-button" aria-label={'Remove ' + findMachine(id).name + ' from comparison'} onClick={() => onCompare(id)}>{findMachine(id).name} ×</button></li>)}</ul>
-              </div>
-              <Button to={selection.length >= 2 ? '/compare/' : undefined} disabled={selection.length < 2}>Compare {selection.length} models <ArrowRight size={18} aria-hidden="true"/></Button>
-            </div>}
-          </div>
-        </div>
-      </div>
-    </section>
-    <BudgetMatchup/>
-    <BudgetBuyingContent/>
-  </div>;
+export function BudgetGuide({origin,snapshotAt,children,...actions}){
+ const [state,setState]=useState(initial);
+ const [panel,setPanel]=useState('');
+ useEffect(()=>{
+  function read(){setState(budgetState(location.search));setPanel('');}
+  read();
+  window.addEventListener('popstate',read);
+  return ()=>window.removeEventListener('popstate',read);
+ },[]);
+ function change(patch,replace=false){
+  const next={...state,...patch};
+  const url=location.pathname+budgetSearch(next);
+  if(url!==location.pathname+location.search+location.hash){
+   history[replace?'replaceState':'pushState'](history.state,'',url);
+  }
+  setState(next);
+ }
+ const {ranked}=shortlist(snapshotAt?buildQuotes(snapshotAt):activeOffers());
+ const results=budgetRows(ranked,state);
+ const {ordered,ceiling,floor,next,previous}=results;
+ const preset=limits.includes(ceiling)&&!floor;
+ const range=floor?(Number.isFinite(ceiling)?money(floor)+' to below '+money(ceiling):'From '+money(floor)):Number.isFinite(ceiling)?'Under '+money(ceiling):'Any price';
+ const tags=[state.brand,state.store,...state.style,...state.feature.map(k=>features[k][0]),...state.size.map(k=>sizes[k]),state.width&&state.width+' in',state.coverage&&state.coverage+'+ sellers'].filter(Boolean);
+ const filtered=tags.length||state.q;
+ const reset=()=>change({...initial,min:state.min,max:state.max});
+ const toggle=name=>setPanel(panel===name?'':name);
+ return <div className="best-picks shell bg-page" data-snapshot={snapshotAt||undefined}>
+  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(budgetGraph(ordered,origin))}}/>
+  <header className="bg-head">
+   <nav className="best-breadcrumb" aria-label="Breadcrumb"><A to="/">Home</A> / <A to="/best/">Best picks</A> / <span aria-current="page">By budget</span></nav>
+   <h1>Best Coffee Makers by Budget</h1>
+   <p>Compare prices and plan your setup costs.</p>
+   <div className="bp-limits" role="group" aria-label="Budget presets">
+    {limits.map(n=><button type="button" key={n} aria-pressed={preset&&n===ceiling} onClick={()=>{change({max:String(n),min:''});setPanel('');}}>Under {money(n)}</button>)}
+    <button type="button" aria-pressed={!state.max&&!floor} onClick={()=>{change({min:'',max:''});setPanel('');}}>Any price</button>
+   </div>
+   <div className="bg-controls">
+    <label className="bg-search"><MagnifyingGlass size={19}/><input aria-label="Search brand or model" type="search" maxLength="100" placeholder="Brand, model" value={state.q} onChange={e=>change({q:e.target.value},true)}/></label>
+    <Button kind="secondary" aria-controls="bg-panel" aria-expanded={panel==='filters'} onClick={()=>toggle('filters')}><Funnel size={17}/>Filters{tags.length?' ('+tags.length+')':''}</Button>
+    <Button kind="secondary" aria-controls="bg-panel" aria-expanded={panel==='range'} onClick={()=>toggle('range')}><SlidersHorizontal size={17}/>Custom range</Button>
+    <select aria-label="Sort coffee makers" value={state.sort} onChange={e=>change({sort:e.target.value})}>
+     <option value="">Top picks</option>{Object.entries(sorts).map(([k,v])=><option value={k} key={k}>{v}</option>)}
+    </select>
+   </div>
+   <div id="bg-panel" hidden={!panel}>
+    {panel==='range'&&<Range key={state.min+'-'+state.max} state={state} change={patch=>{change(patch);setPanel('');}}/>}
+    {panel==='filters'&&<Filters state={state} ranked={ranked} change={change}/>}
+   </div>
+   {!!filtered&&<div className="bg-active">{tags.join(' · ')} <button type="button" onClick={reset}>Clear filters</button></div>}
+  </header>
+  <section id="budget-results" className="bp-live">
+   <div className="bp-heading">
+    <h2 aria-live="polite">{range} <span>· {ordered.length} {ordered.length===1?'model':'models'}</span></h2>
+    <nav><A to="#price-levels">Guide</A>{ordered.length>0&&<A to="#side-by-side">Compare</A>}{ordered.length>0&&<A to="#cost">Costs</A>}<A to="#faq">FAQ</A></nav>
+   </div>
+   {ordered.length>0?<><p className="bp-stats">{state.store?'Prices at '+state.store:'US prices'} · New · Before tax and shipping</p>
+    <div className="bp-grid bp-three bg-cards">{ordered.map((row,index)=><React.Fragment key={row.item.id}>
+     {index===3&&<h3>More within your budget</h3>}
+     <Pick row={row} index={index} budget={ceiling} {...actions}/>
+    </React.Fragment>)}</div>
+   </>:<div className="bg-empty">
+    <h3>{ranked.length?'No matching coffee makers':'No current models with three sellers'}</h3>
+    {previous&&<p>Below your minimum · <A to={'/machines/'+previous.item.id+'/'}>{previous.item.name}</A> at {money(previous.price.price)}. <button type="button" onClick={()=>change({min:''})}>Remove minimum</button></p>}
+    {next&&<p>Closest above your limit · <A to={'/machines/'+next.item.id+'/'}>{next.item.name}</A> at {money(next.price.price)}. <button type="button" onClick={()=>change({max:String((next.price.amount+1)/100)})}>Include this price</button></p>}
+    {!!filtered&&<Button kind="secondary" onClick={reset}>Clear filters</Button>}
+    {ranked.length>0&&<Button onClick={()=>change({...initial,max:''})}>Show all budgets</Button>}
+    <A to="#price-levels" className="bp-link">Explore the buying guide →</A>
+   </div>}
+   <p className="bp-note">New machines in stock at last check, with three or more sellers. Unusually low offers are flagged and excluded from budget matching. <A to="/methodology/">Our method</A> · <A to={preset&&ceiling<=500?'/finder/?budget='+ceiling:'/finder/'}>Try the finder</A></p>
+  </section>
+  <BudgetBands ranked={ranked}/>
+  {ordered.length>0&&<div className="bp-live">
+   <BudgetUpgrades results={results}/>
+   <BudgetComparison rows={ordered}/>
+  </div>}
+  {children}
+ </div>;
 }

@@ -6,8 +6,45 @@ import {buyingNotes, additionalListings} from '../src/store-directory.mjs';
 import {searchPages,structuredDataByPath} from '../src/seo.mjs';
 import {readFileSync} from 'node:fs';
 import {profiles,shortlist,budgetOrder,pickGraph} from '../src/best-picks.mjs';
+import {budgetState,budgetSearch,budgetRows,budgetGraph,upgrades,estimateBudget} from '../src/budget-shop.mjs';
 
 const pickOffers=(productId,...amounts)=>amounts.map((price,i)=>({productId,price,store:'Store '+i}));
+test('budget results screen price outliers, missing sellers and other prices for the same model',()=>{
+ const {ranked}=shortlist([...pickOffers('breville-bambino',269.95,299,315),
+  ...pickOffers('ninja-pb051',80.99,129.99,130),...pickOffers('breville-bambino-plus',499.95,501,502),
+  ...pickOffers('oxo-brew-8-cup',100,150)]);
+ const results=query=>budgetRows(ranked,budgetState(query));
+ assert.equal(results('?budget=129.99').ordered.length,0);
+ assert.equal(results('?budget=100&store=Store+0').ordered.length,0);
+ const query='?min=290&budget=320';
+ assert.equal(results(query).ordered.length,0);
+ assert.equal(results(query).previous.price.price,269.95);
+ assert.equal(results(query).next.price.price,499.95);
+ assert.deepEqual(results(query+'&store=Store+1').ordered.map(r=>r.price.price),[299]);
+ assert.deepEqual(results('?budget=500&style=espresso&feature=milk').ordered.map(r=>r.item.id),['breville-bambino-plus']);
+ assert.deepEqual(results('?budget=any&sort=high').ordered.map(r=>r.price.price),[499.95,269.95,129.99]);
+ const {ordered,scoped,ceiling}=results('?budget=300&style=espresso');
+ assert.deepEqual(upgrades(ordered,scoped,ceiling).map(r=>[r.gap,r.over]),[[23000,true]]);
+ const graph=budgetGraph(ordered,'https://brewchoice.cc')['@graph'];
+ assert.deepEqual(graph[0].itemListElement.map(n=>n.position),[1,2,3]);
+ assert.deepEqual(graph[1].itemListElement.map(n=>n.name),ordered.map(r=>r.item.name));
+ assert.ok(!budgetGraph([],'https://brewchoice.cc')['@graph'].some(n=>n['@type']==='ItemList'));
+});
+test('budget links preserve custom limits and multi-select filters, ignoring invalid values',()=>{
+ const state=budgetState('?budget=any&min=115.95&style=drip&style=espresso&width=8&store=Store+2&feature=timer&sort=high&q=Breville');
+ assert.deepEqual(budgetState(budgetSearch(state)),state);
+ assert.deepEqual(budgetState('?min=301&budget=300&style=wrong&feature=none&sort=unknown'),budgetState(''));
+});
+test('budget cost estimates separate one-time equipment from running costs',()=>{
+ const usage={perDrink:'0.70',cups:'1',days:'7',years:'3',grinder:'0',extras:'0',upkeep:'0'};
+ assert.equal(estimateBudget(99,usage).total,865.5);
+ assert.equal(estimateBudget(199,{...usage,perDrink:'0.35'}).total,582.25);
+ const cost=estimateBudget(99,{...usage,years:'5',grinder:'75',extras:'10',upkeep:'12'});
+ assert.equal(cost.upfront,184);
+ assert.equal(cost.threeYears,184+3*(255.5+12));
+ for(const invalid of [{days:'8'},{cups:'0'},{years:'2'},{grinder:'-1'},{extras:''}])
+  assert.equal(estimateBudget(99,{...usage,...invalid}),null);
+});
 test('best picks replace lost coverage without transferring the editorial review or its anchor',()=>{
  const [first,...rest]=profiles.slice(0,9);
  const data=shortlist([...pickOffers(first.id,30,32),...rest.flatMap(p=>pickOffers(p.id,40,42,44))]);
