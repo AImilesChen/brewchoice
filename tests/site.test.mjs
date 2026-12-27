@@ -110,6 +110,58 @@ test('hub and editorial comparisons have distinct guides and matching structured
  assert.equal(articles.size,paths.length);
 });
 import { routes } from '../src/routes.mjs';
+import {stories,handbook,guidePages,findResources,topics} from '../src/guide-library.mjs';
+
+test('guide search spans article, comparison, tool and shopping pages with independent topic filters',()=>{
+ const resources=findResources('');
+ assert.equal(resources.length,new Set(resources.map(item=>item.path)).size);
+ for(const item of resources)assert.ok(routes.includes(item.path.slice(1,-1)),item.path);
+ for(const type of topics){
+  const subset=findResources('',type);
+  assert.ok(subset.length&&subset.every(item=>item.topic===type));
+ }
+ for(const [query,kind] of [['coffee maker under $100','Picks'],['why does my coffee taste bitter','Tool'],['PB051','Comparison'],['how to clean my coffee maker','Guide']]){
+  assert.ok(findResources(query).some(item=>item.kind===kind),query);
+ }
+ assert.deepEqual(findResources('ninja','Cleaning'),[]);
+ assert.deepEqual(findResources('?!'),[]);
+ assert.deepEqual(findResources('doesnotexist'),[]);
+});
+
+test('guide addresses stay stable and point to distinct indexable articles',()=>{
+ assert.deepEqual(stories.map(g=>g.path).sort(),[
+  '/guides/how-to-choose-a-coffee-maker-for-your-routine/',
+  '/guides/how-to-find-your-machine-s-care-instructions/',
+  '/guides/how-to-read-a-coffee-to-water-ratio/',
+  '/guides/what-to-include-in-your-coffee-cost-estimate/',
+  '/guides/what-to-measure-before-buying-a-coffee-maker/',
+ ]);
+ assert.equal(new Set(guidePages.map(row=>row.seo)).size,6);
+ for(const row of guidePages){
+  assert.deepEqual(searchPages.get(row.path),[row.seo,row.description]);
+  const [trail,page]=structuredDataByPath.get(row.path)['@graph'];
+  assert.equal(trail.itemListElement.at(-1).item,'https://brewchoice.cc'+row.path);
+  assert.equal(page.url,trail.itemListElement.at(-1).item);
+  if(row===handbook){
+   assert.equal(page['@type'],'CollectionPage');
+   assert.deepEqual(page.mainEntity.itemListElement.map(item=>item.url),stories.map(g=>'https://brewchoice.cc'+g.path));
+  }else{
+   assert.equal(page['@type'],'Article');
+   assert.ok(row.next.every(id=>id!==row.id&&stories.some(s=>s.id===id)));
+  }
+ }
+});
+
+test('guide reading sections, FAQs, illustrations and in-text links are available in the static sources',()=>{
+ for(const row of guidePages){
+  const doc=readFileSync(new URL('../src/guide-library/'+row.id+'.md',import.meta.url),'utf8');
+  assert.ok((doc.match(/^## /gm)||[]).length>=6,row.id);
+  assert.ok((doc.match(/<details><summary>/g)||[]).length>=(row===handbook?16:6),row.id);
+  if(row===handbook)assert.match(doc,/^## Six brewing methods$/m);
+  for(const [,path] of doc.matchAll(/\]\(\/(.*?)\/\)/g))assert.ok(routes.includes(path),path);
+  assert.ok(readFileSync(new URL('../public/assets/'+row.image+'.webp',import.meta.url)).length);
+ }
+});
 import { toolConfigs } from '../src/tools.mjs';
 import { nextCareDate } from '../src/coffee-care.mjs';
 import { catalogClearance, counterFitLink, fitClearance, INCH_TO_CM, readCounterFitHandoff } from '../src/kitchen-fit.mjs';

@@ -28,6 +28,7 @@ import {Guides,NotFound,Offers,Policy,Saved,Search,TemuOffer,Tools} from './Othe
 import {activeOffers,compactKitchenPath,dripGuidePath,espressoGuidePath,findMachine,singleServeGuidePath,offers,priceExpiry,activateQuotes,isPilotPreview,replacePilotQuotes} from './catalog.mjs';
 import {parsePair} from './cards.jsx';
 import {policyRoutes,temuOfferPath} from './content.mjs';
+import {guidePages} from './guide-library.mjs';
 import {normalizeSelection} from './finder.mjs';
 import {budgetGuidePath} from './shopping.mjs';
 import {parseComparisonHash} from './compare.mjs';
@@ -92,7 +93,7 @@ function Header({path,saved}){
     {renderLinks(primaryLinks)}
    </nav>
    <div className="header-actions">
-    <IconButton label={saved?saved+' saved coffee maker'+(saved===1?'':'s'):'Saved coffee makers'} to="/saved/" aria-current={current('/saved/')}>
+    <IconButton label={saved?saved+' saved item'+(saved===1?'':'s'):'Saved items'} to="/saved/" aria-current={current('/saved/')}>
      <Heart size={23} weight={saved?'fill':'regular'} aria-hidden="true"/><span className="header-saved">Saved</span>
      {saved>0&&<span className="count">{saved}</span>}
     </IconButton>
@@ -118,6 +119,7 @@ function Footer({home,year}){
  </div><div className="shell footer-end"><span>{home?"© "+year+" BrewChoice":"BrewChoice"}</span><span>Written in English with an initial focus on US-market products.</span></div></footer>;
 }
 const selectionKey='brewchoice-compare';
+const guideKey='brewchoice-saved-guides';
 const savedKey='brewchoice-saved';
 const savedCompareKey='brewchoice-saved-comparison';
 function readIds(key){
@@ -170,6 +172,7 @@ export default function App({path,config,children}){
   };
  },[]);
  const [selection,setSelected]=useState([]);
+ const [bookmarks,setBookmarks]=useState([]);
  const [saved,setSaved]=useState([]);
  const [savedCompare,setSavedCompare]=useState([]);
  const [dialog,setDialog]=useState(false);
@@ -226,6 +229,23 @@ export default function App({path,config,children}){
   if(storeIds(key,[])){update([]);setMessage('');}
   else setMessage('Browser storage is unavailable.');
  }
+ useEffect(()=>{
+  function loadBookmarks(){
+   try{
+    const data=JSON.parse(localStorage.getItem(guideKey)||'[]');
+    setBookmarks(guidePages.map(g=>g.id).filter(id=>Array.isArray(data)&&data.includes(id)));
+   }catch{setBookmarks([])}
+  }
+  loadBookmarks();
+  window.addEventListener('storage',loadBookmarks);
+  window.addEventListener('pageshow',loadBookmarks);
+  return ()=>{window.removeEventListener('storage',loadBookmarks);window.removeEventListener('pageshow',loadBookmarks)};
+ },[]);
+ function toggle(id){
+  const next=bookmarks.includes(id)?bookmarks.filter(v=>v!==id):[...bookmarks,id];
+  if(!storeIds(guideKey,next)){setMessage('Browser storage is unavailable.');return;}
+  setBookmarks(next);setMessage('');
+ }
  const segment=path.split('/')[2]||'';
  const item=path.startsWith('/machines/')?findMachine(segment):null;
  const pair=path.startsWith('/compare/')?parsePair(segment,findMachine):[];
@@ -249,13 +269,13 @@ export default function App({path,config,children}){
  else if(path===temuOfferPath)content=<TemuOffer/>;
  else if(path==='/deals/')content=<Deals snapshotAt={refreshCount===0?config.priceSnapshotAt:null} origin={config.origin}>{children}</Deals>;
  else if(path.startsWith('/deals/'))content=<Offers path={path}/>;
- else if(path.startsWith('/guides/'))content=<Guides id={segment}/>;
+ else if(path.startsWith('/guides/'))content=<Guides id={segment} minutes={config.guideMinutes} bookmarks={bookmarks} toggle={toggle}>{children}</Guides>;
  else if(path==='/search/')content=<Search selection={selection} onCompare={onCompare}/>;
- else if(path==='/saved/')content=<Saved saved={saved.map(findMachine).filter(Boolean)} selection={selection} onCompare={onCompare} onSave={onSave} onClear={()=>setDialog(true)} savedCompare={savedCompare} onClearCompare={()=>clearList(savedCompareKey,setSavedCompare)}/>;
+ else if(path==='/saved/')content=<Saved bookmarks={bookmarks} toggle={toggle} saved={saved.map(findMachine).filter(Boolean)} selection={selection} onCompare={onCompare} onSave={onSave} onClear={()=>setDialog(true)} savedCompare={savedCompare} onClearCompare={()=>clearList(savedCompareKey,setSavedCompare)}/>;
  else if(policyRoutes.some(id=>'/'+id+'/'===path))content=<Policy path={path} config={config}/>;
  else content=<NotFound/>;
  return <>
-  <a className="skip-link" href="#main">Skip to main content</a><Header path={path} saved={saved.length}/>
+  <a className="skip-link" href="#main">Skip to main content</a><Header path={path} saved={saved.length+bookmarks.length}/>
   <main id="main" tabIndex="-1">{message&&<p className="shell notice" role="status">{message}</p>}{content}
    {(path===affiliatePilotPath||path==='/cookies/')&&<AffiliatePreferences path={path}/>}
   </main><Footer year={config.year} home={path==='/'||path.startsWith('/machines/')||path==='/deals/'||path==='/finder/'}/>

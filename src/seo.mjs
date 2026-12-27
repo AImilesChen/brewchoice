@@ -1,7 +1,7 @@
 import {productMetadata} from './product-market.mjs';
 import {guidesById} from './product-guides.mjs';
 import {brandSummaries, categories, compactKitchenOrder, compactKitchenPath, dripGuidePath, espressoGuidePath, findMachine, singleServeGuidePath, singleServeOrder, slug} from './catalog.mjs';
-import {guides} from './content.mjs';
+import {guidePages,stories,handbook} from './guide-library.mjs';
 import {toolConfigs, toolName} from './tools.mjs';
 import {budgetGuidePath} from './shopping.mjs';
 import {comparisonGuides, pairPath} from './compare.mjs';
@@ -45,7 +45,27 @@ function comparisonSchema(path,guide){
   ]};
 }
 
+
+function readingSchema(row){
+  const hub=row===handbook;
+  const url=productionOrigin+row.path;
+  const crumbs=[['Home','/'],['Guides','/guides/']];
+  if(!hub)crumbs.push([row.title,row.path]);
+  return {'@context':'https://schema.org','@graph':[
+    {'@type':'BreadcrumbList',itemListElement:crumbs.map(([name,path],i)=>({
+      '@type':'ListItem',name,position:i+1,item:productionOrigin+path
+    }))},
+    {'@type':hub?'CollectionPage':'Article',name:row.title,headline:row.title,
+      description:row.description,url,image:productionOrigin+'/assets/'+row.image+'.webp',
+      dateModified:row.updated,author:{'@type':'Organization',name:'BrewChoice',url:productionOrigin+'/methodology/'},
+      ...(hub?{mainEntity:{'@type':'ItemList',itemListElement:stories.map((story,i)=>({
+        '@type':'ListItem',position:i+1,name:story.title,url:productionOrigin+story.path
+      }))}}:{mainEntityOfPage:url,articleSection:row.group})},
+  ]};
+}
+
 export const structuredDataByPath = new Map([
+  ...guidePages.map(row=>[row.path,readingSchema(row)]),
   ['/compare/',comparisonSchema('/compare/')],
   ...comparisonGuides.map(guide=>{
     const path=pairPath(guide.ids);
@@ -60,7 +80,7 @@ export const structuredDataByPath = new Map([
   [sharingPotPath, buyingCategoryData(sharingPotPath, 'A Pot to Share', 'Coffee makers for families', batchModelOrder)],
 ]);
 
-const buyingGuides = guides.filter(([, group]) => group === 'Buying');
+
 const homepageTools = ['kitchen-fit', 'coffee-cost-calculator', 'coffee-ratio-calculator'];
 
 // The sitemap and HTML metadata use the same list of reviewed, public pages.
@@ -76,7 +96,6 @@ export const searchPages = new Map([
   [compactKitchenPath, ['Best Coffee Makers for Small Kitchens', 'Compare compact coffee makers by width, depth, and lid clearance. Filter by your counter measurements and see which machines fit before you buy.']],
   [sharingPotPath, ['Best Coffee Makers for Families & Large Batches', 'Compare coffee makers for sharing a pot. Calculate how many mugs you need, then compare carafe capacity, keep-warm options, and small-batch settings.']],
   ['/tools/', ['Free Coffee Maker Tools & Calculators', 'Check if a coffee maker fits your counter, estimate the cost per cup, and calculate how much coffee and water to use.']],
-  ['/guides/', ['Coffee Maker Buying Guide', 'Learn how to choose a coffee maker. Compare drip, single-serve, and espresso machines, then check capacity, counter space, and cost per cup.']],
   ['/methodology/', ['How We Choose and Compare Coffee Makers', 'See which sources and specifications BrewChoice uses to compare U.S. coffee makers and match models in the Finder.']],
   ...categories.map(([name, description]) => ['/best/' + slug(name) + '/', [name, description]]),
   [dripGuidePath, ['Best Drip Coffee Makers by Brewing Needs', 'Compare drip coffee makers for a single mug, a shared pot, or a scheduled brew. See carafe types, batch options, and countertop dimensions.']],
@@ -84,7 +103,7 @@ export const searchPages = new Map([
   [singleServeGuidePath, ['Best Single-Serve Coffee Makers: Pods & Grounds', 'Compare single-serve coffee makers for K-Cups, ground coffee, or both. Check cup sizes, counter space, and cost per cup before you buy.']],
   ...brandSummaries.map(([brand, description]) => ['/brands/' + slug(brand) + '/', [brand + ' Coffee Makers', description]]),
   ...Object.keys(guidesById).map(id=>['/machines/'+id+'/',productMetadata(findMachine(id))]),
-  ...buyingGuides.map(([name, , description]) => ['/guides/' + slug(name) + '/', [name, description]]),
+  ...guidePages.map(row=>[row.path,[row.seo,row.description]]),
   ...homepageTools.map(id => ['/tools/' + id + '/', [toolName(id), toolConfigs[id]?.desc ??
     'Enter your coffee maker dimensions and available counter space. Check width, depth and clearance to open the lid.']]),
 ]);

@@ -1,201 +1,193 @@
-import React from 'react';
-import {ArrowDown, ArrowRight} from '@phosphor-icons/react';
-import {A, Button} from './ui.jsx';
-import {guidePath, toolPath} from './cards.jsx';
-import {budgetGuidePath} from './shopping.mjs';
+import React,{useState,useEffect,useRef} from 'react';
+import {ArrowRight,BookmarkSimple,ShareNetwork,MagnifyingGlass,Scales,Timer,Ruler,Coffee,Sliders,CalendarBlank,Drop,Wrench,FirstAid,Check} from '@phosphor-icons/react';
+import {stories,handbook,utilities,topics,findResources} from './guide-library.mjs';
+import {comparisonGuides,pairPath} from './compare.mjs';
+import {findMachine} from './catalog.mjs';
+import {A,Button} from './ui.jsx';
 import './guides-directory.css';
 
-export function GuidesDirectory(){
-  return (
-    <div className="guides-directory">
-      <section className="guides-intro" aria-labelledby="guides-title">
-        <div className="guides-shell">
-          <nav className="guides-breadcrumb" aria-label="Breadcrumb">
-            <A to="/">Home</A>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">Guides</span>
-          </nav>
-          <div className="guides-hero-layout">
-            <div className="guides-hero-copy">
-              <h1 id="guides-title">Coffee Maker Guides</h1>
-              <p>Find the right type for your morning, then compare what fits your kitchen and budget.</p>
-              <div className="guides-actions">
-                <Button className="guides-button" to="#choose-style">Compare the three types <ArrowDown size={18} aria-hidden="true"/></Button>
-                <A className="guides-link" to="/finder/">Try the Finder <ArrowRight size={16} aria-hidden="true"/></A>
-              </div>
-            </div>
-            <img className="guides-hero-photo" src="/assets/hero.webp" alt="A stainless steel espresso machine on a kitchen counter" width={798} height={640}/>
-          </div>
-        </div>
-      </section>
+const topicPictures=['budget-compact-espresso','finder-brewed','coffee-maker-cleaning','finder-espresso'];
+const icons=[Sliders,Scales,Ruler,Coffee,Timer,CalendarBlank,Drop,Wrench,FirstAid];
+const types=[
+ ['Drip','cuisinart-dcc-3200nas','A pot to share','Check batch size and the warming plate.','/best/drip-coffee-makers/'],
+ ['Single serve','ninja-pb051','One travel mug','Match pod and ground coffee sizes.','/best/single-serve-coffee-makers/'],
+ ['Espresso','breville-bambino','Shots and lattes','Allow room for a grinder and jug.','/best/espresso-machines/'],
+ ['Pour-over','chemex-classic-6','A hands-on pour','Budget for filters and a kettle.'],
+ ['Cold brew','oxo-compact-cold-brew','Iced drinks','Leave space for steeping and storage.'],
+ ['Manual press','aeropress-original','Home or travel','Bring hot water and a sturdy cup.'],
+];
 
-      <section id="choose-style" tabIndex={-1} className="guides-shell guides-section" aria-labelledby="types-title">
-        <div className="guides-heading">
-          <h2 id="types-title">How do you take your coffee?</h2>
-          <p>Pick the closest match to what you make most mornings.</p>
-        </div>
-        <div className="guides-type-grid">
-          <article className="guides-type-card">
-            <img src="/assets/drip.webp" alt="A complete drip coffee maker with a glass carafe" width={960} height={640}/>
-            <div className="guides-choice-copy">
-              <h3>A pot to share</h3>
-              <p className="guides-type-name">Drip coffee makers</p>
-              <p>Check how many of your mugs the carafe fills.</p>
-              <A className="guides-link" to="/best/drip-coffee-makers/">Browse drip <ArrowRight size={16} aria-hidden="true"/></A>
-            </div>
-          </article>
-          <article className="guides-type-card">
-            <img src="/assets/single.webp" alt="A complete single-serve coffee maker with a mug" width={960} height={640}/>
-            <div className="guides-choice-copy">
-              <h3>One mug at a time</h3>
-              <p className="guides-type-name">Single-serve coffee makers</p>
-              <p>Check which pods or grounds the machine accepts.</p>
-              <A className="guides-link" to="/best/single-serve-coffee-makers/">Browse single-serve <ArrowRight size={16} aria-hidden="true"/></A>
-            </div>
-          </article>
-          <article className="guides-type-card">
-            <img src="/assets/espresso.webp" alt="A complete espresso machine with a steam wand and portafilter" width={960} height={640}/>
-            <div className="guides-choice-copy">
-              <h3>Shots and lattes</h3>
-              <p className="guides-type-name">Espresso machines</p>
-              <p>Check whether you’ll need a separate grinder.</p>
-              <A className="guides-link" to="/best/espresso-machines/">Browse espresso <ArrowRight size={16} aria-hidden="true"/></A>
-            </div>
-          </article>
-        </div>
-      </section>
+function Metadata({row,minutes}){
+ return <span className="gd-meta">{minutes[row.id]} min read · Updated <time dateTime={row.updated}>{new Date(row.updated).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})}</time></span>;
+}
 
-      <section className="guides-compare-band guides-section" aria-labelledby="compare-title">
-        <div className="guides-shell">
-          <div className="guides-heading">
-            <h2 id="compare-title">Two drip machines. Which fits your morning?</h2>
-            <p>When two machines fit the same budget, use these three checks to decide.</p>
-          </div>
-          <div className="guides-compare-layout">
-            <figure className="guides-pair">
-              <img src="/assets/finder-carafes.webp" alt="Two complete drip coffee makers, one with a glass carafe and one with a thermal carafe" width={900} height={600} loading="lazy"/>
-              <figcaption>Glass carafe on the left · Thermal carafe on the right</figcaption>
-            </figure>
-            <div>
-              <ul className="guides-decisions">
-                <li>
-                  <strong>Want coffee ready when you wake up?</strong>
-                  <p>Look for a programmable start.</p>
-                </li>
-                <li>
-                  <strong>Pour the same pot over several hours?</strong>
-                  <p>Look for a thermal carafe that keeps coffee warm without a hot plate.</p>
-                </li>
-                <li>
-                  <strong>Work with a shallow counter?</strong>
-                  <p>Measure the room to pull out the carafe or refill the tank.</p>
-                </li>
-              </ul>
-              <div className="guides-actions">
-                <Button className="guides-button" to="/compare/">Compare coffee makers <ArrowRight size={16} aria-hidden="true"/></Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+function GuideCard({row,minutes,featured=false}){
+ return <A className="gd-card" to={row.path}>
+  <img src={'/assets/'+row.image+'.webp'} alt={row.alt} width="720" height="480" loading={featured?'eager':'lazy'}/>
+  <div><span className="gd-overline">{row.group}</span>
+   <h3>{row.title}</h3>
+   <p>{row.description}</p>
+   <Metadata row={row} minutes={minutes}/>
+   <b>Read guide <ArrowRight/></b>
+  </div>
+ </A>;
+}
 
-      <section className="guides-shell guides-section" aria-labelledby="before-title">
-        <div className="guides-heading">
-          <h2 id="before-title">What to check before you buy</h2><p>Check the space you’ll need and what you can expect to spend on each cup.</p>
-        </div>
-        <div className="guides-check-list">
-          <article className="guides-fit-card">
-            <figure>
-              <img src="/assets/scene-small-kitchen.webp" alt="A compact espresso machine on a counter beneath a wall cabinet" width={900} height={600} loading="lazy"/>
-              <figcaption>Measure to the underside of the cabinet</figcaption>
-            </figure>
-            <div className="guides-check-copy">
-              <h3>Will it fit under your cabinets?</h3>
-              <p>Check the machine with the lid open. Leave room to refill the tank and lift out the parts you use.</p>
-              <div className="guides-example"><strong>1 in short</strong> Example with 16 in available and 17 in needed.</div>
-              <div className="guides-actions">
-                <A className="guides-link" to={guidePath('What to measure before buying a coffee maker')}>See what to measure <ArrowRight size={16} aria-hidden="true"/></A>
-                <A className="guides-link" to={toolPath('kitchen-fit')}>Check your kitchen fit <ArrowRight size={16} aria-hidden="true"/></A>
-              </div>
-            </div>
-          </article>
-          <article className="guides-cost-card">
-            <div className="guides-cost-figure">
-              <strong className="guides-cost-value">$0.79</strong>
-              <p>Example cost per cup · coffee only</p>
-            </div>
-            <div className="guides-check-copy">
-              <h3>How much will you spend per cup?</h3>
-              <p>A $15 bag with 340 g of coffee costs about $0.79 per 18 g serving. Compare pods and grounds at the same serving size, then add filters separately.</p>
-              <div className="guides-actions">
-                <A className="guides-link" to={guidePath('What to include in your coffee cost estimate')}>Read the cost guide <ArrowRight size={16} aria-hidden="true"/></A>
-                <A className="guides-link" to={toolPath('coffee-cost-calculator')}>Calculate your cost <ArrowRight size={16} aria-hidden="true"/></A>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
+function Matchups({pair}){
+ return <A className="gd-match" to={pairPath(pair.ids)}>
+  <div>{pair.ids.map(id=>{const m=findMachine(id);return <img key={id} src={m.image} width="105" height="106" alt={m.name} loading="lazy"/>})}</div>
+  <div><h3>{pair.title}</h3><p>{pair.description}</p><b>Compare models <ArrowRight/></b></div>
+ </A>;
+}
 
-      <section className="guides-using-band guides-section" aria-labelledby="using-title">
-        <div className="guides-shell">
-          <div className="guides-heading">
-            <h2 id="using-title">Brew and care for your machine</h2>
-          </div>
-          <article className="guides-utility-row">
-            <img src="/assets/home-tools.webp" alt="A coffee scale, pour-over brewer and kettle" width={1440} height={960} loading="lazy"/>
-            <div>
-              <h3>Work out coffee and water</h3>
-              <p>At a 1:16 ratio, use <strong className="guides-ratio">20 g coffee and 320 g water</strong>. Scale both amounts for a bigger batch.</p>
-              <div className="guides-actions">
-                <A className="guides-link" to={toolPath('coffee-ratio-calculator')}>Calculate a ratio <ArrowRight size={16} aria-hidden="true"/></A>
-                <A className="guides-link" to={guidePath('How to read a coffee-to-water ratio')}>Read the ratio guide <ArrowRight size={16} aria-hidden="true"/></A>
-              </div>
-            </div>
-          </article>
-          <article className="guides-utility-row">
-            <img src="/assets/coffee-maker-cleaning.webp" alt="A drip coffee maker and removable brew basket by a kitchen sink" width={1080} height={720} loading="lazy"/>
-            <div>
-              <h3>Clean it and solve common problems</h3>
-              <p>Use the model number to find the manufacturer’s cleaning and descaling steps.</p>
-              <div className="guides-actions">
-                <A className="guides-link" to={guidePath('How to find your machine’s care instructions')}>Find the manual <ArrowRight size={16} aria-hidden="true"/></A>
-                <A className="guides-link" to={toolPath('coffee-cleaning-schedule')}>Plan cleaning <ArrowRight size={16} aria-hidden="true"/></A>
-                <A className="guides-link" to={toolPath('coffee-maker-troubleshooting')}>Troubleshoot <ArrowRight size={16} aria-hidden="true"/></A>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
+function GuideFinder({minutes}){
+ const [query,setQuery]=useState('');
+ const [topic,setTopic]=useState('');
+ const [all,setAll]=useState(false);
+ const result=useRef(null);
+ const filtered=Boolean(topic||query.trim()||all);
+ const items=findResources(query,topic);
+ const reset=()=>{setTopic('');setQuery('');setAll(false)};
+ function show(){
+  setAll(true);
+  requestAnimationFrame(()=>result.current?.focus());
+ }
+ return <>
+  <section className="gd-intro">
+   <div>
+    <h1>Coffee Maker Guides</h1>
+    <p>Choose the best coffee maker for your home, get the recipe right and keep your machine in good shape.</p>
+    <form role="search" onSubmit={e=>{e.preventDefault();show()}}>
+     <input type="search" aria-label="Search guides and tools" value={query} placeholder="Try pods or budget" maxLength="100" onChange={e=>{setQuery(e.target.value);setAll(false)}}/>
+     <button type="submit" aria-label="Search"><MagnifyingGlass size={23}/></button>
+    </form>
+    <div className="gd-shortcuts"><A to="#buying-guide">Read the buying guide ↓</A><A to="/finder/">Try the Finder →</A></div>
+   </div>
+   <img src={'/assets/'+handbook.image+'.webp'} alt={handbook.alt} width="720" height="480" fetchPriority="high"/>
+  </section>
+  <nav aria-label="Guide topics" className="gd-topics">{topics.map((label,i)=>
+   <button key={label} type="button" aria-pressed={topic===label} onClick={()=>{setTopic(topic===label?'':label);setAll(false)}}>
+    <img alt="" src={'/assets/'+topicPictures[i]+'.webp'} width="64" height="64"/>{label}
+   </button>)}</nav>
+  <section className="gd-block gd-results" aria-label="Guide library">
+   <div className="gd-heading"><h2 ref={result} tabIndex="-1" aria-live="polite">{filtered?items.length+' '+(items.length===1?'result':'results')+(topic?' in '+topic:''):'Essential coffee maker guides'}</h2>
+    {filtered?<button type="button" onClick={reset}>Clear filters</button>:<button type="button" onClick={show}>All resources ({items.length}) →</button>}
+   </div>
+   {filtered?<div className="gd-list">
+    {items.map(item=><A key={item.path} to={item.path}><small>{item.kind}</small><strong>{item.title}</strong><ArrowRight/></A>)}
+    {!items.length&&<p>No matches. Clear the filters or <A to={'/search/?q='+encodeURIComponent(query)}>search the whole site</A>.</p>}
+   </div>:<div className="gd-cards">{stories.map((row,i)=><GuideCard key={row.id} row={row} minutes={minutes} featured={!i}/>)}</div>}
+  </section>
+ </>;
+}
 
-      <article id="buying-guide" className="guides-shell guides-reading" aria-labelledby="guide-title">
-        <h2 id="guide-title">Coffee Maker Buying Guide</h2>
-        <p>The best coffee maker for your kitchen fits what you drink, how much you make, and how you like to brew. Use your usual morning as a starting point.</p>
-        <h3>Start with the drink you make most</h3>
-        <p>Pick a brewer for a regular mug of filter coffee, or look at espresso machines if you usually make shots or lattes. When you’re comparing milk systems, check how many parts you’ll need to rinse after each drink.</p>
-        <h3>Match the serving size to your routine</h3>
-        <p>If you share a pot on weekends and brew one mug on weekdays, look for a machine that handles both amounts. Check the carafe capacity in ounces or milliliters, then compare it with the mugs you actually use.</p>
-        <h3>Budget for the whole setup</h3>
-        <p>Allow for a grinder if you need one, plus the filters or pods you’ll buy regularly. Add up machine and accessory costs, then estimate what coffee and supplies will cost over a typical month.</p>
-        <A className="guides-link" to={guidePath('How to choose a coffee maker for your routine')}>Read the step-by-step buying guide <ArrowRight size={16} aria-hidden="true"/></A>
-      </article>
+function Directory({minutes}){
+ return <>
+  <GuideFinder minutes={minutes}/>
+  <section className="gd-block" id="choose-style">
+   <div className="gd-heading"><h2>Which type fits your morning?</h2><A to="#six-brewing-methods">See the trade-offs ↓</A></div>
+   <div className="gd-types">{types.map(([title,id,who,note,url])=>{
+    const m=findMachine(id);
+    return <A key={id} to={url||'/machines/'+id+'/'}>
+     <img src={m.image} alt={m.name} loading="lazy" width="116" height="133"/>
+     <div><h3>{title} ↗</h3><strong>{who}</strong><p>{note}</p></div>
+    </A>;
+   })}</div>
+  </section>
+  <section className="gd-block">
+   <div className="gd-heading"><h2>Popular coffee maker comparisons</h2><A to="/compare/">Build a comparison →</A></div>
+   <div className="gd-pairs">{comparisonGuides.map(pair=><Matchups key={pair.title} pair={pair}/>)}</div>
+  </section>
+  <section className="gd-block">
+   <div className="gd-heading"><h2>Free coffee tools</h2><A to="/tools/">All tools →</A></div>
+   <div className="gd-tools">{utilities.slice(0,8).map((tool,i)=>{
+    const Icon=icons[i];return <A to={tool.path} key={tool.path}><Icon size={23}/>{tool.title}</A>;
+   })}</div>
+  </section>
+ </>;
+}
 
-      <section className="guides-faq-band" aria-labelledby="faq-title">
-        <div className="guides-shell guides-reading">
-          <h2 id="faq-title">Coffee Maker FAQs</h2>
-          <article className="guides-faq-item">
-            <h3>Can I get a good coffee maker under $100?</h3>
-            <p>For drip coffee, start with a basic brewer that makes your usual batch. Check that the tank is easy to fill and the basket easy to clean. <A to={budgetGuidePath}>Browse by budget</A> and verify the current retailer price.</p>
-          </article>
-          <article className="guides-faq-item">
-            <h3>How can I tell if my travel mug will fit?</h3>
-            <p>Measure the mug and check the stated clearance beneath the outlet. If you need to remove the drip tray, check how the manufacturer says to set up the cup area.</p>
-          </article>
-          <article className="guides-faq-item">
-            <h3>What’s the difference between cleaning and descaling?</h3>
-            <p>Routine cleaning removes grounds and coffee oils. Descaling targets mineral buildup in the water path. <A to={guidePath('How to find your machine’s care instructions')}>Check your manual</A> for the products and schedule your model needs.</p>
-          </article>
-        </div>
-      </section>
-    </div>
-  );
+function ReadingProgress(){
+ const bar=useRef(null);
+ useEffect(()=>{
+  const article=document.querySelector('.gd-prose');
+  if(!article)return;
+  const contents=document.querySelector('.gd-reading aside details');
+  const narrow=window.matchMedia('(max-width:1000px)');
+  const syncContents=()=>{if(contents)contents.open=!narrow.matches};
+  syncContents();
+  narrow.addEventListener('change',syncContents);
+  const links=Array.from(document.querySelectorAll('.gd-toc a[href^="#"]'));
+  const sections=links.map(a=>document.getElementById(a.hash.slice(1)));
+  let frame;
+  function update(){
+   frame=null;
+   const {top,height}=article.getBoundingClientRect();
+   const progress=Math.max(0,Math.min(1,(window.innerHeight-top)/height));
+   bar.current.style.transform='scaleX('+progress+')';
+   const active=sections.findLastIndex(section=>section&&section.getBoundingClientRect().top<window.innerHeight*.32);
+   links.forEach((a,i)=>i===active?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
+  }
+  function schedule(){if(frame==null)frame=requestAnimationFrame(update)}
+  const resize=new ResizeObserver(schedule);
+  resize.observe(article);
+  window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('resize',schedule);
+  schedule();
+  return ()=>{narrow.removeEventListener('change',syncContents);resize.disconnect();cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule)};
+ },[]);
+ return <div className="gd-progress" ref={bar} aria-hidden="true"/>;
+}
+
+function GuideActions({row,bookmarks,toggle}){
+ const [link,setLink]=useState('');
+ const [copied,setCopied]=useState(false);
+ useEffect(()=>{
+  if(!copied)return;
+  const timer=setTimeout(()=>setCopied(false),2600);
+  return ()=>clearTimeout(timer);
+ },[copied]);
+ const active=bookmarks.includes(row.id);
+ async function share(){
+  const url=new URL(row.path,location.origin).href;
+  try{await navigator.clipboard.writeText(url);setLink('');setCopied(true)}catch{setLink(url);setCopied(false)}
+ }
+ return <div className="gd-interact">
+  <Button kind="secondary" aria-pressed={active} onClick={()=>toggle(row.id)}><BookmarkSimple weight={active?'fill':'regular'}/>{active?'Saved':'Save guide'}</Button>
+  <Button kind="secondary" onClick={share}>{copied?<Check/>:<ShareNetwork/>}{copied?'Copied':'Share'}</Button>
+  {link&&<input aria-label="Guide link" readOnly value={link} onFocus={event=>event.target.select()}/>}
+ </div>;
+}
+
+export function GuidesDirectory({row,minutes,bookmarks,toggle,children}){
+ const landing=row===handbook;
+ const nextSteps={routine:'Which brewer fits your routine?',size:'Will it fit your counter?',care:'Build your cleaning routine',cost:'What will each cup cost?',ratio:'Scale your next brew'};
+ return <div className="gd">
+  <ReadingProgress/>
+  <nav className="gd-breadcrumb" aria-label="Breadcrumb"><A to="/">Home</A> / {landing?'Guides':<><A to="/guides/">Guides</A> / {row.title}</>}</nav>
+  {landing?<Directory minutes={minutes}/>:<header className="gd-intro gd-article-head">
+   <div><span className="gd-overline">{row.group}</span><h1>{row.title}</h1><p>{row.description}</p>
+    <Metadata row={row} minutes={minutes}/><GuideActions {...{row,bookmarks,toggle}}/>
+   </div>
+   <img src={'/assets/'+row.image+'.webp'} alt={row.alt} width="720" height="480" fetchPriority="high"/>
+  </header>}
+  {landing&&<header className="gd-block gd-heading" id="buying-guide"><div><h2>Coffee maker buying guide</h2><Metadata row={row} minutes={minutes}/></div><GuideActions {...{row,bookmarks,toggle}}/></header>}
+  {children}
+  {!landing&&<section className="gd-block">
+   <div className="gd-heading"><h2>More to explore</h2><A to="/guides/">All guides →</A></div>
+   <div className="gd-related">{row.next.map(id=><GuideCard key={id} row={stories.find(s=>s.id===id)} minutes={minutes}/>)}
+    <Matchups pair={comparisonGuides[row.pair]}/></div>
+  </section>}
+  <div className="gd-end"><h2>{landing?'Ready to narrow it down?':nextSteps[row.id]}</h2>
+   <Button to={row.tool||'/finder/'}>{row.action||'Find my coffee maker'} <ArrowRight/></Button>
+   <A to="/deals/">Check store prices →</A>
+  </div>
+ </div>;
+}
+
+export function SavedGuides({bookmarks,toggle}){
+ const stored=[...stories,handbook].filter(g=>bookmarks.includes(g.id));
+ return stored.length?<section className="gd-saved"><h2>Saved guides</h2>
+  {stored.map(g=><div key={g.id}><A to={g.path}>{g.title}</A><Button kind="compact" aria-label={'Remove '+g.title} onClick={()=>toggle(g.id)}>Remove</Button></div>)}
+ </section>:null;
 }

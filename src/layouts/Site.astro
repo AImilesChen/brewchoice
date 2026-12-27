@@ -1,5 +1,7 @@
 ---
 import { buildQuotes } from '../product-market.mjs';
+import GuideReading from '../GuideReading.astro';
+import {guideByPath,guidePages} from '../guide-library.mjs';
 import App from '../App.jsx';
 import FinderGuide from '../FinderGuide.astro';
 import DealGuide from '../DealGuide.astro';
@@ -18,8 +20,15 @@ const heading = metadata?.[0] ?? (path === temuOfferPath ? temuOfferTitle : mode
 const title = heading ? heading + ' | BrewChoice' : 'BrewChoice';
 const comparing = path.startsWith('/compare/');
 const directory = path === '/machines/' || path === '/deals/' || path === '/finder/' || comparing;
-const shareImage = directory ? '/assets/brew-hero.webp' : model?.image;
+const guide=guideByPath.get(path);
+const prose=import.meta.glob('../guide-library/*.md',{eager:true,query:'?raw',import:'default'});
+const guideMinutes=guide&&Object.fromEntries(guidePages.map(row=>{
+ const copy=prose['../guide-library/'+row.id+'.md'].replace(/<[^>]+>|\]\([^)]+\)/g,' ');
+ return [row.id,Math.ceil(copy.match(/[a-z]+(?:[-’'][a-z]+)*/gi).length/220)];
+}));
+const shareImage = guide ? '/assets/'+guide.image+'.webp' : directory ? '/assets/brew-hero.webp' : model?.image;
 const config = {
+  guideMinutes,
   year: new Date().getUTCFullYear(),
   priceSnapshotAt: (directory || model) ? Date.now() : null,
   origin: productionOrigin,
@@ -44,7 +53,7 @@ const expires = (directory || model) ? Math.min(...buildQuotes(config.priceSnaps
       <meta property="og:description" content={metadata[1]}/>
       <meta property="og:url" content={productionOrigin + path}/>
       <meta property="og:image" content={productionOrigin + shareImage}/>
-      <meta property="og:image:alt" content={directory ? 'BrewChoice coffee makers' : model.name}/>
+      <meta property="og:image:alt" content={guide ? guide.alt : directory ? 'BrewChoice coffee makers' : model.name}/>
       <meta name="twitter:card" content="summary_large_image"/>
     </>}
     {structuredData && <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
@@ -62,5 +71,5 @@ const expires = (directory || model) ? Math.min(...buildQuotes(config.priceSnaps
     {(path === '/' || path === '/machines/keurig-k-slim/') &&
       <script is:inline id="skimlinks-install" type="text/plain" src="https://s.skimresources.com/js/314617X1803428.skimlinks.js"></script>}
   </head>
-  <body><App path={path} config={config} client:load>{comparing && metadata ? <ComparisonGuide path={path}/> : path === '/deals/' ? <DealGuide/> : path === '/finder/' ? <FinderGuide/> : null}</App></body>
+  <body><App path={path} config={config} client:load>{guide ? <GuideReading row={guide}/> : comparing && metadata ? <ComparisonGuide path={path}/> : path === '/deals/' ? <DealGuide/> : path === '/finder/' ? <FinderGuide/> : null}</App></body>
 </html>

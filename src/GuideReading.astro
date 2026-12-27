@@ -1,0 +1,21 @@
+---
+const {row}=Astro.props;
+const articles=import.meta.glob('./guide-library/*.md',{eager:true});
+const {Content,getHeadings}=articles['./guide-library/'+row.id+'.md'];
+const sections=getHeadings().filter(h=>h.depth===2);
+---
+<div class="gd-reading">
+ <aside>
+  <details open>
+   <summary>In this guide</summary>
+   <nav class="gd-toc" aria-label="Article contents">
+    {sections.map(h=><a href={'#'+h.slug}>{h.text}</a>)}
+   </nav>
+  </details>
+  <a href="#main">Back to top ↑</a>
+ </aside>
+ <article class="gd-prose">
+  <Content/>
+  <p class="gd-byline">By <a href="/methodology/">BrewChoice</a> · <a href="/guides/">Browse guides</a> · <a href="#main">Back to top ↑</a></p>
+ </article>
+</div>

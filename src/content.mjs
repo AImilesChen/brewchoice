@@ -1,27 +1,5 @@
-export const guides=[
- ['How to choose a coffee maker for your routine','Buying','Work through drinks, budget, daily tasks and space before you shortlist.',[
-  ['Start with the drinks you want','Write down what you want to make. Read each model’s documented brewing and milk capabilities against the list. Mark required functions you still need to verify.'],
-  ['Separate the purchase budget from ongoing costs','Set a budget for the machine. Decide whether it also covers a grinder or other accessories, then check what the store includes. Compare consumables using the same serving size and time period.'],
-  ['Think through daily use','Review prep, refilling, cleaning and milk steps for the exact model. Measure the width, depth, height and access space before deciding.'],
-  ['Check the store','Confirm the exact model, condition, currency, shipping and returns with the seller. Checkout and order support happen with the merchant.'],
- ]],
- ['What to measure before buying a coffee maker','Buying','Check the footprint and the space needed to open and refill it.',[
-  ['Write down all three dimensions','Check the widest, deepest and tallest part of the machine. Record the units from the manufacturer and compare them to the space you have.'],
-  ['Allow space for access','Check whether the tank lifts out, where the cord sits and whether lids or handles open under a cabinet. Leave enough room for the carafe and any accessories.'],
- ]],
- ['How to read a coffee-to-water ratio','Brewing','Understand what 1:R means and convert it into a useful starting amount.',[
-  ['Use the units consistently','In our ratio calculator, 1:R means one part coffee to R parts water by mass. Use grams for both. Multiply the coffee dose by R to find the planned water mass.'],
-  ['Keep espresso yield separate','The espresso ratio calculator describes beverage mass in the cup, so its output is not the amount of water in the machine reservoir.'],
- ]],
- ['What to include in your coffee cost estimate','Buying','Make estimates comparable by using the same assumptions.',[
-  ['Start with one serving','Record the package price, package weight and amount of coffee used per serving. Add consumables you want to count, such as a paper filter.'],
-  ['Choose a time period','Use the same servings per week and time period for every routine. Include the machine price separately when calculating ownership costs.'],
- ]],
- ['How to find your machine’s care instructions','Maintenance','Start with the exact model and locate its manufacturer documentation.',[
-  ['Match the model number','Find the identifier on the rating plate, packaging or original manual. Search the manufacturer’s product support page for that exact version.'],
-  ['Follow the manual for care','Use the listed cleaning and descaling procedures. If there is an electrical fault, turn the appliance off and contact the manufacturer instead of opening it.'],
- ]],
-];
+import {stories} from './guide-library.mjs';
+export const guides=stories.map(item=>[item.title,item.group,item.description]);
 export const guideGroups=[...new Set(guides.map(g=>g[1]))];
 export const temuOfferPath='/offers/temu/';
 export const temuOfferTitle='Temu Offer for Eligible Shoppers';

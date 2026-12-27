@@ -14,7 +14,8 @@ import {SavedRecipes} from './SavedRecipes.jsx';
 import {BrewDoctor,GrindGuide} from './BrewGuidance.jsx';
 import {CleaningSchedule,DescalingPlanner,TroubleshootingGuide} from './CareTools.jsx';
 import {ToolsDirectory} from './ToolsDirectory.jsx';
-import {GuidesDirectory} from './GuidesDirectory.jsx';
+import {guideByPath} from './guide-library.mjs';
+import {GuidesDirectory,SavedGuides} from './GuidesDirectory.jsx';
 
 const interactiveTools={
  'brew-timer':TimerPage,
@@ -35,19 +36,9 @@ export function Tools({id}){
  if(id)return <NotFound/>;
  return <ToolsDirectory/>;
 }
-export function Guides({id}){
- if(!id)return <GuidesDirectory/>;
- const guide=guides.find(g=>slug(g[0])===id);
- if(guide)return <div className="shell page"><A className="breadcrumb" to="/guides/">Guides</A><div className="article-layout">
-  <article><StandardHead eyebrow={guide[1]} title={guide[0]} body={guide[2]}/><div className="article-body">{guide[3].map(([title,body])=><section key={title}><h2>{title}</h2><p>{body}</p></section>)}</div></article>
-  <aside className="article-aside panel"><Label>Keep exploring</Label><h2>Plan your next step</h2>{guide[1]==='Maintenance'?<>
-   <Button to={toolPath('coffee-cleaning-schedule')}>Build a cleaning checklist <ArrowRight size={17}/></Button>
-   <A className="text-link" to={toolPath('coffee-maker-troubleshooting')}>Find fault guidance <ArrowRight size={16}/></A>
-  </>:<>
-   <Button to={guide[1]==='Brewing'?toolPath('coffee-ratio-calculator'):'/finder/'}>{guide[1]==='Brewing'?'Calculate a ratio':'Try the Finder'} <ArrowRight size={17}/></Button>
-   <A className="text-link" to="/compare/">Compare coffee makers <ArrowRight size={16}/></A>
-  </>}</aside>
- </div></div>;
+export function Guides({id,...props}){
+ const row=guideByPath.get(id?'/guides/'+id+'/':'/guides/');
+ if(row)return <GuidesDirectory row={row} {...props}/>;
  const group=guideGroups.find(g=>slug(g)===id);
  return <div className="shell page"><StandardHead eyebrow="Guides" title={group?group+' guides':'Guides for choosing and using your coffee setup'} body="Start with the decision or task in front of you, from choosing a machine to understanding its care instructions."/>
   <div className="chip-row">{guideGroups.map(label=><A className="chip" key={label} to={guidePath(label)}>{label}</A>)}</div>
@@ -79,9 +70,10 @@ export function Search({selection,onCompare}){
   </>}
  </div>;
 }
-export function Saved({saved,onSave,selection,onCompare,onClear,savedCompare,onClearCompare}){
- return <div className="shell page"><StandardHead eyebrow="Saved" title="Your saved coffee makers and recipes" body="Find the models, comparison and brewing recipes you saved in this browser."><Button kind="secondary" onClick={onClear} disabled={!saved.length}>Clear saved coffee makers</Button></StandardHead>
-  {!saved.length?<Empty icon={Heart} title="Your shortlist starts here" body="Save a coffee maker from its product page to find it here later." action="Explore coffee makers" to="/machines/"/>:
+export function Saved({bookmarks,toggle,saved,onSave,selection,onCompare,onClear,savedCompare,onClearCompare}){
+ return <div className="shell page"><StandardHead eyebrow="Saved" title="Your saved coffee makers, guides and recipes" body="Find the guides, models, comparison and brewing recipes you saved in this browser."><Button kind="secondary" onClick={onClear} disabled={!saved.length}>Clear saved coffee makers</Button></StandardHead>
+  <SavedGuides bookmarks={bookmarks} toggle={toggle}/>
+  {!saved.length?bookmarks.length?null:<Empty icon={Heart} title="Your shortlist starts here" body="Save a coffee maker from its product page to find it here later." action="Explore coffee makers" to="/machines/"/>:
   <div className="three-grid">{saved.map(item=><div key={item.id}><ProductCard item={item} selected={selection.includes(item.id)} onCompare={onCompare}/><Button kind="compact" onClick={()=>onSave(item.id)}><X size={16}/> Remove from saved</Button></div>)}</div>}
   {savedCompare.length>=2&&<section className="tool-help"><h2>Saved comparison</h2><p>{savedCompare.map(id=>machines.find(m=>m.id===id)?.name).filter(Boolean).join(' · ')}</p><div className="actions bottom-actions"><Button to="/compare/#saved" kind="secondary">Open saved comparison</Button><Button kind="compact" onClick={onClearCompare}>Clear saved comparison</Button></div></section>}
   <SavedRecipes/>
