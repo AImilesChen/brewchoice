@@ -33,34 +33,81 @@ import {budgetGuidePath} from './shopping.mjs';
 import {parseComparisonHash} from './compare.mjs';
 import {AffiliatePreferences, affiliatePilotPath} from './AffiliatePreferences.jsx';
 
-const nav=[['Best Picks','/best/'],['All Machines','/machines/'],['Finder','/finder/'],['Compare','/compare/'],['Prices','/deals/'],['Tools','/tools/'],['Guides','/guides/']];
-function HomeNav({path}){
- const menu=useRef(null);
- useEffect(()=>{
-  const close=e=>{if(menu.current&&!menu.current.contains(e.target))menu.current.open=false;};
-  document.addEventListener('pointerdown',close);
-  return ()=>document.removeEventListener('pointerdown',close);
- },[]);
- return <>
-  <details className="bc-menu" ref={menu}
-   onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}
-   onKeyDown={e=>{if(e.key==='Escape'){menu.current.open=false;menu.current.querySelector('summary').focus()}}}>
-    <summary>Coffee makers <CaretDown size={16}/></summary>
-    <div>{nav.filter(([,to])=>!['/finder/','/guides/','/deals/'].includes(to)).map(([label,to])=><A key={to} to={to}>{label}</A>)}</div>
-  </details>
-  <A to="/deals/" aria-current={path==='/deals/'?'page':undefined}>Compare prices</A><A to="/finder/" aria-current={path==='/finder/'?'page':undefined}>Finder</A><A to="/guides/">Guides</A>
- </>;
-}
+const browseLinks=[
+ ['All coffee makers','/machines/'],
+ ['Best picks','/best/'],
+ ['Tools','/tools/'],
+];
+const primaryLinks=[
+ ['Compare prices','/deals/'],
+ ['Compare models','/compare/'],
+ ['Finder','/finder/'],
+ ['Guides','/guides/'],
+];
+
 function Header({path,saved}){
- const home=path==='/'||path.startsWith('/machines/')||path==='/deals/'||path==='/finder/';
  const [open,setOpen]=useState(false);
- const current=path===budgetGuidePath||path.startsWith('/best/coffee-makers-under-')?budgetGuidePath:nav.find(([,to])=>path.startsWith(to))?.[1];
- const links=nav.map(([label,to])=><A key={to} to={to} aria-current={current===to?'page':undefined}>{label}</A>);
- return <header className={home?"header bc-header":"header"}><div className="shell masthead">
-  <Brand/><nav className="desktop-nav" aria-label="Main navigation">{home?<HomeNav path={path}/>:links}</nav>
-  <div className="header-actions"><IconButton label="Search BrewChoice" to="/search/"><MagnifyingGlass size={25}/></IconButton><IconButton label={saved?saved+' saved coffee maker'+(saved===1?'':'s'):'Saved coffee makers'} to="/saved/"><Heart size={25} weight={saved?'fill':'regular'}/>{home&&<span className="bc-saved">Saved</span>}{saved>0&&<span className="count">{saved}</span>}</IconButton>
-   <div className="mobile-control"><IconButton label={open?'Close menu':'Open menu'} aria-expanded={open} aria-controls="mobile-nav" onClick={()=>setOpen(!open)}>{open?<X size={24}/>:<List size={24}/>}</IconButton></div></div>
- </div>{open&&<nav id="mobile-nav" className="shell mobile-nav" aria-label="Mobile navigation">{links}</nav>}</header>;
+ const header=useRef(null);
+ const browse=useRef(null);
+ const menuButton=useRef(null);
+
+ useEffect(()=>{
+  function closeOutside(event){
+   if(browse.current?.open&&!browse.current.contains(event.target))browse.current.open=false;
+   if(!header.current?.contains(event.target))setOpen(false);
+  }
+  document.addEventListener('pointerdown',closeOutside);
+  return ()=>document.removeEventListener('pointerdown',closeOutside);
+ },[]);
+
+ function current(to){
+  if(path===to)return 'page';
+  if(path.startsWith(to))return 'location';
+ }
+
+ function renderLinks(items,onClick){
+  return items.map(([label,to])=><A key={to} to={to} aria-current={current(to)} onClick={onClick}>{label}</A>);
+ }
+
+ function closeOnEscape(event){
+  if(event.key!=='Escape')return;
+  if(browse.current?.open){
+   browse.current.open=false;
+   browse.current.querySelector('summary').focus();
+  }else if(open){
+   setOpen(false);
+   menuButton.current?.focus();
+  }
+ }
+
+ return <header className="header" ref={header} onKeyDown={closeOnEscape}>
+  <div className="shell masthead">
+   <Brand/>
+   <nav className="desktop-nav" aria-label="Main navigation">
+    <details className="browse-menu" ref={browse}
+     onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))event.currentTarget.open=false}}>
+     <summary>Coffee makers <CaretDown size={16} aria-hidden="true"/></summary>
+     <div>{renderLinks(browseLinks,()=>{browse.current.open=false})}</div>
+    </details>
+    {renderLinks(primaryLinks)}
+   </nav>
+   <div className="header-actions">
+    <IconButton label={saved?saved+' saved coffee maker'+(saved===1?'':'s'):'Saved coffee makers'} to="/saved/" aria-current={current('/saved/')}>
+     <Heart size={23} weight={saved?'fill':'regular'} aria-hidden="true"/><span className="header-saved">Saved</span>
+     {saved>0&&<span className="count">{saved}</span>}
+    </IconButton>
+    <IconButton label="Search BrewChoice" to="/search/" aria-current={current('/search/')}><MagnifyingGlass size={24} aria-hidden="true"/></IconButton>
+    <div className="mobile-control">
+     <IconButton ref={menuButton} label={open?'Close menu':'Open menu'} aria-expanded={open} aria-controls="mobile-nav" onClick={()=>setOpen(value=>!value)}>
+      {open?<X size={24} aria-hidden="true"/>:<List size={24} aria-hidden="true"/>}
+     </IconButton>
+    </div>
+   </div>
+  </div>
+  <nav id="mobile-nav" className="shell mobile-nav" aria-label="Mobile navigation" hidden={!open}>
+   {renderLinks([...primaryLinks,...browseLinks],()=>setOpen(false))}
+  </nav>
+ </header>;
 }
 function Footer({home,year}){
  return <footer className={home?"footer bc-footer":"footer"}><div className="shell footer-grid">
