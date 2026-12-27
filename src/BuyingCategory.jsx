@@ -1,13 +1,13 @@
+import {useInventory,StoreLink} from './Storefront.jsx';
 import React, {useRef, useState} from 'react';
 import {ArrowDown, ArrowRight, ImageSquare} from '@phosphor-icons/react';
 import {A, Button, CompareToggle, Empty} from './ui.jsx';
-import {CardShop, machinePath} from './cards.jsx';
-import {findMachine, machines, merchantOptions} from './catalog.mjs';
+import {machinePath} from './cards.jsx';
+import {findMachine, machines} from './catalog.mjs';
 import {comparisonUrl} from './compare.mjs';
 import './buying-category.css';
 
 const firstPageSize = 3;
-const usd = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 
 export function BuyingLink({to, children, ...props}){
   return <A className="buying-link" to={to} {...props}>{children}<ArrowRight size={17} aria-hidden="true"/></A>;
@@ -15,40 +15,28 @@ export function BuyingLink({to, children, ...props}){
 
 export function BuyingModelPhoto({item, thumbnail=false, featured=false, href, sponsored, preview, illustration, controls}){
   const [failed,setFailed] = useState([]);
-  const listing = merchantOptions(item.id).find(option=>option.image&&!failed.includes(option.image.url))?.image;
-  const exact = [listing?.url, item.image, preview].find(src=>src&&!failed.includes(src));
-  const src = exact || (!failed.includes(illustration) ? illustration : null);
+  const src = !failed.includes(item.image) && item.image;
   const image = src
-    ? <img src={src} alt={exact&&!thumbnail?item.name:''} width={780} height={780} loading={featured?undefined:'lazy'} decoding="async"
+    ? <img src={src} alt={!thumbnail?item.name:''} width={780} height={780} loading={featured?undefined:'lazy'} decoding="async"
         onError={()=>setFailed(current=>[...current,src])}/>
     : <span className="buying-photo-missing">
         <ImageSquare size={thumbnail?24:30} aria-hidden="true"/>
         {!thumbnail&&<span>Model photo unavailable</span>}
       </span>;
   if(thumbnail)return <span className="buying-table-photo">{image}
-    {src&&!exact&&<small>Brewing style illustration</small>}
   </span>;
   const figure = <figure className="buying-photo">
     {href?<A to={href} rel={sponsored} aria-label={'View '+item.name}>{image}</A>:image}
-    {src&&!exact&&<figcaption>Brewing style illustration</figcaption>}
   </figure>;
   return controls?<div className="card-media">{figure}<div className="card-choices">{controls}</div></div>:figure;
 }
 
-export function CardOffer({merchant}){
-  return <>
-    {merchant?.price!=null&&<p className="buying-price">{usd.format(merchant.price)} at {merchant.store}</p>}
-    {merchant?.affiliate&&<p className="buying-disclosure">Affiliate link. We may earn a commission.</p>}
-  </>;
-}
 
 function PickCard({pick,preview,facts,selected,onCompare}){
   const {item, label, reason, note, illustration} = pick;
-  const merchant = merchantOptions(item.id)[0];
   const details = machinePath(item.id);
-  const sponsored = merchant?.affiliate?'sponsored nofollow':undefined;
   return <article className="buying-card buying-pick">
-    <BuyingModelPhoto item={item} featured href={merchant?.url??details} sponsored={sponsored} preview={preview}
+    <BuyingModelPhoto item={item} featured href={details} preview={preview}
       illustration={illustration} controls={onCompare&&<CompareToggle item={item} selected={selected} onCompare={onCompare}/>}/>
     <div className="buying-pick-copy">
       <p className="buying-fit">{label}</p>
@@ -56,8 +44,7 @@ function PickCard({pick,preview,facts,selected,onCompare}){
       <p className="buying-reason">{reason}</p>
       {facts&&<p className="buying-facts">{facts(item)}</p>}
       <p className="buying-note"><strong>Keep in mind</strong> {note??item.tradeoff}</p>
-      <CardOffer merchant={merchant}/>
-      {merchant&&<div className="buying-actions"><CardShop item={item} merchant={merchant}/></div>}
+      <StoreLink item={item}/>
     </div>
   </article>;
 }
@@ -107,18 +94,15 @@ export function Comparison({id, comparison, picks, photo}){
 
 function CatalogCard({item, highlight, selected, onCompare, preview, facts, illustration}){
   const details = machinePath(item.id);
-  const merchant = merchantOptions(item.id)[0];
-  const sponsored = merchant?.affiliate?'sponsored nofollow':undefined;
   const [, name, description] = highlight??[];
   return <article className="buying-card buying-catalog-card">
-    <BuyingModelPhoto item={item} href={merchant?.url??details} sponsored={sponsored} preview={preview} illustration={illustration}
+    <BuyingModelPhoto item={item} href={details} preview={preview} illustration={illustration}
       controls={<CompareToggle item={item} selected={selected} onCompare={onCompare}/>}/>
     <div className="buying-catalog-copy">
       <h3><A className="card-model-link" to={details}>{name??item.name}</A></h3>
       <p>{description??item.detail}</p>
       {facts&&<p className="buying-facts">{facts(item)}</p>}
-      <CardOffer merchant={merchant}/>
-      {merchant&&<div className="buying-actions"><CardShop item={item} merchant={merchant}/></div>}
+      <StoreLink item={item}/>
     </div>
   </article>;
 }
@@ -135,7 +119,9 @@ function CategoryCatalog({id, catalog, photo, selection, onCompare}){
     ...machines.filter(item=>item.type===type&&!featured.has(item.id)),
   ];
   const query = filters.query?.trim().toLowerCase()??'';
-  const models = items.filter(item=>
+  const inventory=useInventory();
+  const listed=items.filter(item=>inventory.has(item.id));
+  const models = listed.filter(item=>
     (item.name+' '+item.model).toLowerCase().includes(query) &&
     filterOptions.every(([key,,,,matches])=>!filters[key]||matches(item,filters[key],filters)));
   const count = Math.min(limit,models.length);
@@ -159,7 +145,7 @@ function CategoryCatalog({id, catalog, photo, selection, onCompare}){
       {filterOptions.map(([key,label,initial,options])=><label key={key}>{label}
         <select value={filters[key]??''} onChange={event=>updateFilter(key,event.target.value)}>
           <option value="">{initial}</option>
-          {options.map(([value,text])=><option value={value} key={value}>{text}</option>)}
+          {options.filter(([value])=>key!=="brand"||listed.some(item=>item.brand===value)).map(([value,text])=><option value={value} key={value}>{text}</option>)}
         </select>
       </label>)}
     </div>
@@ -217,7 +203,8 @@ export function BuyingCategory({config,selection,onCompare,children}){
     heroActions, pickCompare, pickFacts} = config;
   const titleId = id+'-page-title';
   const picksId = id+'-picks-title';
-  const recommendations = picks.map(pick=>({...pick,item:findMachine(pick.id)})).filter(pick=>pick.item);
+  const inventory=useInventory();
+  const recommendations = picks.map(pick=>({...pick,item:findMachine(pick.id)})).filter(pick=>inventory.has(pick.item.id));
   return <div className={'buying-page '+id+'-buying-page'}>
     <section className="buying-hero" aria-labelledby={titleId}><div className="buying-width">
       <nav className="buying-crumb" aria-label="Breadcrumb">
@@ -227,18 +214,19 @@ export function BuyingCategory({config,selection,onCompare,children}){
       <div className="buying-hero-inner">
         <div><h1 id={titleId}>{title}</h1><p>{intro}</p></div>
         {heroActions
-          ? <nav className="buying-hero-actions" aria-label="On this page">{heroActions.map(([label,to],index)=>
+          ? <nav className="buying-hero-actions" aria-label="On this page">{heroActions.filter(([,to])=>!to.endsWith("-compare")||recommendations.length>=2).map(([label,to],index)=>
               <Button key={to} kind={index===0?'primary':'secondary'} to={to}>{label}<ArrowDown size={17} aria-hidden="true"/></Button>)}</nav>
           : <Button kind="secondary" to="/finder/">Try the Coffee Maker Finder<ArrowRight size={17} aria-hidden="true"/></Button>}
       </div>
     </div></section>
     <section className="buying-section buying-width buying-picks" aria-labelledby={picksId}>
       <div className="buying-heading"><h2 id={picksId}>{pickTitle}</h2>{pickIntro&&<p>{pickIntro}</p>}</div>
+      {!recommendations.length&&<p>Prices are being refreshed. See the buying guide below.</p>}
       <div className="buying-grid">{recommendations.map(pick=><PickCard key={pick.item.id} pick={pick}
         preview={photo(pick.item.id)} facts={pickFacts} selected={selection.includes(pick.item.id)}
         onCompare={pickCompare?onCompare:undefined}/>)}</div>
     </section>
-    <Comparison id={id} comparison={comparison} picks={recommendations} photo={photo}/>
+    {recommendations.length>=2&&<Comparison id={id} comparison={comparison} picks={recommendations} photo={photo}/> }
     <CategoryCatalog id={id} catalog={catalog} photo={photo} selection={selection} onCompare={onCompare}/>
     {children}
     <ChoosingGuide id={id} guide={guide}/>

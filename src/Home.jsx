@@ -72,7 +72,7 @@ function Card({row, saved, onSave, eager}) {
     <div className="bc-pad">
       <small>{item.type}{item.model !== 'Original' && ' · '+item.model}</small>
       <h3><A to={path}>{name}</A></h3>
-      {count > 0 && <><div className="bc-amount">From <b>{dollars(low)}</b></div><p>at {seller}</p></>}
+      {count > 0 && <><div className="bc-amount">From <b>{dollars(low)}</b></div><p>at {seller}</p>{row.verify&&<small>Verify lower offer · {dollars(row.verify)}</small>}</>}
       <div className="bc-buy">
         <A className="bc-btn" to={path+(count ? '#stores' : '')}>
           {count ? 'Compare '+count+' sellers' : 'View model'}{arrow}
@@ -173,7 +173,7 @@ export function Home({saved, onSave}) {
       </div>
     </div></section>}
     <BrowseLinks/>
-    <section className="bc-wrap bc-routine" id="by-use">
+    {routines.some(([id])=>rows.has(id))&&<section className="bc-wrap bc-routine" id="by-use">
       <Heading to="/finder/" action="Find my coffee maker">Shop by routine</Heading>
       <div className="bc-grid bc-three">{routines.map(([id,title,to]) => {
         const row = rows.get(id);
@@ -182,13 +182,13 @@ export function Home({saved, onSave}) {
           <A to={machinePath(id)+(row.count ? '#stores' : '')}>{row.count ? 'From '+dollars(row.low) : 'View model'}{arrow}</A>
         </div><A to={machinePath(id)}><Photo row={row}/></A></article>;
       })}</div>
-    </section>
+    </section>}
     <div className="bc-wrap bc-brands" id="by-brand">
       <h2>Shop by brand</h2>
-      {['Breville','Ninja','Cuisinart','OXO','Fellow','AeroPress','Chemex'].map(b =>
+      {['Breville','Ninja','De’Longhi','Cuisinart','OXO','Fellow','AeroPress','Chemex'].map(b =>
         <A key={b} to={'/brands/'+slug(b)+'/'}>{b}</A>)}
     </div>
-    <section className="bc-wrap bc-vs" id="coffee-maker-comparison">
+    {pairs.some(([a,b])=>rows.has(a)&&rows.has(b))&&<section className="bc-wrap bc-vs" id="coffee-maker-comparison">
       <Heading to="/compare/" action="Compare other models">Compare coffee makers</Heading>
       <div className="bc-grid bc-two">{pairs.map(([first,second,title]) =>
         rows.has(first) && rows.has(second) && <article key={first}>
@@ -202,7 +202,7 @@ export function Home({saved, onSave}) {
           <div className="bc-versus"><b>{title}</b><A to={comparisonUrl([first,second])}>Compare {arrow}</A></div>
         </article>)}
       </div>
-    </section>
+    </section>}
     <Resources/>
   </div>;
 }

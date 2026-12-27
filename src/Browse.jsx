@@ -1,7 +1,8 @@
+import {useInventory} from './Storefront.jsx';
 import {fitsWidth, searchMachines} from './discovery.mjs';
 import {guidesById} from './product-guides.mjs';
-import {buildQuotes,priceSummary,productGraph,productIdentity} from './product-market.mjs';
-import {dollars,scopedListings} from './pricing.mjs';
+import {recommendationPrice,shoppingOffers,buildQuotes,priceSummary,productGraph,productIdentity} from './product-market.mjs';
+import {dollars} from './pricing.mjs';
 import {merchantOptions} from './catalog.mjs';
 import {pairPath,comparisonUrl,comparisonGuides} from './compare.mjs';
 import {CostComparison} from './CostComparison.jsx';
@@ -10,7 +11,7 @@ import {bodyLabel} from './kitchen-fit.mjs';
 import {ArrowRight,Check,Funnel,Heart,Info,Plus} from '@phosphor-icons/react';
 import {A,Button,Empty,StandardHead} from './ui.jsx';
 import {ProductCard,MerchantLinks,machinePath,toolPath} from './cards.jsx';
-import {activeOffers,brandSummaries,categories,findMachine,machines,offerUnder,slug} from './catalog.mjs';
+import {activeOffers,brandSummaries,categories,findMachine,machines,slug} from './catalog.mjs';
 import {budgetGuidePath} from './shopping.mjs';
 
 export const brands=[...new Set(machines.map(item=>item.brand))].sort();
@@ -49,14 +50,15 @@ export function Catalog({path,selection,onCompare}){
    setParams(next);
  }
  const {q:query='',style:filter='',brand:maker='',store='',width='',grinder='',milk='',batch='',minPrice='',under='',sort:order='',coverage=''}=params;
- const live=activeOffers();
- const shops=[...new Set(machines.flatMap(m=>merchantOptions(m.id).map(x=>x.store)))].sort();
- const listings=m=>scopedListings(merchantOptions(m.id),store,minPrice,under);
+ const inventory=useInventory();
+ const live=[...inventory.values()];
+ const shops=[...new Set(live.flatMap(r=>r.prices.map(x=>x.store)))].sort();
+ const listings=m=>shoppingOffers(inventory.get(m.id),store,minPrice,under);
  const count=m=>listings(m).filter(x=>x.price!=null).length;
  const price=m=>listings(m).find(x=>x.price!=null)?.price??Infinity;
- const products=searchMachines(query).filter(m=>
+ const products=searchMachines(query).filter(m=>inventory.has(m.id)&&
   (!category||m.type===category[3])&&(!brand||m.brand===brand)&&(!collection||collection.test(m))&&
-  (!max||offerUnder(max,m.id,live))&&(!filter||m.type===filter)&&(!maker||m.brand===maker)&&
+  (!max||price(m)<max)&&(!filter||m.type===filter)&&(!maker||m.brand===maker)&&
   (!(store||minPrice||under)||listings(m).length>0)&&(!coverage||count(m)>=Number(coverage))&&
   (!width||fitsWidth(m,Number(width)))&&(!grinder||m.grind==='Built-in grinder')&&
   (!milk||m.milk==='Automatic milk preparation')&&(!batch||m[batch]===true)
@@ -80,10 +82,10 @@ export function Catalog({path,selection,onCompare}){
    <aside className={'filters '+(show?'filters-open':'')} aria-label="Filters">
     <h2><Funnel size={20}/> Filters</h2>
     <label>Model, store or use<input type="search" value={query} onChange={e=>update({q:e.target.value})} placeholder="Search models"/></label>
-    <label>Brewing style<select value={filter} onChange={e=>update({style:e.target.value})}><option value="">All types</option>{categories.map(c=><option key={c[3]}>{c[3]}</option>)}</select></label>
-    <label>Brand<select value={maker} onChange={e=>update({brand:e.target.value})}><option value="">All brands</option>{brands.map(b=><option key={b}>{b}</option>)}</select></label>
+    <label>Brewing style<select value={filter} onChange={e=>update({style:e.target.value})}><option value="">All types</option>{categories.filter(c=>live.some(r=>r.item.type===c[3])).map(c=><option key={c[3]}>{c[3]}</option>)}</select></label>
+    <label>Brand<select value={maker} onChange={e=>update({brand:e.target.value})}><option value="">All brands</option>{brands.filter(b=>live.some(r=>r.item.brand===b)).map(b=><option key={b}>{b}</option>)}</select></label>
     <label>Store<select value={store} onChange={e=>update({store:e.target.value,coverage:coverage==='1'?'1':''})}><option value="">All stores</option>{shops.map(s=><option key={s}>{s}</option>)}</select></label>
-    <label>Price availability<select value={coverage} onChange={e=>update({coverage:e.target.value})}><option value="">All models</option><option value="1">Current price</option>{!store&&<><option value="2">2+ stores</option><option value="3">3+ stores</option></>}</select></label>
+    <label>Price availability<select value={coverage} onChange={e=>update({coverage:e.target.value})}><option value="">All models</option><option value="1">Current price</option>{!store&&<><option value="4">4+ stores</option><option value="5">5+ stores</option></>}</select></label>
     <label>Serving size<select value={batch} onChange={e=>update({batch:e.target.value})}><option value="">Any size</option><option value="single">Single cup</option><option value="batch">Multiple cups</option></select></label>
     <label>Max width (in)<input type="number" min="0" step="any" value={width} onChange={e=>update({width:e.target.value})}/></label>
     <label className="option-check"><input type="checkbox" checked={!!grinder} onChange={e=>update({grinder:e.target.checked?'yes':''})}/>Built-in grinder</label>
@@ -121,7 +123,7 @@ function pairLink(first,second){
 
 function Alternatives({item,peers,quotes,now}){
  const products=[item,...peers];
- const lows=products.map(m=>priceSummary(merchantOptions(m.id,{now,quotes})).low);
+ const lows=products.map(m=>recommendationPrice(priceSummary(merchantOptions(m.id,{now,quotes})).prices)?.amount);
  const rows=[['Model','model'],['Coffee','grind'],['Milk','milk'],['Tamping','tamping'],
    ['Capacity','capacity'],['Width','width'],['Workflow','workflow']];
  return <section className="pd-section" id="alternatives">
@@ -131,7 +133,7 @@ function Alternatives({item,peers,quotes,now}){
      <A to={m===item?'#overview':machinePath(m.id)}><img width="110" height="110" loading="lazy" alt="" src={m.image}/>{m.name}</A>
    </th>)}</tr></thead>
    <tbody>
-    <tr className="pd-low-row"><th scope="row">Lowest price</th>{products.map((m,index)=>{
+    <tr className="pd-low-row"><th scope="row">Comparison price</th>{products.map((m,index)=>{
      const price=lows[index];
      const diff=price==null||lows[0]==null||!index?null:price-lows[0];
      return <td key={m.id} data-model={m.name}>{price==null?'—':<A className="pd-value" to={(m===item?'':machinePath(m.id))+'#stores'}>{dollars(price)} →</A>}
@@ -196,7 +198,9 @@ export function Product({item,snapshotAt,origin,selection,saved,onCompare,onSave
  const now=snapshotAt??Date.now();
  const quotes=snapshotAt?buildQuotes(now):activeOffers(now);
  const active=merchantOptions(item.id,{now,quotes});
- const {prices,low,ties}=priceSummary(active);
+ const {prices,low}=priceSummary(active);
+ const lead=recommendationPrice(prices);
+ const ties=prices.filter(p=>p.amount===lead?.amount);
  const guide=guidesById[item.id];
  const {label,code,upc,category,categoryPath}=productIdentity(item);
  const peers=guide?.peers.map(id=>findMachine(id));
@@ -222,7 +226,7 @@ export function Product({item,snapshotAt,origin,selection,saved,onCompare,onSave
     <h1>{label}</h1>
     <p>{guide?.verdict||item.detail}</p>
     <ul>{[...new Set(features)].map(f=><li key={f}>{f}</li>)}</ul>
-    {low!=null&&<div className="pd-low"><b>{dollars(low)}</b><strong>{ties.length>1?'at '+ties.length+' sellers':'at '+ties[0].store}</strong></div>}
+    {lead&&<div className="pd-low"><b>{dollars(lead.amount)}</b><strong>{ties.length>1?'at '+ties.length+' sellers':'at '+(lead.platform||lead.store)}</strong>{low<lead.amount&&<small>Verify lower offer · {dollars(low)}</small>}</div>}
     <div className="pd-actions">
      {low!=null?<Button to="#stores">Compare {prices.length} prices ↓</Button>:<Button to="#specs">See specifications ↓</Button>}
      <Button kind="secondary" aria-pressed={selected} onClick={()=>onCompare(item.id)}>{selected?<Check size={18}/>:<Plus size={18}/>}{selected?'Added':'Compare models'}</Button>

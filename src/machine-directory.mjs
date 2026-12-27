@@ -1,3 +1,4 @@
+import {recommendationPrice} from './product-market.mjs';
 import {machines,activeOffers} from './catalog.mjs';
 import {compact,searchMachines,fitsWidth} from './discovery.mjs';
 import {minimumStores} from './coverage.mjs';
@@ -53,7 +54,7 @@ export function matchingStore(query,rows){
  // A prefix like "espresso" can be a brewing style as well as part of a store name.
  return searchMachines(query,rows.map(r=>r.item),()=>[]).length?'':partial[0];
 }
-export function filterDirectory(rows,filters){
+export function filterDirectory(rows,filters,{recommend=false}={}){
  const {q='',style,brand,store,width,grinder,milk,batch,under,minPrice,sort,coverage}=filters;
  const index=new Map(rows.map(r=>[r.item.id,r]));
  const matches=searchMachines(q,rows.map(r=>r.item),item=>index.get(item.id).prices);
@@ -69,12 +70,13 @@ export function filterDirectory(rows,filters){
   const seller=store||typedStore;
   const fromStore=prices.find(o=>o.store===seller);
   if(seller&&!fromStore)continue;
-  const amount=fromStore?.amount??low;
+  const shown=fromStore||(recommend?recommendationPrice(prices):prices[0]);
+  const amount=shown?.amount??low;
   if((minPrice||under)&&amount==null||minPrice&&amount<Math.round(+minPrice*100)||under&&amount>=Math.round(+under*100))continue;
-  results.push({item,prices,low,amount,fromStore,ties:prices.filter(o=>o.amount===low).length});
+  results.push({item,prices,low,amount,fromStore,shown,ties:prices.filter(o=>o.amount===amount).length});
  }
  if(sort==='price')results.sort((a,b)=>a.amount-b.amount);
- if(sort==='stores')results.sort((a,b)=>b.prices.length-a.prices.length||a.low-b.low);
+ if(sort==='stores')results.sort((a,b)=>b.prices.length-a.prices.length||a.amount-b.amount);
  if(sort==='Brand A–Z')results.sort((a,b)=>a.item.name.localeCompare(b.item.name,'en'));
  return results;
 }

@@ -533,3 +533,54 @@ test('Conflicting dimensions are not mixed into a fictitious smaller configurati
  assert.equal(check({width:9,depth:9}).excluded.length,1);
  assert.equal(check({width:11,depth:11}).matched.length,1);
 });
+
+import {collections,estimate,matchesGuide} from '../src/collections.mjs';
+import {dealInventory,dealsFor} from '../src/deals.mjs';
+import {filterDirectory} from '../src/machine-directory.mjs';
+import {recommendationRow} from '../src/best-picks.mjs';
+import {shoppingOffers} from '../src/product-market.mjs';
+
+test('brand and method guides have unique copy, metadata, FAQs and usable examples',()=>{
+ const pages=Object.values(collections);
+ assert.equal(pages.length,8);
+ assert.equal(new Set(pages.map(p=>p.title)).size,8);
+ for(const g of pages){
+  assert(routes.includes(g.path.slice(1,-1)));
+  assert.deepEqual(searchPages.get(g.path),[g.title,g.description]);
+  const copy=readFileSync(new URL('../src/collection-reading/'+g.key+'.md',import.meta.url),'utf8');
+  assert(copy.split(/\s+/).length>1000);
+  assert(copy.includes('id="faq"'));
+  assert(estimate(g.key,g.defaults));
+  assert.equal(estimate(g.key,[NaN,1,1]),null);
+ }
+});
+
+test('calculator examples distinguish finished volume, water and packaging',()=>{
+ assert.equal(estimate('cold-brew',[4,9,2]),'12 fl oz concentrate + 24 fl oz water');
+ assert.equal(estimate('pour-over',[24,16,3]),'384 g total · 72 g bloom');
+ assert.equal(estimate('pour-over',[24,16,17]),null);
+ assert.equal(estimate('french-press',[2,10,16]),'42 g coffee · 676 g water');
+ assert.equal(estimate('french-press',[1,10,2]),null);
+ assert.equal(estimate('super-automatic',[900,5,3]),'60 weeks');
+ assert.equal(estimate('super-automatic',[900,0,3]),null);
+ assert.equal(estimate('ninja',[2,0.65,0.35]),'$219.00 less with grounds');
+ assert.equal(estimate('breville',[500,180,40]),'$720.00');
+ assert.equal(estimate('de-longhi',[650,15,4]),'$710.00');
+});
+
+test('shopping guides exclude incomplete models and keep review lows separate from recommendations',()=>{
+ const data=dealInventory([...pickOffers('ninja-pb051',80.99,129.99,135),
+  ...pickOffers('ninja-pb051gn2',100,120,130),...pickOffers('oxo-brew-8-cup',99,105)]);
+ assert.deepEqual(data.map(r=>r.item.id),['ninja-pb051']);
+ assert.equal(dealInventory([]).length,0);
+ const row=recommendationRow(dealsFor(data).rows[0]);
+ assert(matchesGuide(collections['/brands/ninja/'],row.item));
+ assert(!matchesGuide(collections['/best/cold-brew-makers/'],row.item));
+ assert.equal(row.price.amount,12999);
+ assert.equal(row.low,8099);
+ assert.equal(shoppingOffers(row)[0],row.price);
+ assert.equal(shoppingOffers(row,'','','100').length,0);
+ assert.equal(shoppingOffers(row,'Store 0')[0].amount,8099);
+ assert.equal(filterDirectory(data,{under:'100'},{recommend:true}).length,0);
+ assert.equal(filterDirectory(data,{under:'100'})[0].amount,8099);
+});

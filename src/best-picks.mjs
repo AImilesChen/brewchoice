@@ -1,3 +1,4 @@
+import {recommendationPrice} from './product-market.mjs';
 import {dealInventory,dealsFor} from './deals.mjs';
 import {directoryGraph} from './machine-directory.mjs';
 
@@ -26,14 +27,19 @@ export const profiles=[
 ].map(([id,label,why,fit,brew,cost,space],index)=>({id,label,why,fit,brew,cost,space,review:index<8}));
 
 export const limits=[50,100,200,300,500,1000];
+export function recommendationRow(row,profile=profiles.find(p=>p.id===row.item.id)){
+ const price=recommendationPrice(row.prices);
+ if(!price)return null;
+ return {...row,profile:profile||{label:row.item.type,why:row.item.workflow},price,shared:row.prices.filter(p=>p.amount===price.amount).length};
+}
+
 export function shortlist(quotes){
  const data=dealsFor(dealInventory(quotes));
  const entries=profiles.flatMap(profile=>{
   const row=data.rows.find(r=>r.item.id===profile.id);
   if(!row)return [];
-  const price=row.prices.find(p=>p.price>=row.threshold);
-  if(!price)return [];
-  return [{...row,profile,price,shared:row.prices.filter(p=>p.amount===price.amount).length}];
+  const entry=recommendationRow(row,profile);
+  return entry?[entry]:[];
  });
  // Compare price within the brewing method. A cold brewer shouldn't
  // outscore an espresso machine just because the equipment costs less.

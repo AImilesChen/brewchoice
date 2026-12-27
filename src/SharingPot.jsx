@@ -1,9 +1,10 @@
+import {useInventory,StoreLink} from './Storefront.jsx';
 import React, {useRef, useState} from 'react';
 import {ArrowRight} from '@phosphor-icons/react';
-import {BuyingLink, BuyingModelPhoto, CardOffer, Comparison} from './BuyingCategory.jsx';
+import {BuyingLink, BuyingModelPhoto, Comparison} from './BuyingCategory.jsx';
 import {A, Button, CompareToggle} from './ui.jsx';
-import {findMachine, merchantOptions} from './catalog.mjs';
-import {CardShop, machinePath} from './cards.jsx';
+import {findMachine} from './catalog.mjs';
+import {machinePath} from './cards.jsx';
 import {comparisonUrl} from './compare.mjs';
 import {kitchenFitToolPath} from './kitchen-fit.mjs';
 import {assessBatch, batchModels, batchModelOrder, defaultServings, planBatch, servingLimits} from './batch-capacity.mjs';
@@ -20,11 +21,11 @@ const photo = import.meta.env.DEV ? id=>previewImages['../docs/ui/previews/shari
 
 const models = batchModelOrder.map(findMachine);
 const picks = [
-  ['For a big breakfast','Set a start time and have a full glass pot ready when everyone sits down.',
+  ['cuisinart-dcc-3200nas','For a big breakfast','Set a start time and have a full glass pot ready when everyone sits down.',
     'The warming plate keeps heating the pot between pours.'],
-  ['For a pot that travels to the table','An insulated pot suits mornings when everyone pours at a different time.',
+  ['fellow-aiden','For a pot that travels to the table','An insulated pot suits mornings when everyone pours at a different time.',
     'The opaque carafe hides how much coffee is left.'],
-  ['For one mug or a whole pot','Brew a smaller amount on weekdays and use the insulated pot when everyone is home.',
+  ['oxo-brew-8-cup','For one mug or a whole pot','Brew a smaller amount on weekdays and use the insulated pot when everyone is home.',
     'Use the basket and filter sized for the batch.'],
 ];
 const fields = [
@@ -115,12 +116,10 @@ function Hero({onSubmit,onPlanChange}){
 }
 
 function BatchCard({item,pick,match,selected,onCompare}){
-  const merchant = merchantOptions(item.id)[0];
-  const sponsored = merchant?.affiliate?'sponsored nofollow':undefined;
   const details = machinePath(item.id);
   return <article className={pick?'buying-card buying-pick share-pick':'share-result-card'}>
     <BuyingModelPhoto item={item} featured={Boolean(pick)} preview={photo(item.id)} illustration={illustration(item)}
-      href={merchant?.url??details} sponsored={sponsored}
+      href={details}
       controls={<CompareToggle item={item} selected={selected} onCompare={onCompare}/>}/>
     <div className={pick?'buying-pick-copy':'share-result-copy'}>
       {pick?<><p className="buying-fit">{pick[0]}</p><h3><A className="card-model-link" to={details}>{item.name}</A></h3><p className="buying-reason">{pick[1]}</p>
@@ -133,8 +132,7 @@ function BatchCard({item,pick,match,selected,onCompare}){
         <p>{smallBatch(item)}</p>
         {match&&<BatchMatch item={item} match={match}/>}
       </>}
-      <CardOffer merchant={merchant}/>
-      {merchant&&<div className="buying-actions"><CardShop item={item} merchant={merchant}/></div>}
+      <StoreLink item={item}/>
     </div>
   </article>;
 }
@@ -154,7 +152,8 @@ function BatchMatch({item,match}){
 }
 
 function Results({target, filters, setFilters, reset, heading, selection, onCompare}){
-  const items = models.filter(item=>
+  const inventory=useInventory();
+  const items = models.filter(item=>inventory.has(item.id)&&
     (!filters.carafe||item.carafe===filters.carafe)&&(!filters.schedule||Boolean(item.scheduledStart)===(filters.schedule==='timer')));
   if(filters.sort==='size')items.sort((a,b)=>(batchModels[b.id].ounces??0)-(batchModels[a.id].ounces??0));
   const entries = items.map(item=>({item,match:target?assessBatch(batchModels[item.id].ounces,target.total):null}));
@@ -196,8 +195,10 @@ function Results({target, filters, setFilters, reset, heading, selection, onComp
 }
 
 function BatchComparison({plan,selection}){
-  const selected = selection.map(findMachine).filter(item=>item&&Object.hasOwn(batchModels,item.id));
-  const compared = selected.length>=2?selected:models.slice(0,4);
+  const inventory=useInventory();
+  const selected = selection.map(findMachine).filter(item=>item&&inventory.has(item.id)&&Object.hasOwn(batchModels,item.id));
+  const compared = selected.length>=2?selected:models.filter(item=>inventory.has(item.id)).slice(0,4);
+  if(compared.length<2)return null;
   const pour = plan?.pour??defaultServings.pour;
   const comparison = {
     title:'Compare Coffee Makers Side by Side',intro:'See the carafe, batch options, and everyday trade-offs together.',
@@ -225,7 +226,7 @@ const carafes = [
     'Take the insulated pot to the table. Check whether the lid comes apart and how easy it is to rinse.'],
 ];
 const questions = [
-  ['Does a 12-cup coffee maker fill 12 mugs?','Mug size determines how many you can fill. The OXO Brew 12-Cup is rated for 60 fl oz, enough on paper for six 10 fl oz pours.'],
+  ['Does a 12-cup coffee maker fill 12 mugs?','Mug size determines how many you can fill. A pot rated for 60 fl oz holds enough on paper for six 10 fl oz pours.'],
   ['What size coffee maker do I need for four people?','If each person wants one 10 fl oz mug, plan for 40 fl oz. Two mugs each brings the total to 80 fl oz, so check whether you need to brew a second batch.'],
   ['Can I brew a smaller batch in a large coffee maker?','Some machines have a small-batch button, a half-pot mode, or a separate mug mode. Check the model’s minimum and which basket it uses for small batches.'],
   ['Should I choose a glass or thermal coffee pot?','Glass makes it easy to see how much is left. An insulated pot is handy if people pour at different times or you want to carry the coffee to the table.'],
@@ -287,6 +288,7 @@ function BuyingGuide({onCarafe}){
 }
 
 export function SharingPot({selection,onCompare}){
+  const inventory=useInventory();
   const [target,setTarget] = useState(null);
   const [plan,setPlan] = useState(defaultServings);
   const [filters,setFilters] = useState(defaultFilters);
@@ -299,9 +301,11 @@ export function SharingPot({selection,onCompare}){
     <Hero onPlanChange={setPlan} onSubmit={value=>{setTarget(value);focusResults()}}/>
     <section className="buying-section">
       <div className="buying-width">
-        <div className="buying-heading"><h2>Top Picks for a Shared Pot</h2><p>Three ways to make enough coffee for the table.</p></div>
-        <div className="buying-grid">{picks.map((pick,index)=>{
-          const item = models[index];
+        <div className="buying-heading"><h2>Top Picks for a Shared Pot</h2><p>Ways to make enough coffee for the table.</p></div>
+        {!picks.some(([id])=>inventory.has(id))&&<p>Prices are being refreshed. Use the capacity guide below.</p>}
+        <div className="buying-grid">{picks.map(([id,...pick])=>{
+          const item = inventory.get(id)?.item;
+          if(!item)return null;
           return <BatchCard key={item.id} item={item} pick={pick} selected={selection.includes(item.id)} onCompare={onCompare}/>;
         })}</div>
       </div>

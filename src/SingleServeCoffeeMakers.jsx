@@ -30,9 +30,6 @@ const picks = [
   ['ninja-pb051','Ninja Pods & Grounds','Two brewing formats','For pods and grounds',
     'Switch between a pod and a basket of ground coffee.',
     'The larger presets are available when you brew with grounds.'],
-  ['moccamaster-cup-one','Moccamaster Cup-One','Ground coffee','For filter coffee without pods',
-    'Brew a single mug from your own coffee and a paper filter.',
-    'Add fresh water and a filter for each brew.'],
 ].map(([id,shortName,fit,label,reason,note])=>({
   id,shortName,fit,label,reason,note,illustration:illustration(findMachine(id)),
 }));
@@ -108,7 +105,7 @@ const config = {
     title:'Compare the Top Picks',
     intro:'Check what goes in, how much goes in your cup, and what needs cleaning.',
     illustration,
-    swipe:'Scroll across the table to see all three machines.',
+    swipe:'Scroll across the table to see both brewers.',
     rows:[
       ['Coffee format',brewFormat],
       ['Brew sizes',servingSizes],
@@ -123,7 +120,7 @@ const config = {
   catalog:{
     type:'Single serve',plural:'single-serve coffee makers',title:'Browse All Single-Serve Coffee Makers',
     intro:'Filter by your coffee and the amount you usually brew.',
-    example:'AeroPress, Ninja, Cup-One',pageSize:4,illustration,facts,
+    example:'AeroPress, Ninja',pageSize:4,illustration,facts,
     highlights:singleServeOrder.map(id=>{
       const item = findMachine(id);
       return [id,item.name,item.grind];
@@ -156,7 +153,7 @@ const config = {
     faqTitle:'Single-Serve Coffee Maker FAQs',
     faqs:[
       ['Can I use one brand of capsule in another machine?','Check the format printed on the brewer and the capsule box. K-Cups, Nespresso Original, and Nespresso Vertuo are separate systems. Look for a specific compatibility statement before buying supplies.'],
-      ['Can I brew one cup with ground coffee?','Yes. The Moccamaster Cup-One uses ground coffee and a paper filter. The Ninja handles grounds with an included filter. With a K-Cup brewer, check whether the exact model supports a separate reusable filter.'],
+      ['Can I brew one cup with ground coffee?','Yes. The AeroPress Original uses ground coffee and a filter. The Ninja handles grounds with an included filter. With a K-Cup brewer, check whether the exact model supports a separate reusable filter.'],
       ['How do I know whether my travel mug will fit?','Measure the mug and compare it with the listed clearance. Some machines fit taller mugs only with the drip tray removed. Check the serving size too, since clearance and brew volume are separate.'],
       ['Which single-serve brewer suits several cups a day?','A larger removable tank can reduce refills. If you often serve several people in one round, compare a batch-capable drip brewer as well.',
         'Browse drip coffee makers',dripGuidePath],

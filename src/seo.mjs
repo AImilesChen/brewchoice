@@ -1,4 +1,6 @@
-import {productMetadata} from './product-market.mjs';
+import {collections} from './collections.mjs';
+import {dealInventory} from './deals.mjs';
+import {productMetadata,buildQuotes} from './product-market.mjs';
 import {guidesById} from './product-guides.mjs';
 import {brandSummaries, categories, compactKitchenOrder, compactKitchenPath, dripGuidePath, espressoGuidePath, findMachine, singleServeGuidePath, singleServeOrder, slug} from './catalog.mjs';
 import {guidePages,stories,handbook} from './guide-library.mjs';
@@ -9,6 +11,7 @@ import {batchModelOrder, sharingPotPath} from './batch-capacity.mjs';
 
 export const productionOrigin = 'https://brewchoice.cc';
 
+const listed=new Set(dealInventory(buildQuotes(Date.now())).map(row=>row.item.id));
 const buyingCategoryData = (path, breadcrumb, name, modelIds) => ({
   '@context':'https://schema.org',
   '@graph':[
@@ -21,7 +24,7 @@ const buyingCategoryData = (path, breadcrumb, name, modelIds) => ({
     {
       '@type':'ItemList',
       name,
-      itemListElement:modelIds.map((id,index)=>({
+      itemListElement:modelIds.filter(id=>listed.has(id)).map((id,index)=>({
         '@type':'ListItem',position:index+1,name:findMachine(id).name,url:productionOrigin+'/machines/'+id+'/',
       })),
     },
@@ -104,6 +107,7 @@ export const searchPages = new Map([
   ...brandSummaries.map(([brand, description]) => ['/brands/' + slug(brand) + '/', [brand + ' Coffee Makers', description]]),
   ...Object.keys(guidesById).map(id=>['/machines/'+id+'/',productMetadata(findMachine(id))]),
   ...guidePages.map(row=>[row.path,[row.seo,row.description]]),
+  ...Object.entries(collections).map(([path,g])=>[path,[g.title,g.description]]),
   ...homepageTools.map(id => ['/tools/' + id + '/', [toolName(id), toolConfigs[id]?.desc ??
     'Enter your coffee maker dimensions and available counter space. Check width, depth and clearance to open the lid.']]),
 ]);

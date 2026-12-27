@@ -1,5 +1,7 @@
 ---
 import { buildQuotes } from '../product-market.mjs';
+import CollectionReading from '../CollectionReading.astro';
+import {collections} from '../collections.mjs';
 import BudgetReading from '../BudgetReading.astro';
 import {budgetGuidePath} from '../shopping.mjs';
 import BestReading from '../BestReading.astro';
@@ -24,7 +26,8 @@ const title = heading ? heading + ' | BrewChoice' : 'BrewChoice';
 const comparing = path.startsWith('/compare/');
 const best = path === '/best/';
 const budget = path === budgetGuidePath;
-const directory = budget || best || path === '/machines/' || path === '/deals/' || path === '/finder/' || comparing;
+const collection=collections[path];
+const directory = !!collection || budget || best || path === '/machines/' || path === '/deals/' || path === '/finder/' || comparing;
 const guide=guideByPath.get(path);
 const prose=import.meta.glob('../guide-library/*.md',{eager:true,query:'?raw',import:'default'});
 const guideMinutes=guide&&Object.fromEntries(guidePages.map(row=>{
@@ -35,14 +38,14 @@ const shareImage = budget ? "/assets/models/oxo-brew-8-cup.webp" : best ? "/asse
 const config = {
   guideMinutes,
   year: new Date().getUTCFullYear(),
-  priceSnapshotAt: (directory || model) ? Date.now() : null,
+  priceSnapshotAt: Date.now(),
   origin: productionOrigin,
   ownerName: import.meta.env.PUBLIC_OPERATOR_NAME?.trim() || '',
   contactEmail: import.meta.env.PUBLIC_CONTACT_EMAIL?.trim() || '',
   effectiveDate: import.meta.env.PUBLIC_POLICY_EFFECTIVE_DATE || '',
 };
 // Include comparison-table prices when protecting an old static file before hydration.
-const expires = (directory || model) ? Math.min(...buildQuotes(config.priceSnapshotAt).map(priceExpiry)) : Infinity;
+const expires = Math.min(...buildQuotes(config.priceSnapshotAt).map(priceExpiry));
 ---
 <!doctype html>
 <html lang="en">
@@ -76,5 +79,5 @@ const expires = (directory || model) ? Math.min(...buildQuotes(config.priceSnaps
     {(path === '/' || path === '/machines/keurig-k-slim/') &&
       <script is:inline id="skimlinks-install" type="text/plain" src="https://s.skimresources.com/js/314617X1803428.skimlinks.js"></script>}
   </head>
-  <body><App path={path} config={config} client:load>{budget ? <BudgetReading/> : best ? <BestReading/> : guide ? <GuideReading row={guide}/> : comparing && metadata ? <ComparisonGuide path={path}/> : path === '/deals/' ? <DealGuide/> : path === '/finder/' ? <FinderGuide/> : null}</App></body>
+  <body><App path={path} config={config} client:load>{collection ? <CollectionReading guide={collection}/> : budget ? <BudgetReading/> : best ? <BestReading/> : guide ? <GuideReading row={guide}/> : comparing && metadata ? <ComparisonGuide path={path}/> : path === '/deals/' ? <DealGuide/> : path === '/finder/' ? <FinderGuide/> : null}</App></body>
 </html>

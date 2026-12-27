@@ -36,6 +36,21 @@ export function reviewThreshold(entries){
   return amounts.length>=minimumStores?amounts[Math.floor(amounts.length/2)]*.65:0;
 }
 
+// Recommendation surfaces use the same checked price. The complete offer
+// table and price history retain the raw low, including any flagged offer.
+export function recommendationPrice(prices){
+ const threshold=reviewThreshold(prices);
+ return prices.find(p=>p.price>=threshold);
+}
+
+export function shoppingOffers(row,store='',min='',under=''){
+ if(!row)return [];
+ const offers=store?row.prices.filter(p=>p.store===store):row.prices;
+ const price=store?offers[0]:row.price;
+ if(!price||(min&&price.price<Number(min))||(under&&price.price>=Number(under)))return [];
+ return [price,...offers.filter(p=>p!==price)];
+}
+
 export function priceSummary(entries,order='item'){
   const result=orderOffers(entries,order);
   const {prices,low}=result;

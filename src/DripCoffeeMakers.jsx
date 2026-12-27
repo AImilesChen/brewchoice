@@ -10,21 +10,19 @@ const recommendations = [
     reason:'Brew straight into a mug or switch to the thermal carafe for a full pot.',
   },
   {
-    id:'cuisinart-dcc-3400nas', illustration:'/assets/budget-thermal-drip.webp', shortName:'Cuisinart 12-Cup', fit:'Scheduled brew', label:'Coffee on a schedule',
-    reason:'Set a start time the night before and serve from an insulated pot in the morning.',
+    id:'cuisinart-dcc-3200nas', illustration:'/assets/budget-thermal-drip.webp', shortName:'Cuisinart 14-Cup', fit:'Scheduled brew', label:'Coffee on a schedule',
+    reason:'Set a start time the night before and check the remaining coffee through the glass pot in the morning.',
     note:'Check for room to open the top under a cabinet.',
   },
   {
-    id:'moccamaster-kbgv-select', illustration:'/assets/drip.webp', shortName:'Moccamaster KBGV Select', fit:'Glass carafe', label:'A glass pot to share',
-    reason:'Brew a half or full pot and see how much coffee is left in the glass carafe.',
-    note:'Start brewing manually when you’re ready.',
+    id:'fellow-aiden', shortName:'Fellow Aiden', fit:'Thermal carafe', label:'Adjustable brew profiles',
+    reason:'Dial in a brew profile and share a thermal pot at the table.',
+    note:'Match the filter and basket to the batch size.',
   },
 ];
 
 const catalogHighlights = [
-  ['fellow-aiden', 'Fellow Aiden Precision', 'Thermal carafe · Adjustable brew profiles'],
   ['breville-luxe-brewer-glass', 'Breville Luxe Brewer Glass', 'Glass carafe · Programmable start'],
-  ['moccamaster-kbgt', 'Moccamaster KBGT', 'Thermal carafe · 1.25 L capacity'],
 ];
 const brands = [...new Set(machines.filter(item=>item.type==='Drip').map(item=>item.brand))].sort();
 
@@ -34,8 +32,7 @@ const previewPhotos = import.meta.env.DEV
   : {};
 const previewNames = {
   'oxo-brew-8-cup':'oxo-8',
-  'cuisinart-dcc-3400nas':'cuisinart',
-  'moccamaster-kbgv-select':'moccamaster',
+  'cuisinart-dcc-3200nas':'cuisinart',
   'fellow-aiden':'fellow',
   'breville-luxe-brewer-glass':'breville',
   'moccamaster-kbgt':'kbgt',
@@ -69,8 +66,8 @@ function startType(item){
 const comparisonRows = [
   ['Small-batch option', item=>item.single?'One mug':item.smallBatch, 'oxo-brew-8-cup'],
   ['Rated capacity', item=>item.capacity?.replace(' manufacturer','').replace(' glass carafe','')],
-  ['Carafe type', item=>item.warmingPlate&&item.carafe==='Glass'?'Glass and warming plate':item.carafe, 'moccamaster-kbgv-select'],
-  ['Scheduled start', startType, 'cuisinart-dcc-3400nas'],
+  ['Carafe type', item=>item.warmingPlate&&item.carafe==='Glass'?'Glass and warming plate':item.carafe, 'cuisinart-dcc-3200nas'],
+  ['Scheduled start', startType, 'cuisinart-dcc-3200nas'],
   ['Width × depth × height', item=>[item.width,item.depth,item.height].every(Number.isFinite)
     ? [item.width,item.depth,item.height].join(' × ')+' in' : null],
 ];
@@ -90,7 +87,7 @@ const config = {
   picks:recommendations,
   photo:id=>previewPhotos['../docs/ui/previews/drip-picks-v1/photos/'+previewNames[id]+'.webp'],
   comparison:{
-    title:'Compare the Three Picks',
+    title:'Compare the Picks',
     intro:'See how much each machine brews, when it starts, and what fits your counter.',
     rows:comparisonRows,
     note:'Cup ratings follow each manufacturer. To compare serving sizes, check fluid ounces and measure your usual mug.',

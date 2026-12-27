@@ -1,17 +1,20 @@
+import {dealInventory} from './deals.mjs';
 import React,{useState,useId} from 'react';
 import {MagnifyingGlass} from '@phosphor-icons/react';
-import {directoryInventory,filterDirectory,matchingStore} from './machine-directory.mjs';
-import {merchantOptions,machines} from './catalog.mjs';
+import {filterDirectory,matchingStore} from './machine-directory.mjs';
+import {merchantOptions} from './catalog.mjs';
 import {machinePath} from './cards.jsx';
 import {A} from './ui.jsx';
 import {dollars} from './pricing.mjs';
+import {useInventory} from './Storefront.jsx';
 import {priceSummary} from './product-market.mjs';
 
-export const searchStore=query=>matchingStore(query,directoryInventory());
-export const searchDirectory=query=>filterDirectory(directoryInventory(),{q:query}).map(row=>row.item);
+export const searchStore=query=>matchingStore(query,dealInventory());
+export const searchDirectory=query=>filterDirectory(dealInventory(),{q:query}).map(row=>row.item);
 
 export function ModelSearch({value,onChange,onSearch,home=false}){
  const [text,setText]=useState('');
+ const inventory=useInventory();
  const query=value??text;
  const [open,setOpen]=useState(false);
  const [index,setIndex]=useState(-1);
@@ -41,7 +44,8 @@ export function ModelSearch({value,onChange,onSearch,home=false}){
   <button className="button primary" type="submit">{!home&&<MagnifyingGlass size={18}/>}Search</button>
   <div className="suggestions" role="listbox" id={id} aria-label="Suggested machines" hidden={!suggestions.length}>
     {suggestions.map((m,i)=>{
-     const q=merchantOptions(m.id).find(x=>x.price!=null&&(!store||x.store===store));
+     const row=inventory.get(m.id);
+     const q=store?row?.prices.find(x=>x.store===store):row?.price;
      return <A key={m.id} id={id+i} to={target(m)} role="option" aria-selected={i===index} tabIndex={-1}
       onMouseDown={e=>e.preventDefault()}>{m.image&&<img className="suggest-photo" src={m.image} alt=""/>}<span><b>{m.name}</b><small>{m.model}{q?' · '+q.store:store?' · '+store:''}</small></span>
       <strong>{q?(store?'':'From ')+'$'+q.price.toFixed(2):'Details →'}</strong></A>
@@ -57,7 +61,7 @@ export function PriceBoard({active,short=false}){
  const [channel,setChannel]=useState('');
  const available=active.some(x=>x.platform==='Amazon');
  const source=available?channel:'';
- const rows=machines.map(item=>{
+ const rows=dealInventory(active).map(({item})=>{
    const {prices,low,next,ties:best}=priceSummary(merchantOptions(item.id,{quotes:active}));
    const amazon=prices.filter(x=>x.platform==='Amazon');
    return {item,prices,low,spread:next??0,best,amazon};

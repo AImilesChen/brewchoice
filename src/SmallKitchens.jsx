@@ -1,9 +1,10 @@
+import {useInventory,StoreLink} from './Storefront.jsx';
 import React, {useRef, useState} from 'react';
 import {ArrowDown, ArrowRight} from '@phosphor-icons/react';
-import {BuyingLink, BuyingModelPhoto, CardOffer, Comparison} from './BuyingCategory.jsx';
+import {BuyingLink, BuyingModelPhoto, Comparison} from './BuyingCategory.jsx';
 import {A, Button, CompareToggle} from './ui.jsx';
-import {compactKitchenOrder, findMachine, merchantOptions} from './catalog.mjs';
-import {CardShop, guidePath, machinePath} from './cards.jsx';
+import {compactKitchenOrder, findMachine} from './catalog.mjs';
+import {guidePath, machinePath} from './cards.jsx';
 import {pairPath} from './compare.mjs';
 import {catalogClearance, counterFitLink, fitDimensions, formatDimension, INCH_TO_CM, positiveMeasurement} from './kitchen-fit.mjs';
 import './small-kitchens.css';
@@ -34,14 +35,14 @@ const modelNotes = {
   'cuisinart-dcc-3200nas':'Check clearance above the lid and in front of the glass carafe.',
   'cuisinart-dcc-3400nas':'Check clearance above the lid and in front of the thermal carafe.',
 };
-const picks = [
+const featuredPicks = [
   ['ninja-pb051','For a single mug','Brew pods or grounds on a 7.36 in wide base.'],
   ['oxo-brew-8-cup','For a shallow counter','Make a mug or a pot of filter coffee from a 10.5 in deep brewer.'],
   ['breville-bambino-plus','For espresso on a small counter','A compact portafilter machine with automatic milk steaming.'],
 ].map(([id,label,reason])=>({item:findMachine(id),label,reason,shortName:findMachine(id).name}));
 const comparison = {
   title:'Compare Size and Clearance',intro:'See what fits on the counter and what needs room as you brew.',
-  illustration,swipe:'Scroll across the table to see all three machines.',
+  illustration,swipe:'Scroll across the table to see the selected machines.',
   rows:[
     ...fitDimensions.map(([axis,label])=>[axis==='height'?'Body height':label,item=>item[axis]+' in']),
     ['Operating height',item=>item.openHeight?item.openHeight+' in with handle open':
@@ -163,12 +164,10 @@ function Hero(props){
 
 function CompactPick({pick,selected,onCompare}){
   const {item,label,reason} = pick;
-  const merchant = merchantOptions(item.id)[0];
   const details = machinePath(item.id);
-  const sponsored = merchant?.affiliate?'sponsored nofollow':undefined;
   return <article className="buying-card buying-pick">
     <BuyingModelPhoto featured item={item} preview={photo(item.id)} illustration={illustration(item)}
-      href={merchant?.url??details} sponsored={sponsored}
+      href={details}
       controls={<CompareToggle item={item} selected={selected} onCompare={onCompare}/>}/>
     <div className="buying-pick-copy">
       <p className="buying-fit">{label}</p><h3><A className="card-model-link" to={details}>{item.name}</A></h3><p className="buying-reason">{reason}</p>
@@ -178,8 +177,7 @@ function CompactPick({pick,selected,onCompare}){
       <p className="buying-note"><strong>Keep in mind</strong> {item.openHeight
         ? 'The handle reaches '+item.openHeight+' in when open. Check depth and room to refill the rear tank.'
         : modelNotes[item.id]}</p>
-      <CardOffer merchant={merchant}/>
-      {merchant&&<div className="buying-actions"><CardShop item={item} merchant={merchant}/></div>}
+      <StoreLink item={item}/>
     </div>
   </article>;
 }
@@ -205,12 +203,10 @@ function FitDetails({fit,unit,item}){
 }
 
 function ResultCard({item,fit,space,unit,selected,onCompare}){
-  const merchant = merchantOptions(item.id)[0];
   const details = machinePath(item.id);
-  const sponsored = merchant?.affiliate?'sponsored nofollow':undefined;
   return <article className="compact-result-card">
     <BuyingModelPhoto item={item} preview={photo(item.id)} illustration={illustration(item)}
-      href={merchant?.url??details} sponsored={sponsored}
+      href={details}
       controls={<CompareToggle item={item} selected={selected} onCompare={onCompare}/>}/>
     <div className="compact-result-copy">
       <h4><A className="card-model-link" to={details}>{item.name}</A></h4>
@@ -221,8 +217,7 @@ function ResultCard({item,fit,space,unit,selected,onCompare}){
       }).join(' × ')} {unit} W × D × H</p>
       {fit?<FitDetails fit={fit} item={item} unit={unit}/>:<p>{item.type} · {item.capacity}</p>}
       <BuyingLink className="buying-link compact-fit-link" to={counterFitLink(item.id,space,unit)}>Check fit</BuyingLink>
-      <CardOffer merchant={merchant}/>
-      {merchant&&<div className="buying-actions"><CardShop item={item} merchant={merchant}/></div>}
+      <StoreLink item={item}/>
     </div>
   </article>;
 }
@@ -230,7 +225,8 @@ function ResultCard({item,fit,space,unit,selected,onCompare}){
 function FitResults({space,unit,heading,onEdit,onClear,selection,onCompare}){
   const [style,setStyle] = useState('');
   const [sort,setSort] = useState('');
-  const items = models.filter(item=>!style||item.type===style);
+  const inventory=useInventory();
+  const items = models.filter(item=>inventory.has(item.id)&&(!style||item.type===style));
   if(sort)items.sort((a,b)=>a[sort]-b[sort]);
   const entries = items.map(item=>({item,fit:space?catalogClearance(space,item):null}));
   const groups = space?[
@@ -280,8 +276,8 @@ const measuringGuide = [
   ['Measure with the lid open','Measure from the counter to the underside of the cabinet. Compare that with the machine’s height in use, including room to lift out the tank or brew basket.'],
 ];
 const alternatives = [
-  ['Pour-over','A Hario V60 stores in a cupboard. Set it over a mug and use a separate kettle.','See the V60','/machines/hario-v60-ceramic-02/','v60','pour-over'],
-  ['French press','The Fellow Clara can go away after brewing. Leave room to lift the plunger.','See the Clara','/machines/fellow-clara-french-press/','clara','press'],
+  ['Pour-over','A small dripper stores in a cupboard. Set it over a mug and use a separate kettle.','Choose a dripper','/best/pour-over-brewers/','v60','pour-over'],
+  ['French press','A compact press can go away after brewing. Leave room to lift the plunger.','Choose a press','/best/french-presses/','clara','press'],
   ['Refrigerator cold brew','Use fridge shelf space. Measure room to lift out a pitcher’s filter.','Browse cold brew makers','/best/cold-brew-makers/','mizudashi','cold-brew'],
 ];
 const answers = [
@@ -334,6 +330,8 @@ function BuyingAdvice(){
 }
 
 export function SmallKitchens({selection,onCompare}){
+  const inventory=useInventory();
+  const picks=featuredPicks.filter(pick=>inventory.has(pick.item.id));
   const [unit,setUnit] = useState('in');
   const [space,setSpace] = useState(null);
   const form = useRef(null);
@@ -351,12 +349,13 @@ export function SmallKitchens({selection,onCompare}){
     <Hero unit={unit} setUnit={setUnit} onSubmit={showResults} form={form}/>
     <section className="buying-section buying-picks buying-width" id="compact-kitchen-picks">
       <div className="buying-heading"><h2>Compact Picks by Brewing Style</h2></div>
+      {!picks.length&&<p>Prices are being refreshed. Use the measurements guide below.</p>}
       <div className="buying-grid">{picks.map(pick=><CompactPick key={pick.item.id} pick={pick}
         selected={selection.includes(pick.item.id)} onCompare={onCompare}/>)}</div>
     </section>
     <FitResults unit={unit} space={space} heading={heading} onEdit={editMeasurements} onClear={()=>showResults(null)}
       selection={selection} onCompare={onCompare}/>
-    <Comparison id="compact-kitchen" comparison={comparison} picks={picks} photo={photo}/>
+    {picks.length>=2&&<Comparison id="compact-kitchen" comparison={comparison} picks={picks} photo={photo}/>}
     <BuyingAdvice/>
   </div>;
 }

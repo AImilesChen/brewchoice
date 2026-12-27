@@ -1,4 +1,6 @@
-import {dollars,scopedListings} from './pricing.mjs';
+import {useInventory,Snapshot} from './Storefront.jsx';
+import {shoppingOffers} from './product-market.mjs';
+import {dollars} from './pricing.mjs';
 import {PriceHistory,useTimeline} from './PriceHistory.jsx';
 import {priceSummary,reviewThreshold} from './product-market.mjs';
 import {bodyLabel} from './kitchen-fit.mjs';
@@ -30,11 +32,13 @@ export function CardShop({item,merchant,options=merchantOptions(item.id)}){
  </Button>;
 }
 export function ProductCard({item,selected,onCompare,reason,store='',minPrice='',under=''}) {
- const options=scopedListings(merchantOptions(item.id),store,minPrice,under);
+ const row=useInventory().get(item.id);
+ const snapshot=React.useContext(Snapshot);
+ const options=shoppingOffers(row,store,minPrice,under);
  const merchant=options[0];
  const tied=options.filter(x=>x.price===merchant?.price).length;
  const destination=machinePath(item.id);
- return <article className="product-card">
+ return <article className="product-card" data-snapshot={snapshot||undefined}>
   <div className="card-media">
    {item.image&&<A to={destination} aria-label={'View '+item.name} className="card-image"><img src={item.image} alt={item.name} loading="lazy"/></A>}
    <div className="card-choices"><CompareToggle item={item} selected={selected} onCompare={onCompare}/></div>
@@ -44,7 +48,9 @@ export function ProductCard({item,selected,onCompare,reason,store='',minPrice=''
    <h3><A className="card-model-link" to={machinePath(item.id)}>{item.name}</A></h3>
    <div className="model-facts"><span>{item.model}</span>{item.width&&<span>{bodyLabel(item,'width')} wide</span>}</div>
    <p>{item.detail}</p>
-   {merchant&&<p className="small card-stores">{merchant.price!=null?'Lowest at '+(tied>1?tied+' sellers':merchant.store):options.map(x=>x.store).join(' · ')}</p>}
+   {merchant&&<p className="small card-stores">{merchant.price!=null?'At '+(tied>1?tied+' sellers':merchant.store):options.map(x=>x.store).join(' · ')}</p>}
+   {!row&&<p className="small">Specifications only · Prices unavailable</p>}
+   {row?.flagged&&!store&&<p className="small card-stores">Verify lower offer · {dollars(row.low)}</p>}
    {reason&&<p className="small"><strong>Why it matches</strong> {reason}</p>}
    {item.checks?.map(check=><p key={check} className="small">{check}</p>)}
    {merchant?.affiliate&&<p className="small">Affiliate link. We may earn a commission.</p>}
@@ -148,7 +154,7 @@ export function MerchantLinks({item,active,variant,now,aside}){
   {active.some(skimlinksPilot)&&<p className="disclosure">We may earn a commission on eligible Walmart purchases. <A to="#affiliate-preferences">Affiliate tracking preferences</A></p>}
   {prices.length>0?<div className="pd-low">
    <b>{dollars(low)}</b><strong>{ties.length>1?'at '+ties.length+' sellers':'at '+ties[0].store}</strong>
-   <small>{prices.length} {prices.length===1?'seller':'sellers'}{next!=null?' · '+dollars(next)+' below the next offer':''}{order==='total'?' · Known shipping only':''}</small>
+   <small>{prices.length} {prices.length===1?'seller':'sellers'}{ties[0].price<threshold?' · Verify unusually low price':next!=null?' · '+dollars(next)+' below the next offer':''}{order==='total'?' · Known shipping only':''}</small>
   </div>:<p>{other.length?'Check availability directly with the store.':'No current prices for this version.'}</p>}
   <div key={order+source} className="offer-list">{groups.slice(0,3).map(group)}
    {remaining>0&&<details className="pd-more"><summary>Show {remaining} more {remaining===1?'seller':'sellers'}</summary>

@@ -21,9 +21,9 @@ function Listing({row,selected,onCompare,priority}){
  const {item:m,amount,prices,ties,fromStore}=row;
  const path=machinePath(m.id);
  const title=m.id==='ninja-pb051'?'Ninja Pods & Grounds':m.name;
- const seller=fromStore||prices[0];
+ const seller=row.shown;
  const [failed,setFailed]=useState(false);
- const priceLabel=seller?'at '+seller.store+(!fromStore&&ties>1?' + '+(ties-1)+' more':''):'';
+ const priceLabel=seller?'at '+(seller.platform||seller.store)+(!fromStore&&ties>1?' + '+(ties-1)+' more':''):'';
  return <article className="dir-product">
   <A className="dir-photo" to={path} aria-label={'View '+m.name}>
    {failed?<span>{m.brand} · {m.model}</span>:<img src={m.image} alt={m.name} width="320" height="200" loading={priority?'eager':'lazy'} onError={()=>setFailed(true)}/>}
@@ -33,7 +33,7 @@ function Listing({row,selected,onCompare,priority}){
    <h3><A to={path}>{title}</A></h3>
    <p>{highlight(m)}</p>
   </div>
-  {amount!=null&&<div className="dir-price"><b>{dollars(amount)}</b><span>{priceLabel}</span></div>}
+  {amount!=null&&<div className="dir-price"><b>{dollars(amount)}</b><span>{priceLabel}</span>{!fromStore&&row.low<amount&&<small>Verify lower offer · {dollars(row.low)}</small>}</div>}
   <div className="dir-actions">
    <Button to={path+(prices.length?'#stores':'')} aria-label={prices.length?'View '+prices.length+' prices for '+m.name:'View details for '+m.name}>
     {prices.length?'View '+prices.length+' prices':'View details'} <ArrowRight aria-hidden="true" size={16}/>
@@ -52,7 +52,7 @@ function ExtraFilters({inventory,params,apply,hasPrices,number}){
  const brands=[...new Set(inventory.map(r=>r.item.brand))].sort();
  const shops=directoryStores(inventory);
  const valid=!draft.minPrice||!draft.under||Number(draft.minPrice)<Number(draft.under);
- const count=valid?filterDirectory(inventory,draft).length:0;
+ const count=valid?filterDirectory(inventory,draft,{recommend:true}).length:0;
  const select=(key,name,values)=><label>{name}
   <select value={draft[key]||''} onChange={e=>merge(key,e.target.value)}>
    <option value="">Any</option>{values.map(([key,value])=><option key={key} value={key}>{value}</option>)}
@@ -155,7 +155,7 @@ export function MachineDirectory({selection,onCompare,snapshotAt,origin}){
  }
  const inventory=directoryInventory(snapshotAt?buildQuotes(snapshotAt):activeOffers());
  const hasPrices=inventory.some(x=>x.prices.length);
- const results=filterDirectory(inventory,params);
+ const results=filterDirectory(inventory,params,{recommend:true});
  const graph=directoryGraph(results,origin);
  const pages=Math.ceil(results.length/pageSize);
  const page=Math.max(0,Math.min(requested,pages-1));

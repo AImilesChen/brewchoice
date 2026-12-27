@@ -1,3 +1,6 @@
+import {Collection} from './Collection.jsx';
+import {collections} from './collections.mjs';
+import {Storefront} from './Storefront.jsx';
 import React,{useEffect,useRef,useState} from 'react';
 import {ArrowRight,ArrowsLeftRight,CaretDown,Heart,List,MagnifyingGlass,X} from '@phosphor-icons/react';
 import '@fontsource-variable/manrope';
@@ -38,6 +41,7 @@ const browseLinks=[
  ['All coffee makers','/machines/'],
  ['Best picks','/best/'],
  ['Shop by budget',budgetGuidePath],
+ ['Brands & brewing methods','/best/#brands'],
  ['Tools','/tools/'],
 ];
 const primaryLinks=[
@@ -253,6 +257,7 @@ export default function App({path,config,children}){
  let content;
  if(path==='/')content=<Home saved={saved} onSave={onSave}/>;
  else if(path==='/best/')content=<BestPicks snapshotAt={refreshCount===0?config.priceSnapshotAt:null} origin={config.origin} selection={selection} onCompare={onCompare} saved={saved} onSave={onSave}>{children}</BestPicks>;
+ else if(collections[path])content=<Collection path={path} origin={config.origin} snapshotAt={refreshCount===0?config.priceSnapshotAt:null} selection={selection} onCompare={onCompare} saved={saved} onSave={onSave}>{children}</Collection>;
  else if(path===budgetGuidePath)content=<BudgetGuide snapshotAt={refreshCount===0?config.priceSnapshotAt:null} origin={config.origin} selection={selection} onCompare={onCompare} saved={saved} onSave={onSave}>{children}</BudgetGuide>;
  else if(path===dripGuidePath)content=<DripCoffeeMakers selection={selection} onCompare={onCompare}/>;
  else if(path===espressoGuidePath)content=<EspressoMachines selection={selection} onCompare={onCompare}/>;
@@ -275,11 +280,11 @@ export default function App({path,config,children}){
  else if(path==='/saved/')content=<Saved bookmarks={bookmarks} toggle={toggle} saved={saved.map(findMachine).filter(Boolean)} selection={selection} onCompare={onCompare} onSave={onSave} onClear={()=>setDialog(true)} savedCompare={savedCompare} onClearCompare={()=>clearList(savedCompareKey,setSavedCompare)}/>;
  else if(policyRoutes.some(id=>'/'+id+'/'===path))content=<Policy path={path} config={config}/>;
  else content=<NotFound/>;
- return <>
+ return <Storefront snapshotAt={refreshCount===0?config.priceSnapshotAt:null}>
   <a className="skip-link" href="#main">Skip to main content</a><Header path={path} saved={saved.length+bookmarks.length}/>
   <main id="main" tabIndex="-1">{message&&<p className="shell notice" role="status">{message}</p>}{content}
    {(path===affiliatePilotPath||path==='/cookies/')&&<AffiliatePreferences path={path}/>}
-  </main><Footer year={config.year} home={path==='/'||path===budgetGuidePath||path==='/best/'||path.startsWith('/machines/')||path==='/deals/'||path==='/finder/'}/>
+  </main><Footer year={config.year} home={!!collections[path]||path==='/'||path===budgetGuidePath||path==='/best/'||path.startsWith('/machines/')||path==='/deals/'||path==='/finder/'}/>
   {selection.length>0&&!path.startsWith('/compare/')&&<aside className="compare-tray" aria-label="Comparison shortlist">
     <ArrowsLeftRight className="compare-tray-icon" size={18} aria-hidden="true"/>
     <div className="compare-tray-status" role="status"><strong>{selection.length} selected</strong>
@@ -290,5 +295,5 @@ export default function App({path,config,children}){
   <dialog ref={modal} aria-labelledby="dialog-title" onClose={()=>setDialog(false)}><div className="dialog-top"><Label>Saved items</Label><IconButton label="Close dialog" onClick={()=>setDialog(false)}><X size={21}/></IconButton></div>
    <h2 id="dialog-title">Clear saved coffee makers?</h2><p>This removes the shortlist saved in this browser.</p><div className="actions"><Button onClick={()=>{clearList(savedKey,setSaved);setDialog(false)}}>Clear saved items</Button><Button kind="secondary" onClick={()=>setDialog(false)}>Keep saved items</Button></div>
   </dialog>
- </>;
+ </Storefront>;
 }

@@ -6,6 +6,7 @@ import {dollars} from './pricing.mjs';
 import {comparisonGuides,pairPath} from './compare.mjs';
 import {limits,shortlist,budgetOrder,pickGraph} from './best-picks.mjs';
 import {A,Button} from './ui.jsx';
+import {collections} from './collections.mjs';
 import './best-picks.css';
 
 const jumps=[
@@ -50,7 +51,7 @@ function Price({row}){
   {flagged&&<span className="bp-alert">Verify lower offer · {dollars(low)}</span>}
  </div>;
 }
-export function Pick({row,index,selection,onCompare,saved,onSave,budget}){
+export function Pick({row,index,selection,onCompare,saved,onSave,budget,externalReview=false}){
  const {item,profile,prices}=row;
  const selected=selection.includes(item.id),kept=saved.includes(item.id);
  const href=path(item);
@@ -72,7 +73,7 @@ export function Pick({row,index,selection,onCompare,saved,onSave,budget}){
      {selected?<Check size={16}/>:<Plus size={16}/>} Compare
    </Button>
   </div>
-  <div className="bp-more"><A to={profile.review?(budget?'/best/':'')+'#pick-'+item.id:href}>{profile.review?'Why this pick?':'See details'}</A><A to={href+'#history'}>Price history</A></div>
+  <div className="bp-more"><A to={profile.review?(budget||externalReview?'/best/':'')+'#pick-'+item.id:href}>{profile.review?'Why this pick?':'See details'}</A><A to={href+'#history'}>Price history</A></div>
  </article>;
 }
 function Budget({ranked}){
@@ -159,6 +160,9 @@ export function BestPicks({snapshotAt,origin,children,...actions}){
    <div className="bp-grid">{routines.map(([title,copy,url,action])=><article className="bp-routine" key={title}>
     <h3>{title}</h3><p>{copy}</p><A to={url}>{action} →</A>
    </article>)}</div>
+  </section>
+  <section className="bp-part" id="brands"><h2>Explore brands and brewing methods</h2>
+   <nav className="bc-collection-links" aria-label="Brand and method guides">{Object.entries(collections).map(([href,g])=><A key={href} to={href}>{g.name} →</A>)}</nav>
   </section>
   <Matchups ranked={ranked}/>
   {children}

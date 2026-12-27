@@ -1,0 +1,27 @@
+---
+import {collections} from './collections.mjs';
+const {guide}=Astro.props;
+const texts=import.meta.glob('./collection-reading/*.md',{eager:true});
+const {Content,getHeadings}=texts['./collection-reading/'+guide.key+'.md'];
+const headings=getHeadings().filter(h=>h.depth===2);
+---
+<div class="bp-reading bp-part" id="guide">
+ <aside>
+  <details open>
+   <summary>Buying guide</summary>
+   <nav aria-label="Guide sections">
+    {headings.map(h=><a href={'#'+h.slug}>{h.text}</a>)}
+    <a href="#faq">Common questions</a>
+   </nav>
+  </details>
+  <a href="#main">Back to top ↑</a>
+ </aside>
+ <div class="bp-prose bc-article"><Content/></div>
+</div>
+<section class="bp-part">
+ <h2>More coffee maker guides</h2>
+ <nav class="bc-collection-links" aria-label="Related guides">
+  {Object.values(collections).filter(g=>g.key!==guide.key).map(g=><a href={g.path}>{g.name} →</a>)}
+  <a href="/best/by-budget/">By budget →</a>
+ </nav>
+</section>

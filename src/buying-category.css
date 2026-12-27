@@ -166,3 +166,9 @@
   .buying-guide-banner img { height:172px; }
   .buying-guide-item p { font-size:16px; }
 }
+
+.storefront-link{margin-top:auto;padding-top:12px}
+.expired-prices .storefront-link[data-snapshot]{display:none}
+.buying-grid:has(> :nth-child(2):last-child){grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+
+.expired-prices .product-card[data-snapshot] :is(.card-stores,.card-actions,.history-link){display:none}

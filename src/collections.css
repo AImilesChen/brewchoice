@@ -1,0 +1,47 @@
+.bc-collection .bp-head h1{max-width:25ch;text-wrap:balance}
+.bc-shelf,.bc-planner{margin-top:34px}
+.bc-shelf .bp-note{margin:8px 0 16px}
+.bc-controls,.bc-collection-links{display:flex;gap:12px;flex-wrap:wrap}
+.bc-controls select,.bc-fields input{display:block;font:inherit;font-size:16px;min-width:0;padding:10px 12px;border:1px solid #bdac9d;border-radius:9px;background:white;color:inherit}
+.bc-controls select{width:auto}
+.bc-coverage{margin:24px 0;font-size:15px;border-left:3px solid #bda28e;padding-left:15px}
+.bc-coverage a{display:inline-block}
+.bc-planner{background:var(--bp-bg);padding:clamp(18px,2vw,32px);border-radius:18px}
+.bc-planner h2,.bc-shelf h2{font-size:clamp(24px,2vw,30px)}
+.bc-planner button{border:none;background:none;font-size:15px;cursor:pointer;padding:8px 0}
+.bc-fields{margin:20px 0 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 1.25fr;gap:20px;align-items:end}
+.bc-fields label,.bc-fields output{font-size:15px;font-weight:700}
+.bc-fields input{width:100%;margin-top:8px}
+.bc-fields output{align-self:stretch;display:grid;align-content:center;color:var(--bp-green);padding-left:20px;border-left:1px solid #cbb9a9}
+.bc-fields strong{font-size:21px;line-height:1.25;margin-top:5px}
+.bc-planner p{font-size:15px}
+.bc-article h2:not(:first-child),.bc-article #faq{margin-top:40px;padding-top:36px;border-top:1px solid var(--bp-border)}
+.bc-article h3{margin-top:26px;font-size:23px}
+.bc-article h2{font-size:clamp(27px,2.4vw,36px)}
+.bc-collection-links{margin-top:20px;gap:8px 26px}
+.bc-collection-links a{font-weight:700;color:var(--accent);padding:10px 0}
+@media(min-width:761px){
+ .bc-solo.bp-grid{display:block}
+ .bc-solo .bp-card{display:grid;grid-template-columns:35% minmax(0,1fr);column-gap:5%;padding:20px 4% 26px}
+ .bc-solo .bp-card>a{grid-column:1;grid-row:1/6;align-self:center}
+ .bc-solo .bp-card img{height:208px}
+ .bc-solo .bp-price{min-height:0}
+ .bc-solo .bp-card>:not(a){grid-column:2}
+ .bc-solo .bp-label{grid-row:1}
+ .bc-solo .bp-cta,.bc-solo .bp-more{max-width:430px}
+ .bc-solo .bp-card p{font-size:18px;max-width:46ch}
+}
+@media(max-width:1000px){.bc-fields{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){
+ .bc-fields{grid-template-columns:100%;gap:14px}
+ .bc-fields output{padding:12px 0 0;border-top:1px solid #cbb9a9;border-left:none}
+ .bc-controls{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:6px}
+ .bc-controls select{padding:10px 5px;font-size:15px}
+ .bc-shelf,.bc-planner{margin-top:24px}
+}
+
+.bc-collection .bp-duo>div{min-width:0}
+.bc-collection .bp-duo small{display:block;font-size:13px}
+.bc-collection .bp-duo span{grid-area:1/2;justify-self:center;max-width:85px}
+.bc-collection .bp-duo strong{font-size:clamp(16px,1.5vw,21px)}
+@media(max-width:420px){.bc-collection .bp-pair{padding:14px}}

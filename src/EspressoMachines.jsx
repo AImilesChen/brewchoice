@@ -81,7 +81,7 @@ const config = {
   title:'Best Espresso Machines for Home',
   intro:'Compare home espresso machines by how you grind, tamp, and steam milk.',
   pickTitle:'Espresso Machine Picks by Workflow',
-  pickIntro:'Three Breville models for different ways of making espresso at home.',
+  pickIntro:'Breville models for different ways of making espresso at home.',
   picks,photo,
   comparison:{
     title:'Compare What You Do Yourself',
