@@ -36,6 +36,7 @@ import {normalizeSelection} from './finder.mjs';
 import {budgetGuidePath} from './shopping.mjs';
 import {parseComparisonHash} from './compare.mjs';
 import {AffiliatePreferences, affiliatePilotPath} from './AffiliatePreferences.jsx';
+import {AnalyticsPreferences} from './AnalyticsPreferences.jsx';
 
 const browseLinks=[
  ['All coffee makers','/machines/'],
@@ -284,6 +285,7 @@ export default function App({path,config,children}){
   <a className="skip-link" href="#main">Skip to main content</a><Header path={path} saved={saved.length+bookmarks.length}/>
   <main id="main" tabIndex="-1">{message&&<p className="shell notice" role="status">{message}</p>}{content}
    {(path===affiliatePilotPath||path==='/cookies/')&&<AffiliatePreferences path={path}/>}
+   <AnalyticsPreferences settings={path==='/cookies/'}/>
   </main><Footer year={config.year} home={!!collections[path]||path==='/'||path===budgetGuidePath||path==='/best/'||path.startsWith('/machines/')||path==='/deals/'||path==='/finder/'}/>
   {selection.length>0&&!path.startsWith('/compare/')&&<aside className="compare-tray" aria-label="Comparison shortlist">
     <ArrowsLeftRight className="compare-tray-icon" size={18} aria-hidden="true"/>

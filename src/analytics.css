@@ -1,0 +1,22 @@
+.bc-analytics-note {
+  position:fixed;
+  z-index:12;
+  left:16px;
+  bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  background:var(--canvas);
+  border:1px solid var(--line);
+  border-radius:var(--radius-panel);
+  box-shadow:0 6px 28px #2a190e1a;
+  width:min(390px, calc(100% - 32px));
+  padding:16px 18px;
+  max-height:50vh;
+  overflow:auto;
+}
+.bc-analytics-note h2 {font-size:17px; letter-spacing:-.02em; margin-bottom:5px}
+.bc-analytics-note p {font-size:14px; line-height:1.45}
+.bc-analytics-buttons {display:flex; gap:10px; flex-wrap:wrap; margin-top:12px}
+.bc-analytics-buttons .button {font-size:14px; min-height:42px; padding:8px 14px}
+.consent-panel .bc-analytics-buttons {margin-bottom:10px}
+@media(max-width:900px) {
+  body:has(.compare-tray) .bc-analytics-note {bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+}

@@ -82,10 +82,11 @@ export function Saved({bookmarks,toggle,saved,onSave,selection,onCompare,onClear
 export function Policy({path,config}){
  const [title,...paragraphs]=policyContent(config)[path];
  return <article className="shell page reading"><StandardHead eyebrow="About and policies" title={title}/>
-  {config.effectiveDate&&['/privacy/','/terms/','/cookies/'].includes(path)&&<p className="small">Effective date: <time dateTime={config.effectiveDate}>{config.effectiveDate}</time></p>}
+  {config.effectiveDate&&['/privacy/','/terms/','/cookies/'].includes(path)&&<p className="small">Effective date: <time dateTime={config.effectiveDate}>{config.effectiveDate}</time>{path!=='/terms/'&&<> · Analytics notice updated <time dateTime="2026-12-27">December 27, 2026</time></>}</p>}
   {paragraphs.map(p=><p key={p}>{p}</p>)}
   {path==='/privacy/'&&<p><a className="text-link" href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy <ArrowRight size={16}/></a> · <A className="text-link" to="/cookies/">Cookie and local storage notice</A></p>}
   {['/privacy/','/cookies/'].includes(path)&&<p><a className="text-link" href="https://skimlinks.com/privacy-policies/">Skimlinks privacy policy <ArrowRight size={16}/></a></p>}
+  {['/privacy/','/cookies/'].includes(path)&&<p>Analytics privacy information · <a className="text-link" href="https://policies.google.com/privacy">Google</a> · <a className="text-link" href="https://privacy.microsoft.com/privacystatement">Microsoft</a> · <a className="text-link" href="https://ahrefs.com/privacy">Ahrefs</a></p>}
   {['/contact/','/privacy/'].includes(path)&&config.contactEmail&&<p><a className="text-link" href={'mailto:'+config.contactEmail}>{config.contactEmail}</a></p>}
  </article>;
 }
