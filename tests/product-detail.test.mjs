@@ -153,3 +153,84 @@ test('deal board omits unavailable inventory and keeps its own metadata',()=>{
  assert.deepEqual(readDealFilters('?q=PB051&under=NaN&sort=bad&page=-8&utm_campaign=abc'),{q:'PB051'});
  assert.deepEqual(readDealFilters('?grinder=yes&sort=gap&under=500&page=2'),{grinder:'yes',sort:'gap',under:'500',page:'2'});
 });
+
+import {finderInventory,selectMachines,alternatives,measure,changeDrink,initialProfile} from '../src/finder-selection.mjs';
+import {structuredDataByPath} from '../src/seo.mjs';
+import {comparableOffers} from '../src/coverage.mjs';
+
+const offersFor=(productId,prices)=>prices.map((price,i)=>({productId,price,store:'Store '+i,checkedAt:'2026-12-01T12:00:00Z'}));
+const quizQuotes=[
+ ...offersFor('ninja-pb051',[80.99,129.99,140.99]),
+ ...offersFor('aeropress-original',[44.95,44.95,44.95]),
+ ...offersFor('breville-bambino',[269.95,299,299.95]),
+ ...offersFor('breville-bambino-plus',[499.95,499.95,499.95]),
+ ...offersFor('oxo-brew-8-cup',[219,229,239]),
+ ...offersFor('oxo-compact-cold-brew',[39.99,39.99,39.99]),
+ ...offersFor('chemex-classic-6',[47.95,47.95,47.95])
+];
+const quiz=finderInventory(quizQuotes);
+test('Finder uses the board inventory and never falls back to incomplete or unavailable models',()=>{
+ assert.deepEqual(finderInventory([]),[]);
+ assert.equal(quiz.length,7);
+ assert.deepEqual(finderInventory(offersFor('breville-bambino',[123,130])),[]);
+ const duplicate=offersFor('breville-bambino',[123,130,130]);
+ duplicate[2].store=duplicate[1].store;
+ assert.deepEqual(finderInventory(comparableOffers(duplicate)),[]);
+ assert.deepEqual(finderInventory(offersFor('keurig-k-slim',[11,12,13])),[]);
+ assert.ok(quiz.every(m=>m.image&&m.model&&m.storeCount>=3));
+});
+
+test('Finder does not certify or rank by an outlier even without a spending limit',()=>{
+ const p={drink:'brewed',size:'single',budget:'100'};
+ const {rows,warnings}=selectMachines(quiz,p);
+ assert.deepEqual(rows.map(m=>m.id),['aeropress-original']);
+ assert.equal(warnings[0].flagged.price,80.99);
+ const other=selectMachines(quiz,{...p,budget:'',format:'pods'}).rows;
+ assert.equal(other.length,1);
+ assert.equal(other[0].verifiedPrice,129.99);
+ assert.equal(other[0].quote.store,'Store 1');
+});
+
+test('Finder respects inclusive custom maxima, exclusive presets, and hard vs preferred workflow',()=>{
+ const p={drink:'latte',size:'single',budget:'269.95'};
+ assert.equal(selectMachines(quiz,p).rows.length,0);
+ assert.equal(selectMachines(quiz,{...p,inclusive:true}).rows.length,1);
+ assert.equal(selectMachines(quiz,{...p,budget:'300',milk:'auto'}).rows.length,0);
+ assert.equal(selectMachines(quiz,{...p,budget:'500',milk:'auto'}).rows[0].id,'breville-bambino-plus');
+ assert.equal(selectMachines(quiz,{drink:'brewed',size:'pot',budget:'100',method:'auto'}).rows.length,0);
+ assert.deepEqual(selectMachines(quiz,{drink:'brewed',size:'pot',method:'easy'}).rows.map(m=>m.id),['oxo-brew-8-cup','chemex-classic-6']);
+});
+
+test('Finder measures in both units, explains one shortfall and never admits an unknown width',()=>{
+ const p={drink:'latte',size:'single',budget:'300',width:{inches:7}};
+ assert.deepEqual(selectMachines(quiz,p).rows,[]);
+ const options=alternatives(quiz,p);
+ assert.equal(options.length,1);
+ assert.equal(options[0].item.id,'breville-bambino');
+ assert.equal(measure(options[0].extra,false),0.7);
+ assert.equal(measure(options[0].extra,true),1.778);
+ assert.equal(selectMachines(quiz,{...p,width:{inches:19.558/2.54}}).rows.length,1);
+ assert.ok(!selectMachines(quiz,{drink:'brewed',width:{inches:20}}).rows.some(m=>m.id==='aeropress-original'));
+ assert.equal(alternatives(quiz,{...p,budget:'100'}).length,0);
+});
+
+test('Finder starts with diverse examples and keeps all qualifying products when only preferences change',()=>{
+ const {rows,exploring}=selectMachines(quiz,{drink:'not-sure'});
+ assert.ok(exploring);
+ assert.equal(new Set(rows.slice(0,3).map(m=>m.type)).size,3);
+ const preferred=selectMachines(quiz,{drink:'brewed',clean:true,compact:true,size:'flex'}).rows;
+ assert.equal(preferred[0].id,'oxo-brew-8-cup');
+ assert.equal(preferred.length,selectMachines(quiz,{drink:'brewed'}).rows.length);
+ assert.equal(selectMachines(quiz,{drink:'brewed',clean:true},'lowest').rows[0].id,'aeropress-original');
+});
+
+test('Finder presets map to supported answers, clearing incompatible choices when switching branches',()=>{
+ assert.deepEqual(initialProfile('?routine=family&budget=200'),{drink:'brewed',size:'pot',budget:'200'});
+ assert.deepEqual(initialProfile('?routine=constructor&budget=-1'),{});
+ const next=changeDrink({drink:'latte',milk:'auto',second:'brewed',budget:'300',size:'double'},'brewed');
+ assert.equal(next.milk,undefined);
+ assert.equal(next.size,undefined);
+ assert.equal(next.budget,'300');
+ assert.equal(next.second,'');
+ assert.equal(structuredDataByPath.get('/finder/').itemListElement.at(-1).item,productionOrigin+'/finder/');
+});

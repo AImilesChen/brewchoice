@@ -1,0 +1,76 @@
+---
+import {findMachine} from './catalog.mjs';
+const routines=[
+ ['solo','One mug before work','aeropress-original','Try a single serving',
+  'Pick up the mug you actually use. A tall travel cup may need more room under the spout than a short ceramic mug, even when both hold the same amount. A manual press like the AeroPress Original puts the coffee straight into your cup, but you need a sturdy mug and a separate source of hot water. If you usually pack lunch while coffee brews, try the automatic option in the quiz. Check the smallest serving the machine can make with your preferred grounds or pods.'],
+ ['family','A pot for the household','cuisinart-dcc-3200nas','Find a family brewer',
+  'Add the ounces everyone pours at breakfast. Three 12-ounce mugs need 36 ounces of brewed coffee before anyone asks for a refill. Check the manufacturer’s cup definition against that number. A large glass carafe makes it easy to see how much is left. If one person drinks much later, a thermal carafe can keep a portion warm away from the machine. When weekdays are quiet and weekends are busy, select “Must do both” to require a single mug and a batch from one brewer.'],
+ ['milk','Lattes and cappuccinos','breville-bambino','Explore milk drinks',
+  'Think about the step you would most like to skip. A steam wand lets you decide when to stop adding air to the milk. Automatic milk texturing removes some of that work, though you still need to clean the milk system. The Bambino is a compact example with a manual wand. If you buy whole beans, plan where the espresso grinder will sit. For two people who both want milk drinks, consider the time to prepare the second shot and clean the pitcher between drinks.'],
+ ['compact','Coffee in a small kitchen','oxo-brew-8-cup','Check my space',
+  'Look for a place where you could leave the brewer plugged in and still use the counter for breakfast. The OXO Brew 8-Cup has a seven-inch body width, but a narrow body alone cannot tell you whether it will work under your cabinets. Open the space settings and enter the tightest dimension first. Check the other two sides before ordering. A removable water tank can help under a low shelf only if you have enough space to pull it free.'],
+ ['cold','Cold brew for the week','oxo-compact-cold-brew','Find a cold brewer',
+  'Decide whether you want a cold concentrate to dilute later or a ready-to-drink batch. A concentrate brewer can take up less refrigerator space for the same number of finished drinks. Check how much the receiving carafe holds and how much water or milk you usually add. The OXO compact brewer is an example of a manual setup that needs time to steep and drain. If you want hot coffee poured over ice in a few minutes, start with brewed coffee instead.']
+];
+const faq=[
+ ['Which coffee maker should I buy for my first kitchen?', 'Start with the drink you already make or order most days. If that is a mug of black coffee, compare a small drip brewer with a manual press. For a flat white, start with an espresso machine and decide whether you want to steam milk yourself.'],
+ ['What should I choose if I have no idea where to start?', 'Select “Not sure yet” and try the hot, milky or cold option. Leave that second question open to explore different brewing styles. The examples help you choose a direction when several products meet the same broad requirements.'],
+ ['Can one machine make both a mug and a pot?', 'Some drip brewers can do both. Choose “Must do both” to require both serving modes. “Prefer both” gives those machines a boost while keeping other options available. Check whether switching modes also involves changing the basket or using a different filter.'],
+ ['Is an automatic milk system the same as a fully automatic espresso machine?', 'These features handle different tasks. A machine can texture milk automatically while leaving grinding, filling the basket and tamping to you. Choose the bean-to-cup requirement only when you need the machine to handle the espresso process as well.'],
+ ['Can I use my own grinder?', 'Yes. Choose the grinder option that reflects what you own. For espresso, confirm that your grinder has enough fine adjustments for the basket you plan to use. An existing grinder may free up more of your budget for the machine itself.'],
+ ['How accurate are the recommendations?', 'We match published product specifications with your answers and compare recently collected US offers. The results do not represent hands-on testing. Check the exact model code on the product page, particularly when two machines share a family name but use different accessories.'],
+ ['Why is the store price lower than the price used here?', 'We flag unusually low offers by comparing stores selling the same model. You can inspect a flagged listing on the price comparison page. Until checked, that offer alone cannot put a machine inside your budget. Prices and stock may change between checks.'],
+ ['Why did I get no matches?', 'A strict size, price or equipment requirement can rule out the remaining models. Review the specific limitation shown with your results. If a measurement is missing, we cannot confirm the fit. Keep any physical limit that you know is fixed.'],
+ ['How do I compare running costs?', 'Multiply the cost of a pod or the grounds for one brew by the number of drinks you make each week. Include paper filters, cleaning supplies and water filters where applicable. Use your local prices in the coffee cost calculator for a more useful estimate.'],
+ ['What should I check before ordering?', 'Open the price list for the model, then check the retailer’s final total for delivery to your address. Confirm the condition, included parts, warranty and return window. A second store with a slightly higher item price can cost less after shipping.']
+];
+---
+<div class="fq-guide">
+ <section class="fg-intro">
+  <h2>How the Coffee Maker Finder works</h2>
+  <div>
+   <p>Start with the drink you want most mornings. The coffee maker quiz uses your answer to pick the next questions. Choose a serving size and how much work you want to do. Set a budget or leave it open to see what different machines cost.</p>
+   <p>We check each machine against the requirements you set. We look for matching model numbers and recent offers from at least three stores. Preferences such as simpler cleanup can change the order of your shortlist. They won’t remove an otherwise suitable machine.</p>
+   <p>Your first few matches show a store price and a practical trade-off. Save a model for later or select two to compare side by side. If a price looks especially low, open the store list to check it before you buy. <a href="/methodology/">Read our comparison method →</a></p>
+  </div>
+ </section>
+ <section class="fg-routines">
+  <h2>Which coffee maker fits your morning?</h2>
+  <div>{routines.map(([key,title,id,cta,body])=>{
+   const item=findMachine(id);
+   return <article>
+    <a class="fg-photo" href={'/machines/'+id+'/'}>
+     <img src={item.image} alt={item.name} loading="lazy" decoding="async" width="160" height="150"/>
+     <span>{item.name}</span>
+    </a>
+    <div><h3>{title}</h3><p>{body}</p><a href={'/finder/?routine='+key}>{cta} →</a></div>
+   </article>
+  })}</div>
+ </section>
+ <section class="fg-intro">
+  <h2>What can you get for your budget?</h2>
+  <div><h3>Under $100</h3>
+   <p>Look at manual brewers if you already have a kettle. A press can make a single cup without a dedicated spot on the counter. A pour-over carafe makes more sense when you want to serve several people. Price a first pack of filters and check whether replacements are easy to buy near you. If you need an electric machine, choose automatic brewing and see which models have a current offer in range.</p>
+   <h3>Under $300</h3>
+   <p>Compare the jobs the machine handles every day. A programmable drip brewer lets you prepare a pot before you leave the house. An entry espresso machine may give you a steam wand at a similar price but still need a grinder. Imagine you have $300 for everything and need $80 for equipment. Set a custom machine maximum of $220 to leave that money available.</p>
+   <h3>Under $500 and beyond</h3>
+   <p>Consider the value of the step you want to automate. If you already own a suitable grinder, automatic milk preparation might save more time than another grinder. For a household that drinks filter coffee, check the smallest batch and the controls for brew strength before spending extra on a larger machine.</p>
+   <p>The preset buttons exclude the amount printed on them. A custom maximum includes the amount entered. Both use the listed machine price before tax and delivery. <a href="/best/by-budget/">Explore coffee makers by budget →</a></p>
+  </div>
+ </section>
+ <section class="fg-intro">
+  <h2>Will it fit under your cabinets?</h2>
+  <div><p>Measure the clear width between appliances, then measure from the backsplash to the usable front edge of the counter. For height, start at the counter surface and stop at the lowest obstruction. A cabinet lip or a light can reduce the usable space by more than you expect.</p>
+   <p>The Finder checks the published body dimensions against the sides you enter. Leave unknown measurements blank. If the top of the brewer just clears a shelf, check the space needed to open the lid, lift a tank or pour in beans. Look for a photo of the machine with the lid open or consult the manufacturer’s manual.</p>
+   <p>Leave space to move the carafe or turn a portafilter handle. A paper template on the counter can help you spot where a handle would hit the wall. <a href="/tools/kitchen-fit/">Try the Kitchen Fit Checker →</a></p>
+  </div>
+ </section>
+ <section class="fg-intro">
+  <h2>Coffee Maker Finder FAQs</h2>
+  <div>{faq.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}</div>
+ </section>
+ <nav class="fq-links" aria-label="More ways to compare">
+  <a href="/machines/">Browse coffee makers →</a><a href="/deals/">Compare prices →</a>
+  <a href="/tools/coffee-cost-calculator/">Calculate cost per cup →</a>
+ </nav>
+</div>

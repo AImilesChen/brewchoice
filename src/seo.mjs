@@ -29,6 +29,10 @@ const buyingCategoryData = (path, breadcrumb, name, modelIds) => ({
 });
 
 export const structuredDataByPath = new Map([
+  ['/finder/',{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
+    {'@type':'ListItem',position:1,name:'Home',item:productionOrigin+'/'},
+    {'@type':'ListItem',position:2,name:'Coffee Maker Finder',item:productionOrigin+'/finder/'}
+  ]}],
   [singleServeGuidePath, buyingCategoryData(singleServeGuidePath, 'Single Serve', 'Single-serve coffee makers', singleServeOrder)],
   [compactKitchenPath, buyingCategoryData(compactKitchenPath, 'Small Kitchens', 'Coffee makers for small kitchens', compactKitchenOrder)],
   [sharingPotPath, buyingCategoryData(sharingPotPath, 'A Pot to Share', 'Coffee makers for families', batchModelOrder)],
@@ -43,7 +47,7 @@ export const searchPages = new Map([
   ['/best/', ['Coffee Maker Picks by Type, Budget & Use', 'Compare coffee maker picks by brewing style, budget and space. See model trade-offs, side-by-side comparisons and practical buying tips.']],
   [budgetGuidePath, ['Best Coffee Makers by Budget', 'Find the best coffee maker for your budget. Compare U.S. price ranges, brewing styles, model features, and the cost of coffee, filters, and pods.']],
   ['/machines/', ['Compare Coffee Makers by Price, Type & Size', 'Compare coffee makers by price, brewing style and counter space. Check US store offers, compare models side by side and find one that fits your kitchen.']],
-  ['/finder/', ['Coffee Maker Finder', 'Get a coffee maker shortlist based on your drinks, budget, serving size, counter space and daily routine.']],
+  ['/finder/', ['Coffee Maker Finder Quiz – Which Coffee Maker Should I Buy?', 'Take our coffee maker quiz to match your drinks, budget and counter space with suitable models. See the trade-offs and compare US store prices.']],
   ['/deals/', ['Coffee Maker Deals & Price Comparison', 'Compare coffee maker prices across US stores. Find the lowest listed prices for espresso, drip and single-serve coffee makers and check price history.']],
   ['/compare/', ['Compare Coffee Makers Side by Side', 'Compare up to four coffee makers by capacity, coffee format, dimensions, care and ownership cost.']],
   ...comparisonGuides.map(guide=>[pairPath(guide.ids),[guide.title,guide.description]]),

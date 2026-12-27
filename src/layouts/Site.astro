@@ -1,6 +1,7 @@
 ---
 import { buildQuotes } from '../product-market.mjs';
 import App from '../App.jsx';
+import FinderGuide from '../FinderGuide.astro';
 import DealGuide from '../DealGuide.astro';
 import { priceExpiry, findMachine } from '../catalog.mjs';
 import { temuOfferPath, temuOfferTitle } from '../content.mjs';
@@ -14,7 +15,7 @@ const metadata = searchPages.get(path);
 const structuredData = structuredDataByPath.get(path);
 const heading = metadata?.[0] ?? (path === temuOfferPath ? temuOfferTitle : model ? model.name : tool);
 const title = heading ? heading + ' | BrewChoice' : 'BrewChoice';
-const directory = path === '/machines/' || path === '/deals/';
+const directory = path === '/machines/' || path === '/deals/' || path === '/finder/';
 const shareImage = directory ? '/assets/brew-hero.webp' : model?.image;
 const config = {
   year: new Date().getUTCFullYear(),
@@ -59,5 +60,5 @@ const expires = (directory || model) ? Math.min(...buildQuotes(config.priceSnaps
     {(path === '/' || path === '/machines/keurig-k-slim/') &&
       <script is:inline id="skimlinks-install" type="text/plain" src="https://s.skimresources.com/js/314617X1803428.skimlinks.js"></script>}
   </head>
-  <body><App path={path} config={config} client:load>{path === '/deals/' && <DealGuide/>}</App></body>
+  <body><App path={path} config={config} client:load>{path === '/deals/' ? <DealGuide/> : path === '/finder/' ? <FinderGuide/> : null}</App></body>
 </html>

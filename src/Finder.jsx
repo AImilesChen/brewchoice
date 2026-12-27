@@ -1,490 +1,323 @@
-import {rankedMatches} from './pricing.mjs';
+import React,{useState,useEffect,useRef} from 'react';
+import {ArrowRight,ArrowLeft,CheckCircle,Heart,SlidersHorizontal,CaretDown,WarningCircle} from '@phosphor-icons/react';
+import {A,Button,CompareToggle} from './ui.jsx';
+import {activeOffers,budgetTiers} from './catalog.mjs';
+import {machinePath} from './cards.jsx';
+import {buildQuotes} from './product-market.mjs';
+import {INCH_TO_CM,bodyRange} from './kitchen-fit.mjs';
 import {journey} from './journey.mjs';
-import React, {useEffect, useRef, useState} from 'react';
-import {ArrowLeft, ArrowRight, Heart} from '@phosphor-icons/react';
-import {A, Button, CompareToggle, SectionHead} from './ui.jsx';
-import {CardShop, machinePath} from './cards.jsx';
-import {activeOffers, budgetTiers, featured, findMachine, merchantOptions} from './catalog.mjs';
-import {matchGroups, questions} from './finder.mjs';
-import {INCH_TO_CM,bodyLabel,bodyRange} from './kitchen-fit.mjs';
-import {budgetGuidePath} from './shopping.mjs';
+import {finderInventory,selectMachines,alternatives,initialProfile,changeDrink,drinks,drinkLabel,
+ primary,isEspresso,axes,measure} from './finder-selection.mjs';
 import './finder.css';
 
-const steps = ['Drinks', 'Daily use', 'Budget', 'Kitchen & equipment'];
-const drinkOptions = [
-  ['brewed', 'Brewed coffee', 'Filter coffee, one mug or a pot.'],
-  ['espresso', 'Espresso', 'A short, concentrated shot.'],
-  ['latte', 'Latte & cappuccino', 'Espresso with milk.'],
-  ['cold-brew', 'Cold brew', 'Coffee steeped cold.'],
-  ['not-sure', 'Not sure yet', 'Explore the main brew styles.'],
-];
-const drinks = questions[0][2];
-const noPreference = 'No preference';
-const axes = ['width','depth','height'];
-const displaySize = n => Number(n.toFixed(6));
-const standardChoices = index => questions[index][2].map(value => [value, value]);
+const steps=['Drink','Routine','Budget'];
+const titles=['What do you drink most often?','How do you like to brew?','What’s your machine budget?'];
+const sizeLabels={single:'One mug',double:'Two servings',pot:'A pot to share',both:'Mug and pot',flex:'Prefer both'};
+const methodLabels={easy:'Prefer fewer steps',auto:'Automatic only',manual:'Manual only'};
+const matchReason=(m,p)=>m.benefits[0]||(
+ p.milk==='auto'?'Automatic milk texturing':p.milk==='wand'?'Steam wand for milk drinks':
+ p.format==='pods'?'Accepts K-Cup pods':p.format==='built'?'Grinds whole beans':
+ p.method==='auto'?'Automatic brewing':p.method==='manual'?'Hands-on brewing':
+ p.size==='pot'?'Makes a batch to share':p.size==='both'?'Brews a mug or a pot':
+ p.size==='single'?(isEspresso(primary(p))?'Makes a single shot':'Brews one mug'):
+ p.size==='double'?(isEspresso(primary(p))?'Makes a double shot':'Makes two servings'):
+ primary(p)==='latte'?'Espresso for milk drinks':primary(p)==='cold-brew'?'Cold brew at home':m.workflow
+);
+const money=n=>'$'+Number(n).toFixed(2);
+const unit=p=>p.cm?'cm':'in';
+const dimension=(n,p)=>measure(n,p.cm)+' '+unit(p);
+const cap=p=>(p.inclusive?'Up to $':'Under $')+p.budget;
+const label=s=>s[0].toUpperCase()+s.slice(1);
+const count=(n,word)=>n+' '+word+(n===1?'':'s');
 
-const illustratedMethod = [
-  ['scene-one-cup.webp', 'Start with what you drink', 'Tell us whether you want a quick mug, a pot to share, or espresso for milk drinks. Then choose how hands-on you want to be.'],
-  ['scene-small-kitchen.webp', 'Check what fits', 'Use your budget and counter measurements to narrow your choices. A model with a missing measurement cannot pass a size limit you enter. We flag unverified prices.'],
-  ['finder-carafes.webp', 'Compare the trade-offs', 'See why each model fits and what to check before buying. For example, a thermal carafe keeps coffee warm without a hot plate.'],
-];
-const buyingNotes = [
-  ['One cup on busy mornings', 'A pod machine keeps prep short. A small-batch drip brewer can use ground coffee. Compare the smallest serving, how the tank refills, and the cost per cup.', 'Compare single-serve coffee makers', '/best/single-serve-coffee-makers/'],
-  ['A pot for the household', 'Check the usable carafe capacity and whether the machine can brew a smaller batch. If the pot sits between cups, compare an insulated carafe with a glass carafe and hot plate.', 'Find a coffee maker for a shared pot', '/best/sharing-a-pot/'],
-  ['Lattes and cappuccinos', 'Choose automatic milk preparation for fewer steps or a steam wand for more control. Add a grinder to the budget if you buy whole beans and the machine has no built-in grinder.', 'Compare espresso machines', '/best/espresso-machines/'],
-];
-const faqs = [
-  ['Can I find the best coffee maker under $100?', 'Set a $100 ceiling. For several cups, compare drip brewers by batch size and timer. For one cup, compare compact drip and pod models. A model counts as within budget when it has a verified offer below your limit.'],
-  ['What if no machine meets my requirements?', 'Review your drink, kitchen dimensions and equipment choices. You can edit one step and keep your other answers. If prices are unavailable, check the retailer before treating a model as within budget.'],
-  ['What do I measure under my cabinets?', 'Measure the available width, depth and height. Leave room to open the lid, lift the reservoir, and remove the carafe.'],
-  ['Are recommendations based on hands-on testing?', 'Finder recommendations use published model specifications. Open a model’s details to see the manufacturer source and any specifications that still need checking.'],
-  ['Do advertised coffee maker cups equal a full mug?', 'Manufacturer cup sizes can be smaller than your mug. Compare carafe capacity in fluid ounces and check the smallest batch the machine supports.'],
-  ['How do I compare the cost of pods and ground coffee?', 'Use the same number of servings. Divide the pod pack price by its serving count, then compare the cost of ground coffee and a filter per serving. Count machine and equipment costs separately.'],
-];
-const nextReads = [
-  ['Best Coffee Makers by Budget', 'Compare brewing styles and trade-offs across five U.S. budget ranges.', budgetGuidePath],
-  ['Kitchen Fit Checker', 'Check machine dimensions and clearance before you buy.', '/tools/kitchen-fit/'],
-  ['Coffee Cost Calculator', 'Estimate the per-cup cost of coffee, pods and filters.', '/tools/coffee-cost-calculator/'],
-];
-const exampleStyles = {
-  'oxo-brew-8-cup': ['A mug or a pot', 'budget-thermal-drip.webp'],
-  'ninja-pb051': ['One cup with pods or grounds', 'single.webp'],
-  'breville-bambino-plus': ['Espresso and milk drinks', 'budget-compact-espresso.webp'],
-  'hamilton-beach-frontfill-5-cup': ['', 'budget-basic-drip.webp'],
-};
-const styleImages = {
-  Drip: 'drip.webp', Espresso: 'espresso.webp', 'Single serve': 'single.webp',
-  'Super-automatic': 'budget-bean-to-cup.webp',
-};
-const usd = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'});
-const asset = name => '/assets/' + name;
-const titleCase = name => name[0].toUpperCase() + name.slice(1);
+function Choices({title,name,items,value,change,photos=false}){
+ return <fieldset className={'fq-options'+(photos?' fq-photos':'')}>
+  <legend className={photos?'sr-only':undefined}>{title}</legend>
+  <div>{items.map(([key,text,note])=><label key={key} className="fq-option">
+   <input type="radio" name={name} aria-label={text} value={key} checked={(value||'')===key} onChange={()=>change(key)}/>
+   {photos&&key!=='not-sure'&&<img src={'/assets/finder-'+key+'.webp'} alt="" decoding="async" width="512" height="512"/>}
+   <span><strong>{text}</strong>{note&&<small>{note}</small>}</span>
+  </label>)}</div>
+ </fieldset>;
+}
 
-function Options({label, name, options, value, onChange, kind = '', invalid, errorId}) {
-  return <fieldset className={'finder-options ' + kind}>
-    <legend className={kind === 'drink-grid' ? 'sr-only' : undefined}>{label}</legend>
-    <div className="finder-choice-list">
-      {options.map(([choice, title, detail, image]) =>
-        <label className="finder-choice" key={choice}>
-          {image && <img src={asset(image)} alt="" width="512" height="512" decoding="async"/>}
-          <span className="finder-choice-copy">
-            <input type="radio" name={name} value={choice} checked={value === choice}
-              aria-invalid={invalid || undefined} aria-describedby={errorId} onChange={() => onChange(choice)}/>
-            <span><strong>{title}</strong>{detail && <span>{detail}</span>}</span>
-          </span>
-        </label>)}
+function Drink({p,set,update}){
+ const tips=['Hot filter coffee','A concentrated shot','Espresso with milk','Steeped cold'];
+ return <>
+  <Choices title="Main drink" name="drink" photos value={p.drink} change={v=>set(changeDrink(p,v))}
+   items={drinks.map((id,i)=>[id,drinkLabel(id),tips[i]])}/>
+  {p.drink&&p.drink!=='not-sure'&&<details className="fq-second" open={!!p.second||undefined}>
+   <summary>{p.second?'Also enjoy '+drinkLabel(p.second):'+ Add a second drink'}</summary>
+   <label>Second drink (optional)
+    <select value={p.second||''} onChange={e=>update('second',e.target.value)}>
+     <option value="">No second drink</option>
+     {drinks.slice(0,4).filter(d=>d!==p.drink).map(d=><option key={d} value={d}>{drinkLabel(d)}</option>)}
+    </select>
+   </label><p>This preference can move a match up the list.</p>
+  </details>}
+ </>;
+}
+
+function Routine({p,set,update}){
+ const drink=primary(p),espresso=isEspresso(drink),cold=drink==='cold-brew';
+ const choose=(name,title,items)=><Choices key={name} name={name} title={title}
+  items={[...items,['','No preference']]} value={p[name]} change={v=>update(name,v)}/>;
+ return <div className="fq-fields">
+  {p.drink==='not-sure'&&<Choices title="Which sounds best?" name="explore" value={p.explore}
+    change={v=>set({...p,explore:v,size:'',format:'',milk:'',method:''})}
+    items={[['brewed','Hot coffee'],['latte','A milky coffee'],['cold-brew','Cold brew'],['','Show different styles']]}/>}
+  {drink&&choose('size',espresso?'How many shots at a time?':cold?'How much do you brew ahead?':'How much do you brew at once?',
+   espresso?[['single','Single shot'],['double','Double shot']]:cold?[['pot','A batch to share']]:
+   [['single','One mug'],['double','Two servings'],['pot','A pot to share'],['both','Must do both','A single mug and a pot'],['flex','Prefer both']])}
+  {choose('method',espresso?'How much help do you want?':'How involved do you want to be?',
+   espresso?[['easy','Prefer fewer steps'],['manual','Hands-on control','Manual workflow only'],['auto','Bean-to-cup only','Fully automatic']]:
+    [['auto','Automatic only','Let the brewer handle it'],['manual','Manual only','I’ll do the brewing'],['easy','Prefer fewer steps']])}
+  {drink==='latte'&&<Milk p={p} update={update}/>}
+  {cold&&<p>Cold brew steeps for hours. Select automatic only if you want an automated brew cycle.</p>}
+ </div>;
+}
+function Milk({p,update}){
+ return <Choices name="milk" title="Milk preparation" value={p.milk} change={v=>update('milk',v)}
+  items={[['auto','Automatic milk'],['wand','Manual steam wand'],['separate','I have a frother'],['','No preference']]}/>;
+}
+function Advanced({p,update}){
+ const espresso=isEspresso(primary(p));
+ return <details className="fq-more" open={p.measure||undefined}>
+  <summary><SlidersHorizontal size={20}/> Space, equipment & preferences <CaretDown size={17}/></summary>
+  <div className="fq-fields">
+   <div className="fq-between"><strong>Available counter space</strong>
+    <select aria-label="Measurement units" value={unit(p)} onChange={e=>update('cm',e.target.value==='cm')}>
+     <option value="in">Inches</option><option value="cm">Centimeters</option>
+    </select></div>
+   <div className="fq-measures">{axes.map(k=><label key={k}>Max {k} ({unit(p)})
+    <input type="number" step="any" inputMode="decimal" min="0.00001" placeholder="Optional"
+     value={p[k]?(p[k].cm===!!p.cm?p[k].raw:measure(p[k].inches,p.cm)):''}
+     onChange={e=>update(k,e.target.value?{raw:e.target.value,cm:!!p.cm,inches:+e.target.value/(p.cm?INCH_TO_CM:1)}:null)}/>
+   </label>)}</div>
+   <p>Enter only what you’ve measured. Leave room for the lid and water tank. <A to="/tools/kitchen-fit/">Check clearance →</A></p>
+   <Choices title={espresso?'Grinder setup':'Coffee format'} name="format" value={p.format} change={v=>update('format',v)}
+    items={[['built','Built-in grinder required'],...(espresso?[['separate','I have a grinder']]:[['grounds','Ground coffee'],['pods','K-Cup pods']]),['','No preference']]}/>
+   {primary(p)==='espresso'&&<Milk p={p} update={update}/>}
+   {['preferGrinder','compact','clean'].map((key,i)=><label key={key} className="fq-check">
+    <input type="checkbox" checked={!!p[key]} onChange={e=>update(key,e.target.checked)}/>
+    {['Prefer a built-in grinder','Prefer a narrow body (8 inches or less)','Prefer less daily cleanup'][i]}</label>)}
+   <p>Preferences affect ranking only. <A to="/tools/coffee-cost-calculator/">Compare ongoing coffee costs →</A></p>
+  </div>
+ </details>;
+}
+function Budget({p,set,update}){
+ return <>
+  <div className="fq-tiers" role="group" aria-label="Budget presets">
+   {[...budgetTiers,''].map(v=><Button key={v} kind="secondary" aria-pressed={!p.inclusive&&String(v)===(p.budget||'')}
+    onClick={()=>set({...p,budget:String(v),inclusive:false})}>{v?'Under $'+v:'No limit'}</Button>)}
+  </div>
+  <label className="fq-amount">Custom maximum, inclusive (USD)
+   <input type="number" min="0.01" max="100000000" step="0.01" inputMode="decimal" placeholder="Up to $"
+    value={p.inclusive?p.budget:''} onChange={e=>set({...p,budget:e.target.value,inclusive:!!e.target.value})}/>
+  </label>
+  <p className="fq-note">US machine prices before tax, shipping and accessories. Unusually low offers don’t qualify on their own.</p>
+  <Advanced p={p} update={update}/>
+ </>;
+}
+
+function Feedback({inventory,rows,p}){
+ if(!inventory.length)return <p className="fq-live" role="status">No current prices. Check back after the next update.</p>;
+ const examples=rows.slice(0,3);
+ const fix=!rows.length&&alternatives(inventory,p)[0];
+ const field={format:'coffee format',size:'serving size',milk:'milk preparation',method:'brew method'};
+ return <div className="fq-live">
+  {examples.length>0&&<div aria-hidden="true">{examples.map(m=><img key={m.id} src={m.image} alt="" width="48" height="48"/>)}</div>}
+  <span role="status" aria-atomic="true">{rows.length?<>
+   <strong>{count(rows.length,'model')} {p.drink?'matched':'available'}</strong> · From {money(Math.min(...rows.map(m=>m.verifiedPrice)))}
+  </>:'No exact matches. '+(fix?'Review your '+(field[fix.key]||fix.key)+'.':'Try another combination.')}</span>
+ </div>;
+}
+
+
+function Suggestions({inventory,p,edit}){
+ const options=alternatives(inventory,p);
+ const fields={format:'coffee format',milk:'milk preparation',method:'brewing method',size:'serving size',budget:'budget'};
+ return <div className="fq-suggest">
+  {!options.length&&<p>More than one requirement may be limiting the selection. Review your drink and routine or <A to="/machines/">browse coffee makers</A>.</p>}
+  {options.map(({key,count:n,item,limit,extra})=><div key={key}>
+   <p>{axes.includes(key)?extra>0?<>{item.name} needs <b>{dimension(limit,p)} of {key}</b>, {dimension(extra,p)} more than you entered. Check your space before changing this limit.</>:
+    <>We can’t confirm the {key} of {item.name} for your space.</>:
+    key==='budget'?<>The least expensive match outside your budget is <b>{item.name} at {money(item.verifiedPrice)}</b>.</>:
+    <>Without the {fields[key]} requirement, {count(n,'model')} would qualify, including {item.name}.</>}</p>
+   <Button kind="compact" onClick={()=>edit(['method','size'].includes(key)||key==='milk'&&primary(p)==='latte'?1:2,axes.includes(key)||['milk','format'].includes(key))}>
+    Review {fields[key]||key} <ArrowRight size={15}/></Button>
+  </div>)}
+ </div>;
+}
+
+function spanSize(m,p){
+ const range=bodyRange(m,'width');
+ return range?dimension(range.max,p)+' wide':'';
+}
+function ResultCard({m,tag,p,selection,onCompare,saved,onSave}){
+ const path=machinePath(m.id);
+ const facts=[spanSize(m,p),m.milk!=='No milk system'&&m.milk,m.grind].filter(Boolean);
+ const specific=[matchReason(m,p),...m.benefits.slice(1)];
+ return <article className="fq-card">
+  <A className="fq-image" to={path} aria-label={'Details for '+m.name}><img src={m.image} alt={m.name}/></A>
+  <div className="fq-name"><span>{tag}</span><h3><A to={path}>{m.name}</A></h3><p>{m.model} · {m.type}</p></div>
+  <div className="fq-buy">
+   <div><strong>{money(m.verifiedPrice)}</strong><p>at {m.quote.store}</p></div>
+   <Button to={path+'#stores'} onClick={()=>journey('finder_prices',{id:m.id})}>View {count(m.storeCount,'price')} <ArrowRight size={17}/></Button>
+  </div>
+  <div className="fq-why">
+   <p>{m.detail}</p>
+   <ul>{[...new Set([...specific,...facts])].slice(0,4).map(s=><li key={s}><CheckCircle size={17} aria-hidden="true"/>{s}</li>)}</ul>
+   <p><b>Consider</b> {m.tradeoff}</p>
+   {m.flagged&&<p className="fq-alert">A lower offer of {money(m.flagged.price)} needs a price check.</p>}
+  </div>
+  <div className="fq-actions">
+   <button type="button" aria-pressed={saved.includes(m.id)} aria-label={'Save '+m.name} onClick={()=>onSave(m.id)}>
+    <Heart size={17} weight={saved.includes(m.id)?'fill':'regular'}/>{saved.includes(m.id)?'Saved':'Save'}</button>
+   <CompareToggle item={m} selected={selection.includes(m.id)} onCompare={onCompare}/>
+   <A to={path+'#history'}>Price history →</A>
+  </div>
+ </article>;
+}
+function Differences({items,p}){
+ const rows=[
+  ['Price used',m=>money(m.verifiedPrice)],['Store',m=>m.quote.store],['Listed prices',m=>m.storeCount],
+  ['Why it fits',m=>matchReason(m,p)],
+  ['Type',m=>m.type],['Coffee setup',m=>m.grind],['Milk',m=>m.milk],
+  ['Body width',m=>spanSize(m,p)||'Not listed'],['Capacity',m=>m.capacity||'Not listed'],
+  ['Care',m=>m.care||'See manufacturer instructions'],['Trade-off',m=>m.tradeoff]
+ ];
+ return <section className="fq-diffs"><h2>Compare your top choices</h2>
+  <div tabIndex={0} role="region" aria-label="Coffee maker comparison">
+   <table><thead><tr><th scope="col">Feature</th>{items.map(m=><th key={m.id} scope="col">
+    <A to={machinePath(m.id)}><img loading="lazy" src={m.image} alt=""/>{m.name}</A>
+   </th>)}</tr></thead><tbody>
+    {rows.map(([key,value])=><tr key={key}><th scope="row">{key}</th>{items.map(m=><td key={m.id}>
+     {key==='Price used'?<A to={machinePath(m.id)+'#stores'}>{value(m)} →</A>:value(m)}
+    </td>)}</tr>)}
+   </tbody></table>
+  </div>
+ </section>;
+}
+
+function Results({inventory,p,rows,warnings,exploring,edit,reset,sort,setSort,...props}){
+ const espresso=isEspresso(primary(p));
+ const summary=[drinkLabel(primary(p))||'Explore styles',p.second&&drinkLabel(p.second),
+  espresso&&p.size?(p.size==='single'?'Single shot':'Double shot'):sizeLabels[p.size],methodLabels[p.method],
+  p.budget?cap(p):'Any budget',...axes.filter(k=>p[k]).map(k=>label(k)+' ≤ '+dimension(p[k].inches,p)),
+  ({built:'Built-in grinder',pods:'K-Cup',grounds:'Ground coffee',separate:'Own grinder'})[p.format],
+  ({auto:'Auto milk',wand:'Steam wand',separate:'Own frother'})[p.milk]].filter(Boolean);
+ const top=rows.slice(0,3);
+ function tag(m,i){
+  if(exploring)return 'Explore · '+m.type;
+  if(!i){
+   if(sort==='lowest')return 'Lowest qualifying price';
+   if(sort==='stores')return 'Most store prices';
+   return m.score>0&&m.score>rows[1]?.score?'Best match':rows.length===1?'Your match':'Top pick';
+  }
+  if(m.verifiedPrice<rows[0].verifiedPrice&&m.verifiedPrice===Math.min(...rows.map(x=>x.verifiedPrice)))return 'Lower price';
+  return 'Alternative';
+ }
+ const card=(m,i)=><ResultCard key={m.id} m={m} tag={tag(m,i)} p={p} {...props}/>;
+ return <div className="fq-results">
+  <div className="fq-between"><h1 tabIndex={-1}>{!inventory.length?'Prices unavailable':!rows.length?'No exact matches':exploring?'Explore coffee makers':'Your coffee maker matches'}</h1>
+    <button onClick={reset}>Start over</button></div>
+  <div className="fq-between fq-summary"><p>{summary.join(' · ')}</p>
+   <details><summary><SlidersHorizontal size={16}/> Edit answers</summary>
+    <div>{[...steps,'Space & equipment'].map((name,i)=><button key={name} onClick={()=>edit(Math.min(i,2),i===3)}>{name}</button>)}</div>
+   </details>
+  </div>
+  {!inventory.length?<p>We don’t have enough current US offers. <A to="/machines/">Browse machine specifications →</A></p>:
+   !rows.length?<Suggestions inventory={inventory} p={p} edit={edit}/>:<>
+    <div className="fq-between fq-sort">
+     <p role="status">{count(rows.length,'model')} · US prices before tax & shipping</p>
+     {rows.length>1&&<select aria-label="Rank by" value={sort} onChange={e=>setSort(e.target.value)}>
+      <option value="fit">{exploring?'Explore styles':'Best fit'}</option>
+      <option value="lowest">Lowest price</option><option value="stores">Most stores</option>
+     </select>}
     </div>
-  </fieldset>;
+    <div className="fq-top">{card(top[0],0)}</div>
+    {top.length>1&&<div className="fq-pair">{top.slice(1).map((m,i)=>card(m,i+1))}</div>}
+   </>}
+  {warnings.map(m=><div className="fq-alert" key={m.id}><WarningCircle size={21}/><p>
+   <b>{m.name} · Check price</b> The {money(m.flagged.price)} offer from {m.flagged.store} is unusually low.
+   The next qualifying price is {money(m.verifiedPrice)}, outside your budget. <A to={machinePath(m.id)+'#stores'}>Check offers →</A></p></div>)}
+  {rows.length>3&&<details className="fq-more"><summary>See {rows.length-3} more models <CaretDown size={18}/></summary>
+   <div className="fq-pair">{rows.slice(3).map((m,i)=>card(m,i+3))}</div></details>}
+  {top.length>1&&<Differences items={top} p={p}/>}
+  <div className="fq-links"><A to="/machines/">All coffee makers →</A><A to="/deals/">Compare store prices →</A>
+   <A to="/tools/coffee-cost-calculator/">Calculate cost per cup →</A></div>
+ </div>;
 }
 
-function FinderModel({item, highlight, selected, onCompare, saved, onSave, showSave = false}) {
-  const illustration = exampleStyles[item.id]?.[1] || styleImages[item.type];
-  const photo = item.image || (!showSave && illustration ? asset(illustration) : null);
-  const merchant = item.quote ?? merchantOptions(item.id)[0];
-  const destination = machinePath(item.id);
-  return <article className="finder-model">
-    <div className="card-media">
-      {photo && <figure>
-        <A to={destination} aria-label={'View '+item.name}>
-          <img src={photo} alt={item.image ? item.name : ''} width="960" height="640" loading="lazy" decoding="async"/>
-        </A>
-        {!item.image && <figcaption>Brewing style illustration</figcaption>}
-      </figure>}
-      <div className="card-choices">
-        {showSave && <button type="button" className="card-save" aria-label={'Save ' + item.name}
-          aria-pressed={saved} onClick={() => onSave(item.id)}>
-          <Heart size={16} weight={saved?'fill':'regular'} aria-hidden="true"/> Save
-        </button>}
-        <CompareToggle item={item} selected={selected} onCompare={onCompare}/>
-      </div>
+
+export function Finder({snapshotAt,children,...props}){
+ const [p,set]=useState({});
+ const [step,move]=useState(0);
+ const [previous,remember]=useState(null);
+ const [sort,setSort]=useState('fit');
+ const [error,showError]=useState(false);
+ const panel=useRef(null),moving=useRef(false);
+ const inventory=finderInventory(snapshotAt?buildQuotes(snapshotAt):activeOffers());
+ const result=selectMachines(inventory,p,sort);
+ useEffect(()=>{
+  const saved=history.state?.finderV2;
+  if(saved&&drinks.includes(saved.profile?.drink)){
+   set(saved.profile);setSort(saved.sort);move(3);
+  }else set(initialProfile(location.search));
+ },[]);
+ useEffect(()=>{
+  if(step===3)history.replaceState({...history.state,finderV2:{profile:p,sort}},'');
+  if(moving.current){
+   moving.current=false;
+   panel.current.querySelector(step===3?'h1':'#fq-step')?.focus({preventScroll:true});
+   panel.current.scrollIntoView({behavior:'instant',block:'start'});
+  }
+ },[step,p,sort]);
+ function go(n){moving.current=true;showError(false);move(n)}
+ function update(key,value){set({...p,[key]:value})}
+ function edit(n,advanced=false){remember(p);set({...p,measure:advanced});go(n)}
+ function reset(){
+  history.replaceState({...history.state,finderV2:null},'','/finder/');
+  remember(null);set({});setSort('fit');go(0);
+ }
+ function submit(e){
+  e.preventDefault();
+  if(!step&&!p.drink){
+   showError(true);panel.current.querySelector('input[name="drink"]').focus();return;
+  }
+  if(!previous&&!step)journey('finder_start');
+  if(!previous&&step===2)journey('finder_complete');
+  go(previous?3:step+1);remember(null);
+ }
+ return <div className="fq" data-snapshot={snapshotAt||undefined}>
+  <div ref={panel} className="fq-shell">
+  {step===3?<Results {...props} {...result} p={p} inventory={inventory} sort={sort} setSort={setSort} edit={edit} reset={reset}/>:<>
+   <header className="fq-head">
+    <p><A to="/">Home</A> / Coffee Maker Finder</p>
+    <h1 tabIndex={-1}>Find the Best Coffee Maker for Your Routine</h1>
+    <p>Answer three quick questions. See what fits and compare US store prices.</p>
+   </header>
+   <form className="fq-quiz" onSubmit={submit} aria-labelledby="fq-step" key={step}>
+    <ol>{steps.map((name,i)=><li key={name} aria-current={i===step?'step':undefined} className={i<=step?'on':''}>
+     <span>{i+1}</span>{name}</li>)}</ol>
+    <h2 id="fq-step" tabIndex={-1}>{titles[step]}</h2>
+    {step===0?<Drink p={p} set={value=>{set(value);showError(false)}} update={update}/>:
+     step===1?<Routine p={p} set={set} update={update}/>:<Budget p={p} set={set} update={update}/>}
+    {error&&<p role="alert">Select a drink or choose “Not sure yet”.</p>}
+    <div className="fq-bottom">
+     <Feedback inventory={inventory} rows={result.rows} p={p}/>
+     <div className="fq-nav">
+      {previous?<Button kind="secondary" onClick={()=>{set(previous);remember(null);go(3)}}>Cancel</Button>:
+       step>0&&<Button kind="secondary" onClick={()=>go(step-1)}><ArrowLeft size={16}/> Back</Button>}
+      <button className="button primary" type="submit">{previous?'Update matches':step===2?'Show my matches':'Next'} <ArrowRight size={18}/></button>
+     </div>
     </div>
-    <div className="finder-model-copy">
-      <p className="finder-highlight">{highlight || item.type}</p>
-      <h3><A className="card-model-link" to={machinePath(item.id)}>{item.name}</A></h3>
-      <p>{item.detail}</p>
-      {showSave && <p className="finder-spec-line">{[item.model,item.type==='Super-automatic'?item.milk:item.grind,
-        item.width&&item.depth&&item.height?axes.map(axis=>Number(bodyRange(item,axis).max.toFixed(3))).join(' × ')+' in (W × D × H)':null].filter(Boolean).join(' · ')}</p>}
-      {showSave && item.alternateFootprint && <p className="small">Largest listed measurements shown. Check the exact version in the model details.</p>}
-      {!!item.checks?.length && <div className="finder-checks">{item.checks.map(note=><p key={note}>{note}</p>)}</div>}
-      {!!item.reasons?.length && <ul>{item.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul>}
-      <p><strong>Consider</strong> {item.tradeoff}</p>
-      <div className="finder-price">
-        <strong>{item.verifiedPrice == null ? 'Price not verified' : usd.format(item.verifiedPrice) + ' at ' + merchant.store}</strong>
-        {item.quote&&<A to={destination+'#history'} className="text-link history-link">Price history →</A>}
-      </div>
-      {merchant?.affiliate && <p className="small">Affiliate link. We may earn a commission.</p>}
-      <div className="finder-model-actions">{merchant && <CardShop item={item} merchant={merchant}/>}
-        <A className="text-link" to={machinePath(item.id)}>View details <ArrowRight size={16}/></A></div>
-    </div>
-  </article>;
-}
-
-function FinderReading({selection, onCompare}) {
-  const offers = activeOffers();
-  return <>
-    <section className="finder-section"><div className="shell finder-shell">
-      <SectionHead title="How the Coffee Maker Finder Works" body="From what you drink to a shortlist with clear reasons and trade-offs."/>
-      <div className="finder-three">
-        {illustratedMethod.map(([image, title, detail]) => <article className="finder-explainer" key={title}>
-          <img src={asset(image)} alt="" width="960" height="640" loading="lazy" decoding="async"/>
-          <div><h3>{title}</h3><p>{detail}</p></div>
-        </article>)}
-      </div>
-      <A className="text-link finder-section-link" to="/methodology/">See how we choose and compare <ArrowRight size={17} aria-hidden="true"/></A>
-    </div></section>
-    <section className="finder-section finder-tint"><div className="shell finder-shell">
-      <SectionHead title="Coffee Makers Worth Comparing" body="Three examples for different routines. Use the Finder for a shortlist based on your answers."/>
-      <div className="finder-three">
-        {[featured[0], featured[2], featured[1]].map(item => {
-          const prices = offers.filter(offer => offer.productId === item.id).map(offer => offer.price);
-          return <FinderModel key={item.id} item={{...item, verifiedPrice: prices.length ? Math.min(...prices) : null}}
-            highlight={exampleStyles[item.id][0]} selected={selection.includes(item.id)} onCompare={onCompare}/>;
-        })}
-      </div>
-      <A className="text-link finder-section-link" to={budgetGuidePath}>Browse coffee makers by budget <ArrowRight size={17} aria-hidden="true"/></A>
-    </div></section>
-    <section className="finder-section"><div className="shell finder-shell">
-      <SectionHead title="Which Coffee Maker Should I Buy?" body="Start with your daily brew. Then check serving size, counter clearance, and what you’ll spend over time."/>
-      <div className="finder-buying">
-        <figure className="finder-explainer"><img src={asset('scene-share-a-pot.webp')} alt="Glass-carafe drip coffee maker beside a mug" width="960" height="640" loading="lazy" decoding="async"/>
-          <figcaption>Check the size of your usual mug against the machine’s smallest setting.</figcaption>
-        </figure>
-        <div className="finder-answers">
-          {buyingNotes.map(([title, detail, label, to]) => <article key={title}><h3>{title}</h3><p>{detail}</p>
-            <A className="text-link" to={to}>{label} <ArrowRight size={17} aria-hidden="true"/></A></article>)}
-        </div>
-      </div>
-    </div></section>
-    <section className="finder-section finder-tint"><div className="shell finder-shell finder-faq">
-      <SectionHead title="Coffee Maker Finder FAQs"/>
-      <div className="finder-answers">{faqs.map(([title, detail]) => <article key={title}><h3>{title}</h3><p>{detail}</p></article>)}</div>
-    </div></section>
-    <section className="finder-section"><div className="shell finder-shell">
-      <SectionHead title="Keep comparing"/>
-      <div className="finder-three">{nextReads.map(([title, detail, to]) =>
-        <A className="finder-next-read" key={title} to={to}><h3>{title}</h3><p>{detail}</p><ArrowRight size={20} aria-hidden="true"/></A>)}</div>
-    </div></section>
-  </>;
-}
-
-const compareFields = [
-  ['Capacity', item => item.capacity],
-  ['Milk system', item => item.milk],
-  ['Width', item => bodyLabel(item,'width')],
-  ['Trade-off', item => item.tradeoff],
-  ['Coffee format', item => item.grind],
-  ['Brewing workflow', item => item.workflow],
-];
-
-function FinderResults({groups, hasSpace, summaryCost, onRelax, relaxCount, budget, selection, saved, onCompare, onSave, onEdit, summary, headingRef}) {
-  const [rank,setRank]=useState(()=>history.state?.brewOrder||'fit');
-  useEffect(()=>{history.replaceState({...history.state,brewOrder:rank},'')},[rank]);
-  const {pending,excluded}=groups;
-  const matched=rankedMatches(groups.matched.map(m=>({...m,storeCount:merchantOptions(m.id).filter(x=>x.price!=null).length})),rank);
-  const priced=matched.filter(x=>x.quote);
-  const cheapest=priced.length?Math.min(...priced.map(x=>x.verifiedPrice)):null;
-  const unpriced=pending.filter(m=>m.checks.length===1&&m.checks[0].startsWith('Budget match unverified'));
-  const uncertain=pending.filter(m=>!unpriced.includes(m));
-  const results=(matched.length?matched:unpriced).slice(0,3);
-  const priceOnly=!matched.length&&unpriced.length>0;
-  const [best, ...alternatives] = results;
-  const missingPrice=pending.some(item=>!item.quote);
-  const nextPrice=budget&&!matched.length?excluded.filter(m=>m.quote&&m.failures.length===1&&m.failures[0]==='At or above budget'&&!m.checks.length)
-    .sort((a,b)=>a.verifiedPrice-b.verifiedPrice)[0]:null;
-  const counts={};
-  excluded.forEach(item=>item.failures.forEach(reason=>{counts[reason]=(counts[reason]||0)+1}));
-  const card=(item,highlight)=><FinderModel key={item.id} item={item} highlight={highlight}
-    selected={selection.includes(item.id)} saved={saved.includes(item.id)} onCompare={onCompare} onSave={onSave} showSave/>;
-  return <>
-    <section className="finder-result-intro"><div className="shell finder-shell">
-      <p className="finder-crumb"><A to="/">Home</A> / <A to="/finder/">Finder</A> / Your matches</p>
-      <h1 tabIndex={-1} ref={headingRef}>Your Coffee Maker Shortlist</h1>
-      <p className="lead">Compare prices for machines that fit your routine.</p>
-      <A className="text-link" to="/finder/?reset=1">Start over →</A>
-      <div className="finder-summary">
-        {summary.map((label, index) => <Button key={steps[index]} kind="compact" onClick={() => onEdit(index)}
-          aria-label={'Edit ' + steps[index] + ': ' + label}>{label} <strong>Edit</strong></Button>)}
-      </div>
-    </div></section>
-    <section className="finder-section finder-tint"><div className="shell finder-shell">
-      <div className={'finder-verdict'+(!matched.length?' finder-none':'')} role="status">
-        <div><p className="finder-kicker">U.S. models · {matched.length} confirmed · {unpriced.length} to price-check · {uncertain.length} missing details</p>
-        <h2>{matched.length ? 'Matches for your requirements' : priceOnly?'Feature matches · check the price':'No confirmed matches yet'}</h2>
-        <p>{budget && !matched.length && missingPrice
-          ? 'We couldn’t verify a price below ' + usd.format(budget) + ' for these choices. Check the stores below before deciding.'
-          : !matched.length && pending.length ? 'Some required details are missing. Review them below before choosing.'
-          : !matched.length ? 'No model meets all your requirements. Edit one choice above to try again.'
-          : 'Your answers set the requirements. You can change the ranking below.'}</p>
-        {nextPrice&&<p className="small">Closest price outside your budget · <A className="text-link" to={machinePath(nextPrice.id)+'#stores'}>{nextPrice.name} at {usd.format(nextPrice.verifiedPrice)} →</A></p>}
-        {hasSpace && <p className="small">Measurements cover the machine body. Check room for the lid, refilling and ventilation separately.</p>}
-        </div>
-        {relaxCount>0 && <Button kind="secondary" onClick={onRelax}>Remove budget · {relaxCount} matches</Button>}
-      </div>
-      {matched.length>0&&<div className="market-head rank-choice">
-       <span>{priced.length?priced.length+' with prices · From '+usd.format(cheapest):'No current prices for these matches'}</span>
-       <label>Rank by <select value={rank} onChange={e=>setRank(e.target.value)}>
-         <option value="fit">Best fit</option><option value="lowest">Lowest price</option><option value="stores">Most stores</option>
-       </select></label>
-      </div>}
-      {best && <>
-        <div className="finder-top-match">
-          {card(best, priceOnly?'Fits your routine · price unknown':rank==='lowest'&&best.quote?'Lowest priced match':rank==='stores'&&best.quote?'Most store prices':alternatives[0]?.score===best.score?'One of your top matches':'Top match')}
-        </div>
-        {alternatives.length > 0 && <div className="finder-result-group">
-          <SectionHead title={priceOnly?'More feature matches':'Other matches'}/>
-          <div className="finder-alternatives">{alternatives.map(item=>card(item,item.type))}</div>
-        </div>}
-        {matched.length>3 && <details className="finder-extra"><summary>See {matched.length-3} more confirmed models</summary>
-          <div className="finder-alternatives">{matched.slice(3).map(item=>card(item,item.type))}</div></details>}
-      </>}
-      {unpriced.length>(priceOnly?3:0)&&<details className="finder-extra">
-        <summary>Other models to price-check ({unpriced.length-(priceOnly?3:0)})</summary>
-        <div className="finder-alternatives">{unpriced.slice(priceOnly?3:0).map(item=>card(item,'Check store price'))}</div>
-      </details>}
-      {uncertain.length>0 && <details className="finder-extra finder-pending">
-        <summary>Needs verification ({uncertain.length})</summary>
-        <p>These models have no known conflicts, but we can’t confirm every requirement. Check the items marked below.</p>
-        <div className="finder-alternatives">{uncertain.map(item=>card(item,'Check before choosing'))}</div>
-      </details>}
-      {!matched.length && !pending.length && <Button kind="secondary" onClick={()=>onEdit(3)}>Review kitchen & equipment</Button>}
-      {excluded.length>0 && <details className="finder-rule-out"><summary>Why {excluded.length} models were excluded</summary>
-        <ul>{Object.entries(counts).map(([label,n])=><li key={label}>{label} · {n}</li>)}</ul>
-        <p className="small">A model may miss more than one requirement.</p>
-      </details>}
-      {summaryCost && <A to="/tools/coffee-cost-calculator/" className="text-link">Compare costs using your local prices <ArrowRight size={16}/></A>}
-        {selection.length > 0 && <div className="finder-compare-selected">
-          <div><strong>{selection.length} {selection.length === 1 ? 'model' : 'models'} selected</strong>
-            <p>{selection.map(id => findMachine(id)?.name).filter(Boolean).join(' · ')}</p></div>
-          {selection.length >= 2 ? <Button to="/compare/">Compare {selection.length} models <ArrowRight size={17} aria-hidden="true"/></Button> :
-            <span>Choose one more model to compare.</span>}
-        </div>}
-        {results.length > 1 && <div className="finder-result-group">
-          <SectionHead title="Compare the Differences" body="See how these models vary in capacity, coffee format and daily use."/>
-          <div className="table-scroll finder-result-table" tabIndex={0} role="region" aria-label="Shortlist comparison">
-            <table><thead><tr><th scope="col">What matters</th>
-              {results.slice(0, 3).map(item => <th scope="col" key={item.id}><A to={machinePath(item.id)}>{item.name}</A></th>)}
-            </tr></thead><tbody>
-              {compareFields.filter(([,read])=>results.some(item=>read(item)!=null)).map(([label, field]) => <tr key={label}><th scope="row">{label}</th>
-                {results.slice(0, 3).map(item => <td key={item.id}>{field(item) || 'Not listed'}</td>)}</tr>)}
-            </tbody></table>
-          </div>
-          <A className="text-link finder-section-link" to="/compare/">Open the full comparison tool <ArrowRight size={17} aria-hidden="true"/></A>
-        </div>}
-
-    </div></section>
-  </>;
-}
-
-export function Finder({selection, saved, onCompare, onSave}) {
-  return <>
-    <FinderFlow selection={selection} saved={saved} onCompare={onCompare} onSave={onSave}/>
-
-  </>;
-}
-
-function FinderFlow({selection, saved, onCompare, onSave}) {
-  const [step, setStep] = useState(0);
-  const [profile, setProfile] = useState({budget: '', drink: '', secondDrink: '', format: noPreference, grinder: noPreference, milk: noPreference});
-  const [showSecond, setShowSecond] = useState(false);
-  const [beforeEdit, setBeforeEdit] = useState(null);
-  const [error, setError] = useState(false);
-  const headingRef = useRef(null);
-  const firstDrinkRef = useRef(null);
-  const moved = useRef(false);
-  const isResult = step === steps.length;
-  const espressoSetup = profile.drink === drinks[1] || profile.drink === drinks[2];
-  useEffect(() => {
-    const budget = Number(new URLSearchParams(window.location.search).get('budget'));
-    const saved=history.state?.brewFinder;
-    if(saved&&drinks.includes(saved.drink)){
-      setProfile(saved);setShowSecond(!!saved.secondDrink);setStep(steps.length);return;
-    }
-    if (budgetTiers.includes(budget)) setProfile(current => ({...current, budget: String(budget)}));
-  }, []);
-  useEffect(() => {
-    if (moved.current) headingRef.current?.focus();
-  }, [step]);
-
-  useEffect(()=>{
-    if(isResult)history.replaceState({...history.state,brewFinder:profile},'');
-  },[isResult,profile]);
-
-  function update(name, value) {
-    setProfile(current => ({
-      ...current, [name]: value, ...(name==='servings'?{requireServing:value!==noPreference}:{}), ...(name === 'drink' && (current.secondDrink === value || value === drinks[4]) ? {secondDrink: ''} : {}),
-    }));
-    setError(false);
-  }
-
-  function goTo(next) {
-    moved.current = true;
-    setError(false);
-    setStep(next);
-  }
-
-  function edit(index) {
-    setBeforeEdit({profile, showSecond});
-    goTo(index);
-  }
-
-  function submit(event) {
-    event.preventDefault();
-    if (step === 0 && !profile.drink) {
-      setError(true);
-      firstDrinkRef.current?.querySelector('input')?.focus();
-      return;
-    }
-    if(step===0&&!beforeEdit)journey('finder_start');
-    if(step+1===steps.length&&!beforeEdit)journey('finder_complete');
-    goTo(beforeEdit ? steps.length : step + 1);
-    setBeforeEdit(null);
-  }
-
-  function back() {
-    if (beforeEdit) {
-      setProfile(beforeEdit.profile);
-      setShowSecond(beforeEdit.showSecond);
-      setBeforeEdit(null);
-    }
-    goTo(beforeEdit ? steps.length : step - 1);
-  }
-
-  function options(name, label, choices, kind) {
-    return <Options label={label} name={name} options={choices} value={profile[name] ?? noPreference}
-      onChange={value => update(name, value)} kind={kind}/>;
-  }
-
-  const size = Object.fromEntries(axes.filter(axis => profile[axis]).map(axis => [axis, profile[axis].inches]));
-    const answers = [profile.drink, profile.budget ? 'Under $' + profile.budget : '', profile.servings ?? noPreference,
-      profile.people, profile.workflow, espressoSetup ? profile.grinder : profile.format,
-      espressoSetup ? profile.milk : noPreference, profile.cleaning, '', profile.cost];
-    const criteria={dimensions:size, secondDrink:profile.secondDrink, requireServing:profile.requireServing && !!profile.servings && profile.servings!==noPreference,
-      requireAutomatic:profile.workflow==='Mostly automatic' && profile.requireAutomatic,
-      podSystem:!espressoSetup && profile.format==='I use capsules'?profile.podSystem:''};
-    const groups=matchGroups(answers,criteria);
-  const pricedMatches=groups.matched.filter(m=>m.quote);
-  if (isResult) {
-    const relaxCount=profile.budget && !groups.matched.length ? matchGroups(answers.map((v,i)=>i===1?'':v),criteria).matched.length : 0;
-    const daily=[profile.servings === 'One serving' ? 'One mug' : profile.servings || 'Any serving size',
-      criteria.requireAutomatic ? (espressoSetup?'Bean-to-cup':'Automatic only') : profile.workflow!==noPreference && profile.workflow].filter(Boolean);
-    const equipment=espressoSetup?[profile.grinder,profile.milk]:[criteria.podSystem||profile.format];
-    const summary = [
-      [profile.drink, profile.secondDrink].filter(Boolean).map(drink => drinkOptions[drinks.indexOf(drink)][1]).join(' + '),
-      daily.join(' · '),
-      profile.budget ? 'Under ' + usd.format(Number(profile.budget)).replace(/\.00$/, '') : 'Budget open',
-      [...Object.entries(size).map(([axis, inches]) => titleCase(axis) + ' ≤ ' + displaySize(inches*(profile.cm?INCH_TO_CM:1)) + (profile.cm?' cm':' in')),
-        ...equipment.filter(v=>v&&v!==noPreference)].join(' · ') || 'Space not measured',
-    ];
-    return <FinderResults groups={groups} hasSpace={!!Object.keys(size).length} relaxCount={relaxCount}
-      onRelax={()=>update('budget','')} summaryCost={profile.cost==='A high priority'} budget={Number(profile.budget)} summary={summary} headingRef={headingRef} onEdit={edit}
-      selection={selection} saved={saved} onSave={onSave} onCompare={onCompare}/>;
-  }
-
-  const titles = ['What do you drink most often?', 'How much coffee do you make at once?', 'What is your machine budget?', 'What fits in your kitchen?'];
-  const notes = ['Choose the drink you make most.', 'Think of one brewing session on a typical day.', 'Choose a price ceiling or enter your own amount in U.S. dollars.',
-    'Choose the space you have and the equipment you prefer.'];
-  return <>
-    <div className="shell finder-shell finder-heading">
-      <p className="finder-crumb"><A to="/">Home</A> / Finder</p>
-      <h1>Coffee Maker Finder</h1>
-      {step === 0 && <p className="lead">Find the best coffee maker for your routine and budget.</p>}
-    </div>
-    <section className="finder-questionnaire finder-tint">
-      <div className="shell finder-quiz-shell">
-        <ol className="finder-progress" aria-label="Questionnaire progress">
-          {steps.map((label, index) => <li key={label} aria-current={index === step ? 'step' : undefined}>
-            <span>{index + 1}</span><strong>{label}</strong>
-          </li>)}
-        </ol>
-        <form className="finder-panel" onSubmit={submit} aria-labelledby="finder-question">
-          <p className="finder-step">Step {step + 1} of {steps.length}</p>
-          <h2 id="finder-question" tabIndex={-1} ref={headingRef}>{titles[step]}</h2>
-          <p className="finder-question-note">{notes[step]}</p>
-          {step === 0 && <div ref={firstDrinkRef}>
-            <Options label="Main drink" name="drink" kind="drink-grid" value={profile.drink} onChange={value => update('drink', value)}
-              options={drinkOptions.map(([id, title, detail], index) => [drinks[index], title, detail, 'finder-' + id + '.webp'])}
-              invalid={error} errorId={error ? 'finder-error' : undefined}/>
-            {error && <p id="finder-error" role="alert" className="error-text">Choose a drink or select Not sure yet to continue.</p>}
-            {showSecond && profile.drink !== drinks[4] && <div className="finder-secondary-drink" id="secondary-drink">
-              <label>Second drink
-                <select value={profile.secondDrink} onChange={event => update('secondDrink', event.target.value)}>
-                  <option value="">None</option>
-                  {drinks.slice(0, 4).map((drink, index) => drink !== profile.drink && <option key={drink} value={drink}>{drinkOptions[index][1]}</option>)}
-                </select>
-              </label>
-              <p className="small">Models that also make this drink rank higher.</p>
-            </div>}
-          </div>}
-          {step === 1 && <>
-            {options('servings', 'Serving size', [
-              ['One serving', 'One mug', 'A single serving at a time.'],
-              ['Two servings', 'Two servings', 'Make enough for two cups.'],
-              ['A mug or a pot', 'A mug or a pot', 'Switch between a mug and a batch.'],
-              ['A pot to share', 'A pot to share', 'Brew several cups at once.'],
-              [noPreference, noPreference, 'Show options across serving sizes.'],
-            ])}
-            {options('workflow', 'How hands-on do you want to be?', standardChoices(4))}
-            {profile.servings && profile.servings!==noPreference && <label className="finder-strict"><input type="checkbox" checked={!!profile.requireServing} onChange={e=>update('requireServing',e.target.checked)}/> Only show machines that make this serving size</label>}
-            {profile.workflow==='Mostly automatic' && <label className="finder-strict"><input type="checkbox" checked={!!profile.requireAutomatic} onChange={e=>update('requireAutomatic',e.target.checked)}/> {espressoSetup?'Require automatic bean-to-cup espresso':'Require automatic brewing'}</label>}
-            <div className="finder-fields">
-              {[['people', 3, 'People using the machine'], ['cleaning', 7, 'Daily cleaning'], ['cost', 9, 'Importance of ongoing costs']].map(([name, index, label]) =>
-                <label key={name}>{label}<select value={profile[name] ?? ''} onChange={event => update(name, event.target.value)}>
-                  <option value="">Any</option>{questions[index][2].map(choice => <option key={choice}>{choice}</option>)}
-                </select></label>)}
-            </div>
-          </>}
-          {step === 2 && <>
-            <div className="finder-budget-presets" role="group" aria-label="Budget presets">
-              {budgetTiers.map(tier => <Button key={tier} kind="secondary" aria-pressed={Number(profile.budget) === tier}
-                onClick={() => update('budget', String(tier))}>Under ${tier}</Button>)}
-              <Button kind="secondary" aria-pressed={!profile.budget} onClick={() => update('budget', '')}>Not decided</Button>
-            </div>
-            <div className="finder-budget-field"><label>Custom budget (USD)<input type="number" min="0.01" step=".01" inputMode="decimal"
-              value={profile.budget} onChange={event => update('budget', event.target.value)} placeholder="Enter a maximum"/></label></div>
-            {activeOffers().length>0&&<div className="live-fit" role="status">
-              <strong>{pricedMatches.length} priced {pricedMatches.length===1?'match':'matches'}{profile.budget?' below '+usd.format(Number(profile.budget)):''}</strong>
-              {pricedMatches.length>0?' · From '+usd.format(Math.min(...pricedMatches.map(m=>m.verifiedPrice))):' · Try another budget or check unpriced models in the results.'}
-            </div>}
-            <p className="finder-form-note">Only current U.S. machine prices below your limit qualify. Taxes, shipping and accessories are extra. Models without a price appear separately.</p>
-            {!activeOffers().length && <p className="finder-budget-notice"><strong>No current price feed</strong>Choose “Not decided” to compare features now. Set a budget to see which models still need a price check.</p>}
-          </>}
-          {step === 3 && <>
-            <fieldset className="finder-dimensions" aria-describedby="finder-size-help"><legend>Available space</legend>
-              <p id="finder-size-help" className="finder-form-note">Enter exact measurements. Leave any unmeasured side blank.</p>
-              <label className="finder-unit">Units <select value={profile.cm?'cm':'in'} onChange={e=>update('cm',e.target.value==='cm')}>
-                <option value="in">Inches</option><option value="cm">Centimeters</option></select></label>
-              <div className="finder-fields">
-                {axes.map(axis => <label key={axis}>Maximum {axis} ({profile.cm?'cm':'in'})
-                  <input type="number" step="any" min="0.000001" inputMode="decimal" placeholder="Not measured"
-                    value={profile[axis] ? (profile[axis].cm===!!profile.cm ? profile[axis].raw : displaySize(profile[axis].inches*(profile.cm?INCH_TO_CM:1))) : ''}
-                    onChange={e=>update(axis,e.target.value ? {raw:e.target.value,cm:!!profile.cm,inches:Number(e.target.value)/(profile.cm?INCH_TO_CM:1)}:null)}/>
-                </label>)}
-              </div>
-              <p className="finder-form-note">Leave room to open the lid, remove the carafe, and refill the tank.</p>
-              <A className="text-link" to="/tools/kitchen-fit/">How to measure your counter <ArrowRight size={16} aria-hidden="true"/></A>
-            </fieldset>
-            {espressoSetup ? <>
-              {options('grinder', 'Grinder setup', [['I want a built-in grinder', 'A built-in grinder'], ['I have a separate grinder', 'I have or plan to buy a grinder'], [noPreference, noPreference]])}
-              {options('milk', 'Milk preparation', [['Automatic milk preparation', 'Automatic milk preparation'], ['A steam wand', 'Manual steam wand'], ['I use a separate frother', 'I use a separate frother'], [noPreference, noPreference]])}
-            </> : options('format', 'Coffee format', [['I use ground coffee', 'Ground coffee'], ['I use capsules', 'Pods or capsules'],
-              ['I want a built-in grinder', 'Built-in grinder'], [noPreference, noPreference]])}
-            {!espressoSetup && profile.format==='I use capsules' && <label className="finder-unit">Pod system
-              <select value={profile.podSystem||''} onChange={e=>update('podSystem',e.target.value)}><option value="">Any</option>
-                <option>K-Cup</option><option>Nespresso Original</option></select></label>}
-          </>}
-          <div className="finder-form-actions">
-            {step === 0 && profile.drink !== drinks[4] ? <button className="finder-secondary-toggle" type="button"
-              aria-expanded={showSecond} aria-controls={showSecond ? 'secondary-drink' : undefined}
-              onClick={() => {if (showSecond) update('secondDrink', ''); setShowSecond(!showSecond);}}>
-              {showSecond ? 'Remove second drink' : '+ Add a second drink'}
-            </button> : !beforeEdit && step > 0 && <Button kind="secondary" onClick={back}><ArrowLeft size={17} aria-hidden="true"/> Back</Button>}
-            {beforeEdit && <Button kind="secondary" onClick={back}><ArrowLeft size={17} aria-hidden="true"/> Cancel</Button>}
-            <button className="button primary" type="submit">{beforeEdit ? 'Update matches' : step === 3 ? 'Show my matches' : 'Next'} <ArrowRight size={17} aria-hidden="true"/></button>
-          </div>
-        </form>
-      </div>
-    </section>
-    <FinderReading selection={selection} onCompare={onCompare}/>
-  </>;
+    {step===2&&inventory.length>0&&!result.rows.length&&<p className="fq-note">Show matches to review specific limits and prices.</p>}
+    <noscript>Enable JavaScript for personalized matches or <a href="/machines/">browse all models</a>.</noscript>
+   </form>
+  </>}
+  </div>
+  {step===0&&!previous&&children}
+ </div>;
 }

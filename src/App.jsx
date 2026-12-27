@@ -48,11 +48,11 @@ function HomeNav({path}){
     <summary>Coffee makers <CaretDown size={16}/></summary>
     <div>{nav.filter(([,to])=>!['/finder/','/guides/','/deals/'].includes(to)).map(([label,to])=><A key={to} to={to}>{label}</A>)}</div>
   </details>
-  <A to="/deals/" aria-current={path==='/deals/'?'page':undefined}>Compare prices</A><A to="/finder/">Finder</A><A to="/guides/">Guides</A>
+  <A to="/deals/" aria-current={path==='/deals/'?'page':undefined}>Compare prices</A><A to="/finder/" aria-current={path==='/finder/'?'page':undefined}>Finder</A><A to="/guides/">Guides</A>
  </>;
 }
 function Header({path,saved}){
- const home=path==='/'||path.startsWith('/machines/')||path==='/deals/';
+ const home=path==='/'||path.startsWith('/machines/')||path==='/deals/'||path==='/finder/';
  const [open,setOpen]=useState(false);
  const current=path===budgetGuidePath||path.startsWith('/best/coffee-makers-under-')?budgetGuidePath:nav.find(([,to])=>path.startsWith(to))?.[1];
  const links=nav.map(([label,to])=><A key={to} to={to} aria-current={current===to?'page':undefined}>{label}</A>);
@@ -194,7 +194,7 @@ export default function App({path,config,children}){
  else if(path==='/machines/')content=<MachineDirectory snapshotAt={refreshCount===0?config.priceSnapshotAt:null} origin={config.origin} selection={selection} onCompare={onCompare}/>;
  else if(path.startsWith('/best/')||path.startsWith('/brands/'))content=<Catalog path={path} selection={selection} onCompare={onCompare}/>;
  else if(item)content=<Product snapshotAt={refreshCount===0?config.priceSnapshotAt:null} origin={config.origin} item={item} selection={selection} saved={saved} onCompare={onCompare} onSave={onSave}/>;
- else if(path==='/finder/')content=<Finder selection={selection} saved={saved} onCompare={onCompare} onSave={onSave}/>;
+ else if(path==='/finder/')content=<Finder snapshotAt={refreshCount===0?config.priceSnapshotAt:null} selection={selection} saved={saved} onCompare={onCompare} onSave={onSave}>{children}</Finder>;
  else if(path==='/compare/'||pair.length===2)content=<Compare initialPair={pair} selection={selection} setSelection={setSelection} savedCompare={savedCompare} saveCompare={saveCompare}/>;
  else if(path.startsWith('/tools/'))content=<Tools id={segment}/>;
  else if(path===temuOfferPath)content=<TemuOffer/>;
@@ -209,7 +209,7 @@ export default function App({path,config,children}){
   <a className="skip-link" href="#main">Skip to main content</a><Header path={path} saved={saved.length}/>
   <main id="main" tabIndex="-1">{message&&<p className="shell notice" role="status">{message}</p>}{content}
    {(path===affiliatePilotPath||path==='/cookies/')&&<AffiliatePreferences path={path}/>}
-  </main><Footer year={config.year} home={path==='/'||path.startsWith('/machines/')||path==='/deals/'}/>
+  </main><Footer year={config.year} home={path==='/'||path.startsWith('/machines/')||path==='/deals/'||path==='/finder/'}/>
   {selection.length>0&&path!==budgetGuidePath&&!path.startsWith('/compare/')&&<aside className="compare-tray" aria-label="Comparison shortlist">
     <ArrowsLeftRight className="compare-tray-icon" size={18} aria-hidden="true"/>
     <div className="compare-tray-status" role="status"><strong>{selection.length} selected</strong>
