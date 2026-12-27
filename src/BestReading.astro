@@ -1,0 +1,61 @@
+---
+import {profiles} from './best-picks.mjs';
+import {findMachine} from './catalog.mjs';
+import {Content as Guide,getHeadings} from './best-reading/guide.md';
+import Budgets from './best-reading/budgets.md';
+import FAQ from './best-reading/faq.md';
+import Method from './best-reading/method.md';
+
+const articles=import.meta.glob('./best-reading/*.md',{eager:true});
+const steps=getHeadings().filter(h=>h.depth===3);
+const reviews=profiles.filter(p=>p.review).map(({id,label})=>({
+ item:findMachine(id),label,Content:articles['./best-reading/'+id+'.md'].Content
+}));
+---
+<div class="bp-reading bp-part" id="reviews">
+ <aside>
+  <details open>
+   <summary>In this guide</summary>
+   <nav aria-label="Model reviews and advice">
+    {reviews.map(({item})=><a href={'#pick-'+item.id}>{item.name}</a>)}
+    <a href="#method">How we choose</a>
+    <a href="#buying-guide">Buying guide</a>
+    <a href="#examples">Six budget examples</a>
+    <a href="#faq">Common questions</a>
+   </nav>
+  </details>
+  <a href="#top-picks">Back to picks ↑</a>
+ </aside>
+ <div class="bp-prose">
+  <h2>Coffee maker picks in depth</h2>
+  <p>These eight buying notes cover the features and compromises of each model, even when store coverage changes. Check the current shortlist above for available offers.</p>
+  {reviews.map(({item,label,Content})=><article id={'pick-'+item.id}>
+   <header>
+    <img src={item.image} alt={item.name} loading="lazy" width="120" height="120"/>
+    <div><small>{label} · {item.model}</small><h3>{item.name}</h3><p>{item.capacity} · {item.grind}</p></div>
+   </header>
+   <Content/>
+   <footer>
+    <a class="button primary" href={'/machines/'+item.id+'/#stores'}>Check offers →</a>
+    <a href={'/machines/'+item.id+'/'}>Full specs</a>
+    <a href={item.source}>Manufacturer</a>
+    <a href="#top-picks">Back to picks ↑</a>
+   </footer>
+  </article>)}
+  <section id="method"><h2>How we choose our coffee makers</h2><Method/></section>
+  <section id="buying-guide">
+   <h2>How to choose the best coffee maker for your home</h2>
+   <nav class="bp-steps" aria-label="Buying guide steps">
+    {steps.map(step=><a href={'#'+step.slug}>{step.text}</a>)}
+   </nav>
+   <Guide/>
+  </section>
+  <section id="examples"><h2>What to buy at six different budgets</h2><Budgets/></section>
+  <section id="faq"><h2>Coffee maker questions, answered</h2><FAQ/></section>
+  <footer><a href="#main">Back to top ↑</a><a href="/guides/">All buying guides →</a><a href="/finder/">Find my coffee maker →</a></footer>
+ </div>
+</div>
+<script>
+ const contents=document.querySelector<HTMLDetailsElement>('.bp-reading aside details');
+ if(contents && matchMedia('(max-width: 990px)').matches) contents.open=false;
+</script>

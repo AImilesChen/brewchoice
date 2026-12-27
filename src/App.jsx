@@ -251,7 +251,7 @@ export default function App({path,config,children}){
  const pair=path.startsWith('/compare/')?parsePair(segment,findMachine):[];
  let content;
  if(path==='/')content=<Home saved={saved} onSave={onSave}/>;
- else if(path==='/best/')content=<BestPicks selection={selection} onCompare={onCompare}/>;
+ else if(path==='/best/')content=<BestPicks snapshotAt={refreshCount===0?config.priceSnapshotAt:null} origin={config.origin} selection={selection} onCompare={onCompare} saved={saved} onSave={onSave}>{children}</BestPicks>;
  else if(path===budgetGuidePath)content=<BudgetGuide selection={selection} onCompare={onCompare}/>;
  else if(path===dripGuidePath)content=<DripCoffeeMakers selection={selection} onCompare={onCompare}/>;
  else if(path===espressoGuidePath)content=<EspressoMachines selection={selection} onCompare={onCompare}/>;
@@ -278,7 +278,7 @@ export default function App({path,config,children}){
   <a className="skip-link" href="#main">Skip to main content</a><Header path={path} saved={saved.length+bookmarks.length}/>
   <main id="main" tabIndex="-1">{message&&<p className="shell notice" role="status">{message}</p>}{content}
    {(path===affiliatePilotPath||path==='/cookies/')&&<AffiliatePreferences path={path}/>}
-  </main><Footer year={config.year} home={path==='/'||path.startsWith('/machines/')||path==='/deals/'||path==='/finder/'}/>
+  </main><Footer year={config.year} home={path==='/'||path==='/best/'||path.startsWith('/machines/')||path==='/deals/'||path==='/finder/'}/>
   {selection.length>0&&path!==budgetGuidePath&&!path.startsWith('/compare/')&&<aside className="compare-tray" aria-label="Comparison shortlist">
     <ArrowsLeftRight className="compare-tray-icon" size={18} aria-hidden="true"/>
     <div className="compare-tray-status" role="status"><strong>{selection.length} selected</strong>

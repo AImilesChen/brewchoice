@@ -5,6 +5,41 @@ import {compareNotes} from '../src/price-notes.mjs';
 import {buyingNotes, additionalListings} from '../src/store-directory.mjs';
 import {searchPages,structuredDataByPath} from '../src/seo.mjs';
 import {readFileSync} from 'node:fs';
+import {profiles,shortlist,budgetOrder,pickGraph} from '../src/best-picks.mjs';
+
+const pickOffers=(productId,...amounts)=>amounts.map((price,i)=>({productId,price,store:'Store '+i}));
+test('best picks replace lost coverage without transferring the editorial review or its anchor',()=>{
+ const [first,...rest]=profiles.slice(0,9);
+ const data=shortlist([...pickOffers(first.id,30,32),...rest.flatMap(p=>pickOffers(p.id,40,42,44))]);
+ assert.equal(data.picks.length,8);
+ assert.ok(data.picks.every(r=>r.item.id!==first.id&&r.profile.id===r.item.id));
+ assert.equal(data.picks.at(-1).profile.review,false);
+ const graph=pickGraph(data.picks,'https://brewchoice.cc')['@graph'];
+ assert.deepEqual(graph.find(n=>n['@type']==='ItemList').itemListElement.map(n=>n.name),data.picks.map(r=>r.item.name));
+ const empty=shortlist([]);
+ assert.equal(empty.picks.length,0);
+ assert.ok(!pickGraph(empty.picks,'https://brewchoice.cc')['@graph'].some(n=>n['@type']==='ItemList'));
+});
+test('best budget picks use strict limits, screen suspicious offers and keep cheaper options',()=>{
+ const {ranked}=shortlist([...pickOffers('ninja-pb051',55,100,100),...pickOffers('aeropress-original',40,42,43)]);
+ const ninja=ranked.find(r=>r.item.id==='ninja-pb051');
+ assert.equal(ninja.flagged,true);
+ assert.equal(ninja.price.amount,10000);
+ assert.equal(ninja.shared,2);
+ assert.deepEqual(budgetOrder(ranked,100).map(r=>r.item.id),['aeropress-original']);
+ assert.deepEqual(budgetOrder(ranked,200).map(r=>r.item.id),['ninja-pb051','aeropress-original']);
+});
+test('every featured review has a distinct model image, source and buying advice',()=>{
+ const featured=profiles.filter(p=>p.review);
+ assert.equal(featured.length,8);
+ assert.equal(new Set(featured.map(p=>findMachine(p.id).image)).size,featured.length);
+ for(const {id} of featured){
+  assert.ok(findMachine(id).source);
+  const body=readFileSync(new URL('../src/best-reading/'+id+'.md',import.meta.url),'utf8');
+  assert.match(body,/^#### /m);
+  assert.ok(body.includes('/machines/')||body.includes('/compare/'));
+ }
+});
 
 test('model, merchant and routine searches use the same catalog without conflating versions',()=>{
  for(const [q,id] of [['PB051','ninja-pb051'],['BES 870 XL','breville-barista-express'],

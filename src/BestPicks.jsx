@@ -1,219 +1,165 @@
-import React from 'react';
-import {ArrowRight} from '@phosphor-icons/react';
-import {activeOffers, categories, findMachine, slug} from './catalog.mjs';
-import {FeaturedMachine, machinePath, pairPath, toolPath} from './cards.jsx';
-import {budgetGuidePath, budgets, useCases} from './shopping.mjs';
-import {A, Button, SectionHead} from './ui.jsx';
+import React,{useEffect,useState} from 'react';
+import {ArrowRight,Heart,Plus,Check} from '@phosphor-icons/react';
+import {activeOffers,findMachine} from './catalog.mjs';
+import {buildQuotes} from './product-market.mjs';
+import {dollars} from './pricing.mjs';
+import {comparisonGuides,pairPath} from './compare.mjs';
+import {limits,shortlist,budgetOrder,pickGraph} from './best-picks.mjs';
+import {A,Button} from './ui.jsx';
 import './best-picks.css';
 
-const assetPath = file => '/assets/' + file;
-const categoryPath = title => '/best/' + slug(title) + '/';
-
-const recommendations = [
-  ['oxo-brew-8-cup', 'For a mug or a full pot', 'budget-thermal-drip.webp'],
-  ['ninja-pb051', 'For a quick single cup', 'single.webp'],
-  ['breville-bambino-plus', 'For espresso at home', 'budget-compact-espresso.webp'],
+const jumps=[
+ ['top-picks','Top picks'],['by-budget','By budget'],['brewing-style','By type'],
+ ['by-use','By use'],['compare-picks','Compare'],['reviews','In depth'],['buying-guide','Buying guide'],['faq','FAQ']
 ];
-
-const additionalBudgets = [
-  [50, 'Start with a basic drip brewer and check how many mugs its glass carafe fills.'],
-  [300, 'Compare upgraded drip and entry espresso setups. Allow room in your budget for accessories.'],
+const advice=[
+ 'For hot coffee, start with a press or a glass pour-over. Check the cost of a kettle and the right paper filters. For chilled drinks, look at a concentrate brewer.',
+ 'Decide whether the machine needs to heat the water. A manual brewer leaves room for a scale or a supply of beans. Check the size of your usual mug before buying a press.',
+ 'A programmable pot makes sense for shared breakfasts. For one travel mug, check the largest setting for grounds and the smaller limit for pods separately.',
+ 'A thermal pot suits people who pour at different times. For espresso, reserve some of this budget for grinding unless you already have a suitable grinder.',
+ 'Choose one upgrade you will use most days. A timer and recipe controls help with repeat batches. Automatic steaming helps when several people make milk drinks.',
+ 'Compare a machine with an integrated grinder against a compact brewer and a separate grinder. Include the space to fill the hopper and the cost of replacing either part.'
 ];
-
-const features = [
-  ['Built-in grinder', 'Grind whole beans in the same machine and check how the grinder is cleaned.', '/best/built-in-grinder/'],
-  ['Automatic milk', 'Compare how each system handles milk and which parts need washing.', '/best/automatic-milk/'],
-  ['Glass carafe', 'See the brew level at a glance. Check how the machine keeps the pot warm.', '/best/glass-brewers/'],
+const types=[
+ ['Drip','/best/drip-coffee-makers/',r=>r.item.type==='Drip'],
+ ['Espresso','/best/espresso-machines/',r=>r.item.type==='Espresso'],
+ ['Single serve','/best/single-serve-coffee-makers/',r=>r.item.type==='Single serve'],
+ ['Cold brew','/best/cold-brew-makers/',r=>r.item.type==='Cold brew'],
+ ['Pour-over','/best/pour-over-brewers/',r=>r.item.type==='Pour-over'],
+ ['Built-in grinder','/machines/?grinder=yes',r=>r.item.grind==='Built-in grinder']
 ];
-
-const buyingFacts = [
-  ['Brew size', 'Match the brewer to the amount you actually pour. A carafe’s marked cups can be smaller than a standard mug, so compare volumes in ounces.', 'Compare drip coffee makers', '/best/drip-coffee-makers/'],
-  ['Space to use it', 'Measure width, depth and height. Check how far the lid opens and whether you can lift out the water tank underneath a cabinet.', 'Check your counter space', toolPath('kitchen-fit')],
-  ['Cost per cup', 'Compare pods, ground coffee and filters for the same number of cups per week. Keep the machine and any grinder in a separate upfront budget.', 'Calculate your coffee cost', toolPath('coffee-cost-calculator')],
+const routines=[
+ ['Small kitchens','Measure the space above the lid as well as the width of the base. Leave room to lift the tank or slide out the basket.','/best/small-kitchens/','Check compact picks'],
+ ['One person','Match the brewer to your weekday cup. A small press works for a short coffee. Check the grounds setting for a tall travel mug.','/best/single-serve-coffee-makers/','Find a single brewer'],
+ ['Family breakfast','Add up everyone’s first pour in ounces, then allow for a refill. Look for a carafe you can lift and pour comfortably when full.','/best/sharing-a-pot/','Size a shared pot'],
+ ['First coffee maker','Start with your usual drink, your budget and the cleaning you will actually do. Try the finder before deciding which features to pay for.','/finder/','Get a shortlist'],
+ ['Shared office','A thermal pot can serve staggered breaks. For different roasts or decaf, compare the time and waste from making each cup separately.','/compare/ninja-pb051-vs-oxo-brew-8-cup/','Mug or batch?'],
+ ['Daily lattes','Choose how much control you want over milk texture. Both compact Bambinos also need ground coffee and room for a pitcher.','/compare/breville-bambino-vs-breville-bambino-plus/','Compare milk wands'],
+ ['Iced coffee','For a drink now, brew a stronger hot cup over ice. For several mornings, plan a batch of concentrate and allow time to steep.','/tools/cold-brew-calculator/','Plan a cold batch'],
+ ['Coffee without pods','A reusable brewer lets you change beans and measure each dose. Compare the cost per mug with filters, unused coffee and cleaning included.','/tools/coffee-cost-calculator/','Estimate running costs']
 ];
-
-const comparisons = [
-  {
-    title: 'OXO Brew 8-Cup vs Ninja PB051',
-    answer: 'Choose OXO if you switch between a mug and a pot. Choose Ninja to brew a single mug from pods or grounds.',
-    action: 'See OXO vs Ninja',
-    models: [
-      ['oxo-brew-8-cup', 'budget-thermal-drip.webp', 'Drip coffee maker', [['Coffee', 'Ground coffee'], ['Serving', 'One mug or a thermal carafe']]],
-      ['ninja-pb051', 'single.webp', 'Single-serve coffee maker', [['Coffee', 'K-Cup pods or grounds'], ['Serving', 'Up to 24 fl oz with grounds']]],
-    ],
-  },
-  {
-    title: 'Breville Bambino vs Bambino Plus',
-    answer: 'Choose Bambino to steam milk yourself. Choose Bambino Plus if you want hands-free milk texturing.',
-    action: 'See Bambino vs Bambino Plus',
-    models: [
-      ['breville-bambino', 'espresso.webp', 'Compact espresso machine', [['Shot options', 'Single or double'], ['Milk system', 'Manual steam wand']]],
-      ['breville-bambino-plus', 'budget-compact-espresso.webp', 'Compact espresso machine', [['Shot options', 'Single or double'], ['Milk system', 'Automatic milk texturing']]],
-    ],
-  },
-];
-
-function BuyingLink({to, children}) {
-  return <A className="text-link" to={to}>{children}<ArrowRight size={17} aria-hidden="true"/></A>;
+const path=item=>'/machines/'+item.id+'/';
+function Photo({item,eager=false}){
+ return <img src={item.image} loading={eager?'eager':'lazy'} width="224" height="176" alt={item.name}/>;
 }
-
-function BuyingCard({photo, title, description, action, to}) {
-  return <article className="home-use-card best-buying-card">
-    <img src={assetPath(photo)} alt="" width="900" height="600" loading="lazy" decoding="async"/>
-    <div>
-      <h3>{title}</h3>
-      <p>{description}</p>
-      <BuyingLink to={to}>{action}</BuyingLink>
+function Price({row}){
+ const {price,shared,flagged,low}=row;
+ return <div className="bp-price">
+  <strong>{dollars(price.amount)}</strong>
+  <span>at {price.platform||price.store}{shared>1?' + '+(shared-1)+' more':''}</span>
+  {flagged&&<span className="bp-alert">Verify lower offer · {dollars(low)}</span>}
+ </div>;
+}
+function Pick({row,index,selection,onCompare,saved,onSave}){
+ const {item,profile,prices}=row;
+ const selected=selection.includes(item.id),kept=saved.includes(item.id);
+ const href=path(item);
+ return <article className="bp-card">
+  <div className="bp-label"><span>{profile.label}</span>
+   <button type="button" aria-label={'Save '+item.name} aria-pressed={kept} onClick={()=>onSave(item.id)}>
+    <Heart size={22} weight={kept?'fill':'regular'} aria-hidden="true"/>
+   </button>
+  </div>
+  <A to={href}><Photo item={item} eager={index<4}/>
+   <small>{item.type} · {item.model}</small><h3>{item.name}</h3>
+  </A>
+  <p>{profile.why}</p>
+  <Price row={row}/>
+  <div className="bp-cta">
+   <Button to={href+'#stores'}>View {prices.length} prices <ArrowRight size={15}/></Button>
+   <Button kind="secondary" aria-label={'Compare '+item.name} aria-pressed={selected} onClick={()=>onCompare(item.id)}>
+     {selected?<Check size={16}/>:<Plus size={16}/>} Compare
+   </Button>
+  </div>
+  <div className="bp-more"><A to={profile.review?'#pick-'+item.id:href}>{profile.review?'Why this pick?':'See details'}</A><A to={href+'#history'}>Price history</A></div>
+ </article>;
+}
+function Budget({ranked}){
+ const [limit,setLimit]=useState(300);
+ const [expanded,setExpanded]=useState(false);
+ useEffect(()=>{
+  function followLink(){
+   const target=limits.find(n=>location.hash==='#budget-'+n);
+   if(target){setLimit(target);setExpanded(false);}
+  }
+  followLink();
+  window.addEventListener('hashchange',followLink);
+  return ()=>window.removeEventListener('hashchange',followLink);
+ },[]);
+ const pool=budgetOrder(ranked,limit);
+ const choices=expanded?pool:pool.slice(0,3);
+ return <section id="by-budget" className="bp-part bp-budget">
+  <div className="bp-heading"><h2>Best coffee makers by budget</h2><A to="/best/by-budget/">Budget guide →</A></div>
+  <div className="bp-limits" role="group" aria-label="Maximum price">
+   {limits.map(n=><button key={n} id={'budget-'+n} type="button" aria-pressed={n===limit} onClick={()=>{setLimit(n);setExpanded(false);}}>Under ${n}</button>)}
+  </div>
+  <p>{advice[limits.indexOf(limit)]}</p>
+  <div className="bp-live" aria-live="polite" aria-atomic="true">
+   {pool.length?<><h3>{expanded?'All qualifying picks':'Top choices'} under ${limit}</h3>
+    <div className="bp-grid bp-three">{choices.map(r=><A className="bp-mini" key={r.item.id} to={path(r.item)+'#stores'}>
+     <Photo item={r.item}/><div><small>{r.item.type}</small><b>{r.item.name}</b><Price row={r}/></div>
+    </A>)}</div>
+    {pool.length>3&&<Button kind="secondary" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
+     {expanded?'Show top three':'See all '+pool.length+' under $'+limit}
+    </Button>}</>:<p>No qualifying offers under ${limit}. {ranked.some(r=>r.price.amount<100000)?<button type="button" onClick={()=>setLimit(1000)}>Widen to $1,000</button>:<A to="#examples">Read the budget examples</A>}</p>}
+  </div>
+  <A className="bp-link" to={'/machines/?under='+limit}>Browse the catalog under ${limit} →</A>
+ </section>;
+}
+function Matchups({ranked}){
+ return <section id="compare-picks" className="bp-part">
+  <div className="bp-heading"><h2>Which coffee maker is worth the extra cost?</h2><A to="/compare/">Compare your own →</A></div>
+  <div className="bp-grid bp-two">{comparisonGuides.map(pair=>{
+   const rows=pair.ids.map(id=>ranked.find(r=>r.item.id===id));
+   const gap=rows.every(r=>r&&!r.flagged)?Math.abs(rows[0].price.amount-rows[1].price.amount):null;
+   return <A className="bp-pair" to={pairPath(pair.ids)} key={pair.title}>
+    <div className="bp-duo">{pair.ids.map((id,i)=><div key={id}><Photo item={findMachine(id)}/>
+     <strong className="bp-live">{rows[i]?dollars(rows[i].price.amount):'See specs'}</strong></div>)}
+     <span>vs{gap!==null&&<small className="bp-live">{gap?dollars(gap)+' apart':'Same price'}</small>}</span>
     </div>
-  </article>;
+    <h3>{pair.title} →</h3><p>{pair.verdict}</p>
+   </A>;
+  })}</div>
+ </section>;
 }
 
-function BestBudget() {
-  const activePrices = activeOffers();
-  const hasOffers = amount => activePrices.some(offer => offer.price < amount);
-  const budgetLink = amount => hasOffers(amount) ? '/best/coffee-makers-under-' + amount + '/' : '/finder/?budget=' + amount;
-  const budgetAction = amount => hasOffers(amount) ? 'Browse verified offers' : 'Set a $' + amount + ' budget';
-
-  return <section className="home-budget best-section" id="by-budget">
-    <div className="shell">
-      <h2>Choose by Budget</h2>
-      <p>See what each budget can buy. These examples are based on U.S. listings. Check the retailer for current prices.</p>
-      <div className="home-budget-grid">
-        {budgets.map(([amount, photo, setup, modelId, summary]) => {
-          const model = findMachine(modelId);
-          return <article key={amount} id={'budget-' + amount}>
-            <figure className="home-budget-photo">
-              <img src={assetPath(photo)} alt="" width="900" height="600" loading="lazy" decoding="async"/>
-              <figcaption>{setup} <span>Illustration</span></figcaption>
-            </figure>
-            <div className="home-budget-content">
-              <h3>Under ${amount}</h3>
-              <p>{summary}</p>
-              <p className="home-budget-example">Example model <A to={machinePath(modelId)}>{model.name}</A></p>
-              <BuyingLink to={budgetLink(amount)}>{budgetAction(amount)}</BuyingLink>
-            </div>
-          </article>;
-        })}
-      </div>
-      <ul className="best-budget-extra">
-        {additionalBudgets.map(([amount, description]) => <li key={amount} id={'budget-' + amount}>
-          <h3>Under ${amount}</h3>
-          <p>{description}</p>
-          <BuyingLink to={budgetLink(amount)}>{budgetAction(amount)}</BuyingLink>
-        </li>)}
-      </ul>
-      <Button className="home-budget-guide" to={budgetGuidePath} kind="secondary">
-        Open the budget buying guide <ArrowRight size={17} aria-hidden="true"/>
-      </Button>
-    </div>
-  </section>;
-}
-
-function ComparisonModel({id, photo, type, facts}) {
-  const machine = findMachine(id);
-  return <li className="best-compare-model">
-    <figure>
-      <img src={machine.image || assetPath(photo)} alt={machine.image ? machine.name : ''} loading="lazy" decoding="async"/>
-      {!machine.image && <figcaption>Brewer type illustration</figcaption>}
-    </figure>
-    <div>
-      <h4><A to={machinePath(id)}>{machine.name}</A></h4>
-      <p>{type}</p>
-      <dl>{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-    </div>
-  </li>;
-}
-
-export function BestPicks({selection, onCompare}) {
-  return <div className="best-picks">
-    <header className="shell best-intro">
-      <nav className="best-breadcrumb" aria-label="Breadcrumb">
-        <A to="/">Home</A><span aria-hidden="true">/</span><span aria-current="page">Best Picks</span>
-      </nav>
-      <h1>Best Coffee Maker Picks</h1>
-      <p className="lead">Compare drip, single-serve and espresso coffee makers by what you drink, how much you brew and what you want to spend.</p>
-      <div className="actions best-shortcuts">
-        <Button to="/finder/">Find my coffee maker</Button>
-        <nav aria-label="On this page">
-          <Button to="#brewing-style" kind="secondary">By type</Button>
-          <Button to="#by-budget" kind="secondary">By budget</Button>
-          <Button to="#compare-picks" kind="secondary">Compare</Button>
-        </nav>
-      </div>
-    </header>
-
-    <section className="shell best-section best-start">
-      <SectionHead title="Three Coffee Makers to Start With" body="Research-based picks for three different routines."/>
-      <div className="three-grid best-grid">
-        {recommendations.map(([id, highlight, photo]) =>
-          <FeaturedMachine key={id} item={findMachine(id)} highlight={highlight} categoryImage={assetPath(photo)}
-            selected={selection.includes(id)} onCompare={onCompare}/>)}
-      </div>
-    </section>
-
-    <section className="best-section best-tint" id="brewing-style">
-      <div className="shell">
-        <SectionHead title="Browse by Brewing Style" body="Choose the coffee you make most often, then shortlist machines by serving size and daily prep."/>
-        <div className="three-grid best-grid">
-          {categories.slice(0, 3).map(([title, description, photo]) =>
-            <BuyingCard key={title} title={title} description={description} photo={photo + '.webp'} to={categoryPath(title)} action={'Explore ' + title.toLowerCase()}/>)}
-        </div>
-        <div className="chip-row">
-          {categories.slice(3).map(([title, , , label]) => <A key={title} className="chip" to={categoryPath(title)}>{label}</A>)}
-        </div>
-      </div>
-    </section>
-
-    <BestBudget/>
-
-    <section className="shell best-section">
-      <SectionHead title="Choose for Your Routine" body="Look at how much you brew and the space you have before picking a model."/>
-      <div className="three-grid best-grid">
-        {useCases.map(([title, to, photo, description, action]) =>
-          <BuyingCard key={to} title={title} description={description} photo={photo} to={to} action={action}/>)}
-      </div>
-      <div className="best-features">
-        <h3>Features worth comparing</h3>
-        <ul className="best-copy-grid">
-          {features.map(([title, description, to]) => <li key={to}>
-            <h4><BuyingLink to={to}>{title}</BuyingLink></h4>
-            <p>{description}</p>
-          </li>)}
-        </ul>
-      </div>
-    </section>
-
-    <section className="shell best-section best-buying-guide">
-      <SectionHead title="What to Look for in a Coffee Maker" body="Use these three checks to narrow down the models on your shortlist."/>
-      <ul className="best-copy-grid">
-        {buyingFacts.map(([title, description, action, to]) => <li key={to}>
-          <h3>{title}</h3>
-          <p>{description}</p>
-          <BuyingLink to={to}>{action}</BuyingLink>
-        </li>)}
-      </ul>
-    </section>
-
-    <section className="best-section best-tint" id="compare-picks">
-      <div className="shell">
-        <SectionHead title="Compare Coffee Makers Side by Side" body="See how the machines look, how they brew and what changes in your daily routine."/>
-        {comparisons.map(({title, answer, action, models}) => <article className="best-matchup" key={title}>
-          <h3>{title}</h3>
-          <p>{answer}</p>
-          <ul className="best-compare-models">
-            {models.map(([id, photo, type, facts]) => <ComparisonModel key={id} id={id} photo={photo} type={type} facts={facts}/>)}
-          </ul>
-          <Button to={pairPath(models.map(([id]) => id))} kind="secondary">{action}</Button>
-        </article>)}
-        <div className="best-method">
-          <h3>How we choose coffee makers</h3>
-          <p>We compare manufacturer specifications for U.S. models, including capacity, footprint, prep and cleanup. The Finder prioritizes the requirements you set.</p>
-          <div className="actions">
-            <BuyingLink to="/methodology/">Read our selection method</BuyingLink>
-            <BuyingLink to="/machines/">Browse all coffee makers</BuyingLink>
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>;
+export function BestPicks({snapshotAt,origin,children,...actions}){
+ const {rows,ranked,picks,count,stores}=shortlist(snapshotAt?buildQuotes(snapshotAt):activeOffers());
+ return <div className="best-picks shell" data-snapshot={snapshotAt||undefined}>
+  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(pickGraph(picks,origin))}}/>
+  <header className="bp-head">
+   <nav className="best-breadcrumb" aria-label="Breadcrumb"><A to="/">Home</A> / <span aria-current="page">Best picks</span></nav>
+   <h1>Best Coffee Makers for Your Home</h1>
+   <p>Find a brewer that fits your morning, your kitchen and your budget. <A to="/finder/">Try the finder →</A></p>
+   <nav aria-label="Browse recommendations">{jumps.map(([id,name])=><A key={id} to={'#'+id}>{name}</A>)}</nav>
+  </header>
+  <section id="top-picks" className="bp-part">
+   <div className="bp-heading"><h2>Our top picks</h2><A to="/machines/">All coffee makers →</A></div>
+   <div className="bp-live">
+    {picks.length?<><p className="bp-stats">Selected from {rows.length} models · {count} offers across {stores} stores · US prices before tax and shipping</p>
+     <div className="bp-grid">{picks.map((r,i)=><Pick key={r.item.id} row={r} index={i} {...actions}/>)}</div>
+    </>:<p>No current picks meet our three-store minimum. <A to="#reviews">Read the model guides</A> or <A to="/machines/">browse specifications</A>.</p>}
+   </div>
+   <p className="bp-note">Based on published specs and store listings. <A to="#method">How we choose</A> · <A to="/deals/">Compare store prices</A></p>
+  </section>
+  <Budget ranked={ranked}/>
+  <section className="bp-part" id="brewing-style">
+   <h2>Choose by brewing style</h2>
+   <div className="bp-grid bp-three">{types.map(([name,url,test])=>{
+    const row=picks.find(test)||ranked.find(test);
+    return <A to={url} key={name} className="bp-mini">
+     {row&&<Photo item={row.item}/>}<div><h3>{name} →</h3>
+     {row&&<div className="bp-live"><small>{row.item.name}</small><strong>{dollars(row.price.amount)}</strong></div>}</div>
+    </A>;
+   })}</div>
+  </section>
+  <section className="bp-part" id="by-use">
+   <h2>What does your morning look like?</h2>
+   <div className="bp-grid">{routines.map(([title,copy,url,action])=><article className="bp-routine" key={title}>
+    <h3>{title}</h3><p>{copy}</p><A to={url}>{action} →</A>
+   </article>)}</div>
+  </section>
+  <Matchups ranked={ranked}/>
+  {children}
+ </div>;
 }
