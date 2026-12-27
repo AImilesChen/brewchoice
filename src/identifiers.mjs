@@ -27,9 +27,13 @@ export const models = [
   ['delonghi-ecam29043sb','ECAM29043SB'],
   ['delonghi-ecam29084sb','ECAM29084SB'],
   ['oxo-8-cup-french-press','11294500'],
+  ['yama-glass-2-cup','YAM0292C'],
+  ['yama-glass-6-cup','YAM0296C'],
+  ['fellow-clara-french-press','1212MBLA48'],
 ].map(([productId,variant])=>({productId,variant}));
 
 export const upcs={
+ YAM0292C:'4711467465269',YAM0296C:'4711467465276','1212MBLA48':'850014962135',
  ECAM29043SB:'044387290432',ECAM29084SB:'044387290845','11294500':'719812000893',
  BDC415BSS1BNA1:'021614814654',BDC465BSS1BNA1:'021614814579',
  '085276000824':'085276000824','CM-6A':'028068001012',

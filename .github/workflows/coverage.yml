@@ -1,0 +1,30 @@
+name: Coffee retail coverage check
+on:
+  push:
+    branches: [price-pilot/press-verify-1227]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/prices
+            src
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --prefix scripts/prices --ignore-scripts --no-audit --no-fund
+      - run: node scripts/prices/sample.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: coffee-coverage
+          path: market.json
+          retention-days: 1
+
+

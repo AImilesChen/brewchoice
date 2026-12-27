@@ -526,5 +526,105 @@
         "https://surfridercoffee.com/products/oxo-8-cup-french-press-with-grounds-lifter"
       ]
     ]
+  },
+  {
+    "productId": "yama-glass-2-cup",
+    "brand": "Yama",
+    "model": "YAM0292C",
+    "variant": "YAM0292C",
+    "pages": [
+      [
+        "Toca Coffee",
+        "https://www.tocacoffee.com/products/yama-glass-2-cup-coffee-tea-french-press-8oz"
+      ],
+      [
+        "Espresso Parts",
+        "https://www.espressoparts.com/products/yama-glass-2-cup-coffee-tea-french-press-8oz"
+      ],
+      [
+        "RoastN",
+        "https://www.roastn.com/products/yama-glass-2-cup-coffee-tea-french-press-8oz"
+      ],
+      [
+        "Coffee Co",
+        "https://coffeeco.com/products/yama-glass-2-cup-coffee-tea-french-press-8oz"
+      ],
+      [
+        "Precision Brew Co",
+        "https://precisionbrewco.com/products/yama-glass-2-cup-coffee-tea-french-press-8oz"
+      ],
+      [
+        "Mississippi Mud Coffee",
+        "https://mississippimudcoffee.com/products/yama-glass-2-cup-coffee-tea-french-press-8oz"
+      ],
+      [
+        "Specialty Food Source",
+        "https://specialtyfoodsource.com/products/yama-glass-2-cup-coffee-tea-french-press-8oz"
+      ]
+    ]
+  },
+  {
+    "productId": "yama-glass-6-cup",
+    "brand": "Yama",
+    "model": "YAM0296C",
+    "variant": "YAM0296C",
+    "pages": [
+      [
+        "Toca Coffee",
+        "https://www.tocacoffee.com/products/yama-glass-6-cup-coffee-tea-french-press-25oz"
+      ],
+      [
+        "RoastN",
+        "https://www.roastn.com/products/yama-glass-6-cup-coffee-tea-french-press-25oz"
+      ],
+      [
+        "Espresso Parts",
+        "https://www.espressoparts.com/products/yama-glass-6-cup-coffee-tea-french-press-25oz"
+      ],
+      [
+        "Coffee Co",
+        "https://coffeeco.com/products/yama-glass-6-cup-coffee-tea-french-press-25oz"
+      ],
+      [
+        "Precision Brew Co",
+        "https://precisionbrewco.com/products/yama-glass-6-cup-coffee-tea-french-press-25oz"
+      ],
+      [
+        "Mississippi Mud Coffee",
+        "https://mississippimudcoffee.com/products/yama-glass-6-cup-coffee-tea-french-press-25oz"
+      ],
+      [
+        "Espresso Outlet",
+        "https://espressooutlet.com/products/yama-glass-6-cup-coffee-tea-french-press-25oz"
+      ],
+      [
+        "Specialty Food Source",
+        "https://specialtyfoodsource.com/products/yama-glass-6-cup-coffee-tea-french-press-25oz"
+      ],
+      [
+        "Trade Coffee",
+        "https://www.drinktrade.com/products/yama-glass-6-cup-coffee-tea-french-press-25oz"
+      ]
+    ]
+  },
+  {
+    "productId": "fellow-clara-french-press",
+    "brand": "Fellow",
+    "model": "1212MBLA48",
+    "variant": "1212MBLA48",
+    "pages": [
+      [
+        "Seattle Coffee Gear",
+        "https://www.seattlecoffeegear.com/products/fellow-clara-french-press"
+      ],
+      [
+        "Equator Coffees",
+        "https://www.equatorcoffees.com/products/fellow-clara-french-press"
+      ],
+      [
+        "Premium Home Source",
+        "https://www.premiumhomesource.com/products/clara-french-press"
+      ]
+    ]
   }
 ]
