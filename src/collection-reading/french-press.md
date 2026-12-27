@@ -4,6 +4,12 @@ Fill your favorite mug to the line where you usually stop, then pour that water 
 
 The beaker needs space for water, coffee and the moving filter. Some liquid remains in the spent grounds and you may want to leave the last cloudy pour behind. For two 10 fl oz servings, a press in the 32 to 34 fl oz class is a sensible size to investigate. Confirm its maximum fill line and the amount you can actually pour out. For a single small cup, check how far down the screen travels in a taller beaker.
 
+### How much does the OXO 8-Cup French Press make?
+
+For model 11294500, [OXO’s brewing card](https://www.oxo.com/media/wysiwyg/pdf_instructions_manuals/Brew_11294500_8_cup_french_press_coffee_maker_Recipe_Card_M.pdf) pairs 32 fl oz of water with 52 grams of coarse coffee. Using the retention estimate in the calculator, that works out to roughly 28 fl oz in the pot after brewing. Two 12 oz mugs leave a small top-up. Three people with those same mugs would need a second batch.
+
+The removable insert sits below the grounds during brewing. Lift it out after pouring to carry most of the wet coffee to the bin. The mesh plunger still needs a rinse. When comparing the OXO with a basic glass press, consider whether easier cleanup would make you reach for it more often.
+
 ### A worked example for two mugs
 
 Two 10 fl oz mugs need about 591 grams of finished coffee. At 16 grams of brewing water per gram of grounds, with an illustrative retention of 2 grams per gram of coffee, each gram of dry coffee yields about 14 grams in the cup. Divide 591 by 14 to get roughly 42 grams of coffee. Start with about 675 grams of water and allow extra room above it.

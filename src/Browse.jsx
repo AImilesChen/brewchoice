@@ -152,6 +152,7 @@ function Alternatives({item,peers,quotes,now}){
 }
 
 function costAdvice(item){
+ if(item.type==='French press')return 'The reusable screen keeps paper filters off the shopping list. Include a kettle and grinder only if you need them. Divide the cost of each batch by the number of mugs you pour.';
  if(item.grind==='Separate grinder')return 'Allow for an espresso grinder if you buy beans. Include a scale and any baskets or milk pitchers missing from the box. For a fair comparison with a machine that grinds for you, add that one-time cost before comparing the totals.';
  if(item.grind==='Built-in grinder')return 'The grinder is built in. Count beans, cleaning supplies and any replacement filters separately. For a useful cost per cup, divide the price of a bag by the number of drinks you actually make with it, including the beans spent adjusting the grind.';
  if(item.id==='ninja-pb051')return 'Price a week of pods separately from a week of ground coffee. Divide the cost by the number of mugs you drink, then run both figures through the calculator. A large grounds setting may use more coffee than your usual pod.';

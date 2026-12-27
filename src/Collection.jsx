@@ -7,15 +7,22 @@ import {useInventory} from './Storefront.jsx';
 import {collections,estimate,matchesGuide} from './collections.mjs';
 import './collections.css';
 
-function Planner({guide:g}){
+function Planner({guide:g,rows}){
  const [inputs,setInputs]=useState(g.defaults.map(String));
  const output=estimate(g.key,inputs.map(s=>s.trim()?Number(s):NaN));
  return <section id="planner" className="bc-planner">
   <div className="bp-heading"><h2>{g.tool}</h2>
    <button type="button" className="bp-link" onClick={()=>setInputs(g.defaults.map(String))}>Reset example</button>
   </div>
+  {rows.length>0&&['de-longhi','super-automatic'].includes(g.key)&&
+   <div className="bc-controls bc-model-cost" role="group" aria-label="Use a listed machine price">
+    {rows.map(({item,price})=><button type="button" key={item.id}
+      onClick={()=>setInputs(([_,b,c])=>[(price.amount/100).toFixed(2),b,c])}>
+      Use {item.model} · {dollars(price.amount)}
+    </button>)}
+   </div>}
   <div className="bc-fields">{g.labels.map((label,i)=><label key={label}>{label}
-   <input type="number" inputMode="decimal" min="0" step="any" max="100000" value={inputs[i]}
+   <input type="number" step="any" inputMode="decimal" min="0" max="100000" value={inputs[i]}
     onChange={e=>setInputs(inputs.map((s,n)=>i===n?e.target.value:s))}/>
   </label>)}<output aria-live="polite">{g.result}<strong>{output??'Check the amounts'}</strong></output></div>
   <p>{g.hint}</p>
@@ -124,7 +131,7 @@ export function Collection({path,snapshotAt,origin,children,...actions}){
   </header>
   {rows.length?<Shelf rows={rows} {...actions}/>:<p className="bc-coverage">No model in this guide currently has three qualifying US offers. <A to="/deals/">See other coffee makers →</A></p>}
   {guide.key==="breville"&&<UpgradePairs rows={rows}/>}
-  <Planner guide={guide}/>
+  <Planner guide={guide} rows={rows}/>
   {!rows.length&&<OtherMethods guide={guide} inventory={inventory}/>}
   {children}
  </div>;

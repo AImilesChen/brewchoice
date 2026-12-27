@@ -23,10 +23,14 @@ export const models = [
   ['breville-luxe-brewer-glass','BDC415BSS1BNA1'],
   ['breville-luxe-brewer-thermal','BDC465BSS1BNA1'],
   ['aeropress-original','085276000824'],
-  ['chemex-classic-6','CM-6A']
+  ['chemex-classic-6','CM-6A'],
+  ['delonghi-ecam29043sb','ECAM29043SB'],
+  ['delonghi-ecam29084sb','ECAM29084SB'],
+  ['oxo-8-cup-french-press','11294500'],
 ].map(([productId,variant])=>({productId,variant}));
 
 export const upcs={
+ ECAM29043SB:'044387290432',ECAM29084SB:'044387290845','11294500':'719812000893',
  BDC415BSS1BNA1:'021614814654',BDC465BSS1BNA1:'021614814579',
  '085276000824':'085276000824','CM-6A':'028068001012',
  BES985BSS1BNA1:'021614812995',BDC650BSS:'021614054982',

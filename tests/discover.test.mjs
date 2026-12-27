@@ -142,12 +142,12 @@ test('new matches are rechecked at six hours and sparse catalogs at seven days',
   assert.equal(due(5),undefined);
   assert.equal(due(6).links[0].url,page);
   assert.equal(due(6).targets.length,0);
-  assert.equal(due(168).targets.length,18);
+  assert.equal(due(168).targets.length,models.filter(m=>inCatalog(m.productId)).length);
   for(const task of plan(data,now+168*3600000,'auto'))
    for(const entry of [...task.targets,...task.links])assert.ok(inCatalog(entry.productId));
   assert.equal(due(168).full,false);
   assert.equal(due(720).full,true);
-  assert.equal(due(720).targets.length,18);
+  assert.equal(due(720).targets.length,models.filter(m=>inCatalog(m.productId)).length);
  }finally{db.close()}
 });
 

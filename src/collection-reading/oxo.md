@@ -10,6 +10,12 @@ For the US drip comparison, look for model 8718800. For the Compact Cold Brew, l
 
 The 8-Cup label refers to the manufacturer's serving convention. The 24 fl oz figure for the Compact describes its brew container. Neither tells you how many of your own mugs will be full after you finish brewing. Work in fluid ounces from the start.
 
+### Two OXO brewers share the 8-Cup name
+
+Check the code beside the photograph. The 11294500 French press has a glass beaker, a plunger and a lift-out insert for spent grounds. The electric 8718800 has a filter basket, a heater and a thermal carafe. The press takes up less permanent counter space when you can store it after breakfast. The drip machine makes more sense when someone wants a second hot serving later.
+
+For two large mugs, start with the [French press batch calculator](/best/french-presses/#planner). Include the kettle in your budget if the kitchen lacks a way to heat water. The press uses a metal screen, which lets more fine particles reach the cup. Someone who likes a paper-filtered finish may prefer the drip machine even when the press costs less.
+
 ## Hot coffee for one or a shared pot
 
 The most interesting feature of the 8-Cup for a mixed household is the choice of vessel. One person can make a weekday mug without committing to a whole pot. At the weekend, the thermal carafe makes sense when a second person will come downstairs later. Check the correct insert and filter for each batch size, including what comes with the machine and what you will need to replenish.

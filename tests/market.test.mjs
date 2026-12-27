@@ -109,7 +109,7 @@ test('timeline separates failed, anomalous and out-of-stock checks from price hi
  }finally{db.close()}
 });
 
-test('retired pilots stay out of navigation and the 18 active models share one price manifest', async()=>{
+test('retired pilots stay out of navigation and all active models share one price manifest', async()=>{
   const {findMachine,merchantOptions,featured}=await import('../src/catalog.mjs');
   const {routes}=await import('../src/routes.mjs');
   const {targets}=await import('../scripts/prices/actions/collect.mjs');

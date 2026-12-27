@@ -12,13 +12,13 @@ test('UTC collection slots remain 72 hours apart across leap years and month end
   }
 });
 
-test('the pilot covers 18 active models across 24 stores and 69 unique pages',()=>{
+test('the pilot covers 21 active models across 38 stores and 90 unique pages',()=>{
   const pages=targets();
-  assert.equal(pages.length,69);
-  assert.equal(new Set(pages.map(p=>p.url)).size,69);
-  assert.equal(new Set(pages.map(p=>p.store)).size,24);
+  assert.equal(pages.length,90);
+  assert.equal(new Set(pages.map(p=>p.url)).size,90);
+  assert.equal(new Set(pages.map(p=>p.store)).size,38);
   const groups=Object.values(Object.groupBy(pages,p=>p.productId));
-  assert.equal(groups.length,18);
+  assert.equal(groups.length,21);
   for(const group of groups)assert.ok(new Set(group.map(p=>p.store)).size>=3);
   const [sample]=pages;
   for(const url of ['http://shop.example.com','https://www.breville.com','https://shop.example.com/?test=1'])
@@ -75,4 +75,34 @@ test('rotation never accepts the wrong carafe, AeroPress package or Chemex size'
   const chemex={brand:'Chemex',name:'Chemex Classic Coffeemaker, Multiple Sizes',sku:'CM-6A',gtin:'028068001012'};
   assert.equal(await check('CM-6A','Common Housefly',chemex,{sku:'CM-6A',mpn:chemex.gtin,gtin:chemex.gtin}),1);
   assert.equal(await check('CM-6A','Common Housefly',chemex,{sku:'CM-8A',mpn:'028068001029',gtin:'028068001029'}),0);
+});
+
+test('Magnifica milk systems, seller references and OXO supplier codes stay separate',async()=>{
+  async function checked(variant,store,product,seller){
+    const item=targets().find(x=>x.variant===variant&&x.store===store);
+    const data={'@type':'Product',...product,offers:{'@type':'Offer',availability:'InStock',priceCurrency:'USD',price:49.99,seller}};
+    const body='<script type="application/ld+json">'+JSON.stringify(data)+'</script>';
+    return (await run([item],async([entry],consume)=>consume(entry,{checkedAt:new Date().toISOString(),body}))).summary.inStock;
+  }
+  const evo={name:'DeLonghi Magnifica Evo',mpn:'ECAM29043SB',gtin13:'0044387290432'};
+  const abt={'@id':'https://www.abt.com/#organization'};
+  assert.equal(await checked('ECAM29043SB','Abt',evo,abt),1);
+  assert.equal(await checked('ECAM29043SB','Abt',evo,{'@id':'https://other.example/#organization'}),0);
+  assert.equal(await checked('ECAM29043SB','Abt',{...evo,mpn:'ECAM29084SB'},abt),0);
+  assert.equal(await checked('ECAM29043SB','Abt',{...evo,gtin13:'0044387290845'},abt),0);
+  const press={name:'OXO 8-Cup French Press with Grounds Lifter',brand:'Espresso Parts',sku:'11294500',gtin12:'719812000893'};
+  assert.equal(await checked('11294500','Savorista',press),1);
+  assert.equal(await checked('11294500','Savorista',{...press,gtin12:'719812093796'}),0);
+  assert.equal(await checked('11294500','Savorista',{...press,name:'OXO replacement carafe'}),0);
+});
+
+test('Everything Kitchens requires matching visible USD price, part number, barcode and active checkout',async()=>{
+  const item=targets().find(x=>x.variant==='11294500'&&x.store==='Everything Kitchens');
+  const html='<h1>OXO Brew 8-Cup French Press</h1><table><tr><td>Manufacturer Part Number 11294500</td></tr><tr><td>GTIIN / UPC Code 00719812000893</td></tr></table>'+
+    '<meta property="product:price:currency" content="USD"><meta property="product:price:amount" content="49.95">'+
+    '<div class="product-info-main"><span class="price">$49.95</span></div><span class="stock available">Availability:In stock</span><button id="product-addtocart-button">Add to Cart</button>';
+  const check=async body=>(await run([item],async([entry],consume)=>consume(entry,{checkedAt:new Date().toISOString(),body}))).summary.inStock;
+  assert.equal(await check(html),1);
+  for(const [a,b] of [['USD','CAD'],['$49.95','$44.95'],['11294500','11294501'],['00719812000893','00719812000894'],['In stock','Out of stock'],['<button','<button disabled']])
+    assert.equal(await check(html.replace(a,b)),0);
 });

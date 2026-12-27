@@ -45,3 +45,7 @@
 .bc-collection .bp-duo span{grid-area:1/2;justify-self:center;max-width:85px}
 .bc-collection .bp-duo strong{font-size:clamp(16px,1.5vw,21px)}
 @media(max-width:420px){.bc-collection .bp-pair{padding:14px}}
+
+.bc-model-cost{margin-top:14px;gap:8px}
+.bc-model-cost button{font:inherit;font-weight:650;font-size:14px;color:inherit;padding:10px 14px;background:white;border:1px solid #bdac9d;border-radius:10px}
+.bc-model-cost button:hover{border-color:currentColor}

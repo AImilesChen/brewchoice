@@ -17,7 +17,7 @@ export const directoryModels=machines.filter(readyForDirectory);
 const featured=['breville-bambino','oxo-brew-8-cup','ninja-pb051','chemex-classic-6',
  'breville-bambino-plus','fellow-aiden','aeropress-original','oxo-compact-cold-brew'];
 const rank=id=>featured.includes(id)?featured.indexOf(id):featured.length;
-export const directoryTypes=['Espresso','Drip','Single serve','Pour-over','Cold brew']
+export const directoryTypes=['Espresso','Drip','Single serve','Pour-over','Cold brew','Super-automatic','French press']
  .filter(type=>directoryModels.some(m=>m.type===type));
 export const filterKeys=['q','style','sort','under','minPrice','brand','store','width','batch','grinder','milk','coverage'];
 export function readDirectoryFilters(search){

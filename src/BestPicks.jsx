@@ -27,6 +27,8 @@ const types=[
  ['Single serve','/best/single-serve-coffee-makers/',r=>r.item.type==='Single serve'],
  ['Cold brew','/best/cold-brew-makers/',r=>r.item.type==='Cold brew'],
  ['Pour-over','/best/pour-over-brewers/',r=>r.item.type==='Pour-over'],
+ ['Bean to cup','/best/super-automatic-coffee-machines/',r=>r.item.type==='Super-automatic'],
+ ['French press','/best/french-presses/',r=>r.item.type==='French press'],
  ['Built-in grinder','/machines/?grinder=yes',r=>r.item.grind==='Built-in grinder']
 ];
 const routines=[

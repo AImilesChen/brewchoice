@@ -4,6 +4,12 @@ Follow one drink from the bag of coffee to a clean counter. A super-automatic co
 
 Make a shortlist by crossing off jobs you no longer want. If grinding and tamping are the frustrating parts, you may be perfectly happy steaming milk yourself. If everyone wants a cappuccino before leaving at the same time, an automatic milk system and a quick rinse routine may matter more than an extensive espresso settings menu.
 
+### How much would automatic milk cost you?
+
+Take the De’Longhi Magnifica Evo pair. The ECAM29043SB grinds and brews automatically, then leaves the milk pitcher in your hands. The ECAM29084SB dispenses milk from its LatteCrema carafe. Run the break-even calculation with each machine price while keeping your weekly drink count and savings the same. The change in weeks shows how much longer it takes to recover the extra purchase cost.
+
+Now consider who actually uses the machine. If a second person starts making cappuccinos at home because the carafe is easier to use, increase the drink count only for purchases they will skip. A family that already makes milk drinks at home should judge the upgrade on convenience and cleanup.
+
 ### Run the breakfast queue test
 
 Write down the orders in sequence. Try an espresso, a large black coffee, a cappuccino and a second cappuccino. Count how often someone must change a setting, reposition a cup, empty water, add milk or start a second cycle. Include the first rinse after switching on and the last milk clean. A machine can make a single drink with one touch yet require several trips to the sink for the whole queue.

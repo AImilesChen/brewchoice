@@ -63,6 +63,12 @@ function match(item,product,offer,model){
   }
   // These merchants put their supplier in brand. Require the manufacturer's UPC and SKU
   // alongside the OXO title. https://device.report/oxo/8718800
+  if(item.variant==='11294500' && brand==='Espresso Parts'){
+    return ['Savorista','Toca Coffee','RoastN','Coffee Co','Ballston Brothers','Precision Brew Co','Surfrider Coffee'].includes(item.store)&&
+      /^OXO 8-Cup French Press with Grounds Lifter$/i.test(name)&&product.sku===item.variant&&
+      (!offer.sku||offer.sku===product.sku)&&(!product.mpn||product.mpn===item.variant)&&
+      ids.length>0&&ids.every(id=>id===barcode);
+  }
   const oxo=item.variant==='8718800' && ['Savorista','Gillespie Coffee','Barsonist'].includes(item.store) &&
     /^OXO (Brew )?8-Cup Coffee Maker(?:$| \| SCA-Certified Thermal Carafe Brewer)/i.test(name) &&
     (product.gtin12??product.gtin)==='719812093796' && product.sku===item.variant && brand==='Espresso Parts';
@@ -128,6 +134,20 @@ export function extractProduct(item,r,model){
   $('script[type="application/ld+json"]').each((_,tag)=>{
     try {records.push(...products(JSON.parse($(tag).text())))}catch{/* other embedded blocks may be malformed */}
   });
+  // This storefront supplies its part number and GTIN in the specs instead of JSON-LD.
+  if(!records.length && item.store==='Everything Kitchens' && new URL(item.url).hostname==='www.everythingkitchens.com'){
+    const meta=k=>$('meta[property="product:price:'+k+'"]').attr('content');
+    const specs=$('tr').toArray().map(t=>$(t).text().trim().replace(/\s+/g,' '));
+    const price=meta('amount'), name=$('h1').first().text().trim();
+    if(!upcs[item.variant] || !specs.includes('Manufacturer Part Number '+item.variant) ||
+       !specs.includes('GTIIN / UPC Code '+upcs[item.variant].padStart(14,'0')) ||
+       $('.product-info-main .price').first().text().trim()!=='$'+price ||
+       !/^(?:Availability:\s*)?In stock$/i.test($('.stock.available').text().trim()) ||
+       !$('#product-addtocart-button:not([disabled])').length)
+      return {status:'review',reason:'unconfirmed specifications, stock or price'};
+    records.push({name,mpn:item.variant,gtin12:upcs[item.variant],
+      offers:{'@type':'Offer',price,priceCurrency:meta('currency'),availability:'InStock'}});
+  }
   // Some sellers keep the unit barcode in the specification panel or the cart variant.
   if(records.length===1&&item.store==='Common Housefly'&&item.variant==='11237500'){
     const p=records[0];
@@ -222,7 +242,11 @@ export function extractProduct(item,r,model){
     for(const offer of offers(product.offers)){
       if(!match(item,product,offer,model))continue;
       const seller=offer.seller?.name??offer.seller;
-      if(seller&&simple(seller)!==simple(item.store))return {status:'review',reason:'different seller'};
+      const origin=new URL(item.url).origin;
+      const firstParty=seller?.['@id']===origin+'/#organization' &&
+        ({'https://www.abt.com':'Abt','https://www.seattlecoffeegear.com':'Seattle Coffee Gear',
+          'https://www.roastn.com':'RoastN'})[origin]===item.store;
+      if(seller&&!firstParty&&simple(seller)!==simple(item.store))return {status:'review',reason:'different seller'};
       if(excluded.test([product.name,offer.name,$('h1').first().text()].join(' '))||
         (offer.itemCondition&&suffix(offer.itemCondition)!=='newcondition')||
         (product.itemCondition&&suffix(product.itemCondition)!=='newcondition')||

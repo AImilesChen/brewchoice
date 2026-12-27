@@ -418,5 +418,113 @@
         "https://truistacoffee.com/products/chemex-six-cup-classic-series-coffeemaker?country=US"
       ]
     ]
+  },
+  {
+    "productId": "delonghi-ecam29043sb",
+    "brand": "De’Longhi",
+    "model": "ECAM29043SB",
+    "variant": "ECAM29043SB",
+    "pages": [
+      [
+        "Abt",
+        "https://www.abt.com/DeLonghi-Magnifica-Evo-Espresso-Machine-ECAM29043SB/p/197325.html"
+      ],
+      [
+        "P.C. Richard & Son",
+        "https://www.pcrichard.com/de-longhi-magnifica-evo-espresso-machine-silver-black/ECAM29043SB.html"
+      ],
+      [
+        "Sur La Table",
+        "https://www.surlatable.com/product/de-longhi-magnifica-evo-fully-automatic-espresso-machine/9271537"
+      ],
+      [
+        "Whole Latte Love",
+        "https://www.wholelattelove.com/products/delonghi-magnifica-evo-ecam29043sb"
+      ],
+      [
+        "Seattle Coffee Gear",
+        "https://www.seattlecoffeegear.com/products/delonghi-magnifica-evo-ecam29043sb-superautomatic-espresso-machine"
+      ],
+      [
+        "Home Outlet Direct",
+        "https://homeoutletdirect.com/products/delonghi-magnifica-evo-coffee-and-espresso-machine-ecam29043sb"
+      ],
+      [
+        "House of Keacher",
+        "https://houseofkeacher.com/products/delonghi-magnifica-evo-automatic-espresso-machine"
+      ]
+    ]
+  },
+  {
+    "productId": "delonghi-ecam29084sb",
+    "brand": "De’Longhi",
+    "model": "ECAM29084SB",
+    "variant": "ECAM29084SB",
+    "pages": [
+      [
+        "Whole Latte Love",
+        "https://www.wholelattelove.com/products/delonghi-magnifica-evo-ecam29084sb"
+      ],
+      [
+        "Dealora Kitchen",
+        "https://dealorakitchen.com/products/delonghi-magnifica-evo-lattecrema-espresso-machine-ecam29084sb/"
+      ],
+      [
+        "Everything Kitchens",
+        "https://www.everythingkitchens.com/de-longhi-magnifica-evo-fully-automatic-coffee-espresso-machine.html"
+      ]
+    ]
+  },
+  {
+    "productId": "oxo-8-cup-french-press",
+    "brand": "OXO",
+    "model": "11294500",
+    "variant": "11294500",
+    "pages": [
+      [
+        "Everything Kitchens",
+        "https://www.everythingkitchens.com/oxo-brew-8-cup-french-press-with-groundslifter-11294500.html"
+      ],
+      [
+        "Seattle Coffee Gear",
+        "https://www.seattlecoffeegear.com/products/oxo-8-cup-french-press-with-lift"
+      ],
+      [
+        "Espresso Parts",
+        "https://www.espressoparts.com/products/oxo-8-cup-french-press-with-grounds-lifter"
+      ],
+      [
+        "Kitchen Clique",
+        "https://shopkitchenclique.com/products/oxo-good-grips-groundslifter-french-press-8-cup"
+      ],
+      [
+        "Savorista",
+        "https://savorista.com/products/oxo-8-cup-french-press-with-grounds-lifter"
+      ],
+      [
+        "Toca Coffee",
+        "https://www.tocacoffee.com/products/oxo-8-cup-french-press-with-grounds-lifter"
+      ],
+      [
+        "RoastN",
+        "https://www.roastn.com/products/oxo-8-cup-french-press-with-grounds-lifter"
+      ],
+      [
+        "Coffee Co",
+        "https://coffeeco.com/products/oxo-8-cup-french-press-with-grounds-lifter"
+      ],
+      [
+        "Ballston Brothers",
+        "https://ballstonbrothers.com/products/oxo-8-cup-french-press-with-grounds-lifter"
+      ],
+      [
+        "Precision Brew Co",
+        "https://precisionbrewco.com/products/oxo-8-cup-french-press-with-grounds-lifter"
+      ],
+      [
+        "Surfrider Coffee",
+        "https://surfridercoffee.com/products/oxo-8-cup-french-press-with-grounds-lifter"
+      ]
+    ]
   }
 ]

@@ -24,6 +24,9 @@ export const profiles=[
  ['breville-barista-express-impress','Assisted tamping','Keep the portafilter in place for assisted tamping.',4,4,4,3],
  ['breville-barista-touch-impress','Guided espresso','Follow guided steps from grinding to milk.',4,5,4,2],
  ['breville-oracle-jet','Premium espresso','Automate grinding and tamping for repeat drinks.',4,5,4,2],
+ ['delonghi-ecam29043sb','Bean to cup with a wand','Automate espresso and steam your milk by hand.',5,4,4,2],
+ ['delonghi-ecam29084sb','One-touch milk drinks','Brew from whole beans and froth milk with the LatteCrema carafe.',5,5,4,2],
+ ['oxo-8-cup-french-press','French press for two','Steep a shared batch and lift out the grounds after pouring.',5,3,5,4],
 ].map(([id,label,why,fit,brew,cost,space],index)=>({id,label,why,fit,brew,cost,space,review:index<8}));
 
 export const limits=[50,100,200,300,500,1000];
