@@ -1,5 +1,5 @@
 ---
-import { buildQuotes } from '../product-market.mjs';
+import { buildQuotes, productSnippetJson } from '../product-market.mjs';
 import CollectionReading from '../CollectionReading.astro';
 import {collections} from '../collections.mjs';
 import BudgetReading from '../BudgetReading.astro';
@@ -67,6 +67,8 @@ const expires = Math.min(...buildQuotes(config.priceSnapshotAt).map(priceExpiry)
       <meta name="twitter:card" content="summary_large_image"/>
     </>}
     {structuredData && <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
+    {model && <script is:inline id="product-structured-data" type="application/ld+json"
+      data-origin={productionOrigin} set:html={productSnippetJson(model,[],productionOrigin)} />}
     {Number.isFinite(expires) && <script is:inline data-expires={expires}>
       if (Date.now() >= Number(document.currentScript.dataset.expires)) {
         document.documentElement.classList.add('expired-prices');

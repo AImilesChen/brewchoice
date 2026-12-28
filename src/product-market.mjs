@@ -87,3 +87,9 @@ export function productGraph(item,entries,origin,now=Date.now()){
   }
   return {'@context':'https://schema.org','@graph':graph};
 }
+
+export function productSnippetJson(item,entries,origin,now=Date.now()){
+  const graph=productGraph(item,entries,origin,now);
+  graph['@graph']=graph['@graph'].filter(node=>node['@type']!=='Product'||node.offers);
+  return JSON.stringify(graph).replaceAll('<','\\u003c');
+}

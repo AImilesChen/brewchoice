@@ -1,7 +1,7 @@
 import {useInventory} from './Storefront.jsx';
 import {fitsWidth, searchMachines} from './discovery.mjs';
 import {guidesById} from './product-guides.mjs';
-import {recommendationPrice,shoppingOffers,buildQuotes,priceSummary,productGraph,productIdentity} from './product-market.mjs';
+import {recommendationPrice,shoppingOffers,buildQuotes,priceSummary,productSnippetJson,productIdentity} from './product-market.mjs';
 import {dollars} from './pricing.mjs';
 import {merchantOptions} from './catalog.mjs';
 import {pairPath,comparisonUrl,comparisonGuides} from './compare.mjs';
@@ -200,6 +200,11 @@ export function Product({item,snapshotAt,origin,selection,saved,onCompare,onSave
  const quotes=snapshotAt?buildQuotes(now):activeOffers(now);
  const active=merchantOptions(item.id,{now,quotes});
  const {prices,low}=priceSummary(active);
+ useEffect(()=>{
+  if(snapshotAt!=null)return;
+  const json=document.getElementById('product-structured-data');
+  if(json)json.textContent=productSnippetJson(item,quotes,origin,now);
+ },[item,quotes,origin,now,snapshotAt]);
  const lead=recommendationPrice(prices);
  const ties=prices.filter(p=>p.amount===lead?.amount);
  const guide=guidesById[item.id];
@@ -212,10 +217,7 @@ export function Product({item,snapshotAt,origin,selection,saved,onCompare,onSave
  const features=[guide?.variant||item.type,guide?.variant==='Integrated grinder'?null:item.grind,item.milk!=='No milk system'&&item.milk,item.width&&specValue(item,'width')+' wide'].filter(Boolean);
  const advice=guide&&<section className="market-panel pd-fit"><h2>Is the {item.name} right for you?</h2>
   <p>{guide.routine}</p><A className="text-link" to={pairLink(item,peers[0])}>Compare with {peers[0].name} →</A></section>;
- // Publish price markup only after checking expiry against the visitor’s clock.
- const schema=productGraph(item,snapshotAt?[]:prices,origin,now);
  return <article className="shell pd-page" data-snapshot={snapshotAt||undefined}>
-  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replaceAll('<','\\u003c')}}/>
   <nav className="pd-trail" aria-label="Breadcrumb">
    <A to="/">Home</A><A to="/machines/">Coffee makers</A>
    {category&&<A to={categoryPath}>{category}</A>}<span aria-current="page">{item.name}</span>

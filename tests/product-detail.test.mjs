@@ -6,7 +6,7 @@ import {findMachine,machines} from '../src/catalog.mjs';
 import {productionOrigin,searchPages} from '../src/seo.mjs';
 import {guidesById} from '../src/product-guides.mjs';
 import {directoryModels,directoryInventory,directoryGraph,filterDirectory,readDirectoryFilters,readyForDirectory} from '../src/machine-directory.mjs';
-import {priceSummary,productGraph,productIdentity} from '../src/product-market.mjs';
+import {priceSummary,productGraph,productIdentity,productSnippetJson} from '../src/product-market.mjs';
 
 test('indexed product pages have a complete guide, a photo, a distinct US ID and two viable alternatives',()=>{
  const titles=new Set(), descriptions=new Set(), ids=new Set();
@@ -60,6 +60,14 @@ test('offer markup drops expired, duplicate, unavailable, bundle, pilot and diff
   assert.equal(offers([rows[0],rows[1],bad]),undefined);
   assert.deepEqual(offers([...rows,bad]),expected);
  }
+ const upcoming={...rows[0],store:'Fourth Shop',price:309,expiresAt:new Date(now+7200000).toISOString()};
+ const timed=[rows[0],...rows.slice(1).map(q=>({...q,expiresAt:upcoming.expiresAt})),upcoming];
+ const snippet=time=>JSON.parse(productSnippetJson(item,timed,productionOrigin,time))['@graph'];
+ assert.equal(snippet(now)[1].offers.offerCount,4);
+ assert.deepEqual(snippet(now+3600000)[1].offers,{
+  '@type':'AggregateOffer',priceCurrency:'USD',lowPrice:299,highPrice:309,offerCount:3
+ });
+ assert.deepEqual(snippet(now+7200000).map(node=>node['@type']),['BreadcrumbList']);
 });
 
 
